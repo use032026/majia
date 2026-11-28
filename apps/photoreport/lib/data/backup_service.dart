@@ -10,12 +10,17 @@ import 'photo_storage.dart';
 class BackupService {
   Future<String> create(AppDatabase database) async {
     final snapshot = await database.exportSnapshot();
+    final documents = await getApplicationDocumentsDirectory();
     final photos = (snapshot['photos']! as List<Map<String, Object?>>)
         .map(Map<String, Object?>.from)
         .toList();
     for (final photo in photos) {
       final sourcePath = photo['path']! as String;
-      final file = File(sourcePath);
+      final resolvedPath = await const PhotoStorage().resolvePhotoPath(
+        sourcePath,
+        documentsPath: documents.path,
+      );
+      final file = File(resolvedPath);
       if (!await file.exists()) {
         throw StateError('照片文件缺失，无法完成备份：${p.basename(sourcePath)}');
       }
@@ -25,7 +30,6 @@ class BackupService {
       photo['data'] = base64Encode(await file.readAsBytes());
       photo.remove('path');
     }
-    final documents = await getApplicationDocumentsDirectory();
     final directory = Directory(
       p.join(documents.path, 'PhotoReport', 'Backups'),
     );
