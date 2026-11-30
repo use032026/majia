@@ -3,20 +3,17 @@ import Photos
 import UIKit
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var privacyPolicyChannel: FlutterMethodChannel?
 
-  override func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
-    if let registrar = registrar(forPlugin: "JufuPrivacyPolicy") {
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "JufuPrivacyPolicy") {
       let channel = FlutterMethodChannel(
         name: "jufu/privacy_policy",
         binaryMessenger: registrar.messenger()
       )
-      channel.setMethodCallHandler { [weak self] call, result in
+      channel.setMethodCallHandler { call, result in
         guard call.method == "openPrivacyPolicy" else {
           result(FlutterMethodNotImplemented)
           return
@@ -27,7 +24,7 @@ import UIKit
           let url = URL(string: address),
           url.scheme == "https", url.host == "lunelleglobal.com", url.path == "/privacy.html",
           let chinese = arguments["chinese"] as? Bool,
-          let presenter = self?.window?.rootViewController,
+          let presenter = registrar.viewController,
           presenter.presentedViewController == nil
         else {
           result(false)
@@ -40,19 +37,19 @@ import UIKit
       }
       privacyPolicyChannel = channel
     }
-    if let controller = window?.rootViewController as? FlutterViewController {
-      let channel = FlutterMethodChannel(name: "jufu/photos", binaryMessenger: controller.binaryMessenger)
-      channel.setMethodCallHandler { [weak self] call, result in
-        guard call.method == "saveImage",
-              let arguments = call.arguments as? [String: Any],
-              let typedData = arguments["bytes"] as? FlutterStandardTypedData else {
-          result(FlutterMethodNotImplemented)
-          return
-        }
-        self?.saveToPhotoLibrary(typedData.data, result: result)
+    let photosChannel = FlutterMethodChannel(
+      name: "jufu/photos",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    photosChannel.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "saveImage",
+            let arguments = call.arguments as? [String: Any],
+            let typedData = arguments["bytes"] as? FlutterStandardTypedData else {
+        result(FlutterMethodNotImplemented)
+        return
       }
+      self?.saveToPhotoLibrary(typedData.data, result: result)
     }
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   private func saveToPhotoLibrary(_ data: Data, result: @escaping FlutterResult) {

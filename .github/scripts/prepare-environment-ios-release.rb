@@ -188,6 +188,13 @@ begin
     metadata_path: metadata_path,
     automatic_release: automatic_release
   )
+  developer_dir = File.join(config.dig("build", "xcode_path"), "Contents", "Developer")
+  sdk_version = MajiaCI::EnvironmentIOSRelease.require_device_sdk!(developer_dir)
+  if (github_env = ENV["GITHUB_ENV"])
+    File.open(github_env, "a") { |output| output.puts "DEVELOPER_DIR=#{developer_dir}" }
+  end
+  puts "Using iOS SDK #{sdk_version} from #{developer_dir}"
+
   File.open(config_path, "w", 0o600) do |file|
     file.write(MajiaCI::EnvironmentIOSRelease.dump_yaml(config))
   end

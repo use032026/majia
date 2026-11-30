@@ -622,7 +622,7 @@ MaintenanceRecord
 - [ ] 全部 Flutter 单元与 Widget 测试通过。
 - [ ] `plutil -lint ios/Runner/Info.plist` 通过。
 - [ ] 所有隐私清单有效且进入最终 Archive。
-- [ ] 使用 Xcode 26 或更新版本及 iOS 26 SDK 或更新版本构建。
+- [ ] 使用 Xcode 27 或更新版本及 iOS 27 SDK 或更新版本构建，最低部署版本为 iOS 15 或更高。
 - [ ] `xcodebuild -list -workspace ios/Runner.xcworkspace` 能找到 Runner scheme。
 - [ ] Release Archive 成功并通过 Validate App。
 - [ ] 正式产物的 Bundle ID、版本、构建号、图标、最低系统版本正确。

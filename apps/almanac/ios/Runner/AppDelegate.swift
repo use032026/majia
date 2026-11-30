@@ -2,20 +2,17 @@ import Flutter
 import UIKit
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var privacyPolicyChannel: FlutterMethodChannel?
 
-  override func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
-    if let registrar = registrar(forPlugin: "DeynuPrivacyPolicy") {
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DeynuPrivacyPolicy") {
       let channel = FlutterMethodChannel(
         name: "com.almanac.lite/privacy_policy",
         binaryMessenger: registrar.messenger()
       )
-      channel.setMethodCallHandler { [weak self] call, result in
+      channel.setMethodCallHandler { call, result in
         guard call.method == "openPrivacyPolicy" else {
           result(FlutterMethodNotImplemented)
           return
@@ -26,7 +23,7 @@ import UIKit
           let url = URL(string: address),
           url.scheme == "https", url.host == "www.almanac1.com", url.path == "/privacy.html",
           let chinese = arguments["chinese"] as? Bool,
-          let presenter = self?.window?.rootViewController,
+          let presenter = registrar.viewController,
           presenter.presentedViewController == nil
         else {
           result(false)
@@ -39,6 +36,5 @@ import UIKit
       }
       privacyPolicyChannel = channel
     }
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }

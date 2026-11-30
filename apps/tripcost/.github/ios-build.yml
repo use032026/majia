@@ -25,18 +25,18 @@ app:
 
 flutter:
   project_directory: apps/tripcost
-  version: 3.35.7
+  version: 3.47.7
   channel: stable
   architecture: arm64
-  sdk_sha256: 4d7aaadc4893f9216d4e2ecbe0e8fb4213e9bd49d29fd5f441f34fcc05758e2b
+  sdk_sha256: dd9da574c3168460550117eb0e8dd0313ae934fabf64a82a6d557fff5fd1422e
 
 build:
   container_type: workspace
   container_path: apps/tripcost/ios/Runner.xcworkspace
   scheme: Run-Release
   configuration: Release
-  runner: macos-26
-  xcode_path: /Applications/Xcode_26.4.app
+  runner: xcode-27
+  xcode_path: /Applications/Xcode_27.2.app
   dependency_mode: flutter
   dependency_command: ""
 

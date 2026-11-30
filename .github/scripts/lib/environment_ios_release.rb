@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "json"
+require "open3"
 require "yaml"
 require_relative "asc_private_key"
 
@@ -14,6 +15,11 @@ module MajiaCI
     SAFE_NAME_PATTERN = /\A[A-Za-z0-9_.+ -]+\z/
     BUNDLE_SUFFIX_PATTERN = /\A(?:|\.[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)\z/
     VERSION_PATTERN = /\A(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\z/
+    MINIMUM_IOS_SDK_MAJOR = 27
+    XCODE_RUNNER = "xcode-27"
+    XCODE_PATH = "/Applications/Xcode_27.2.app"
+    FLUTTER_VERSION = "3.47.7"
+    FLUTTER_ARM64_SHA256 = "dd9da574c3168460550117eb0e8dd0313ae934fabf64a82a6d557fff5fd1422e"
 
     def valid_marketing_version?(value, allow_two_components: false)
       value.match?(VERSION_PATTERN) ||
@@ -169,6 +175,19 @@ module MajiaCI
       )
     end
 
+    def require_device_sdk!(developer_dir)
+      stdout, _stderr, status = Open3.capture3(
+        { "DEVELOPER_DIR" => developer_dir },
+        "/usr/bin/xcrun", "--sdk", "iphoneos", "--show-sdk-version"
+      )
+      version = stdout.strip
+      if status.success? && version.match?(/\A\d+(?:\.\d+)+\z/) && version.to_i >= MINIMUM_IOS_SDK_MAJOR
+        return version
+      end
+
+      raise ReleaseInputError, "#{developer_dir} must provide iOS SDK #{MINIMUM_IOS_SDK_MAJOR} or newer"
+    end
+
     def build_config(
       app_name:, team_id:, bundle_id:, scheme:, project_directory:, container_path:,
       targets:, upload_to_asc:, auto_create_store_version:, metadata_path:, automatic_release: true
@@ -194,18 +213,18 @@ module MajiaCI
         },
         "flutter" => {
           "project_directory" => project_directory,
-          "version" => "3.35.7",
+          "version" => FLUTTER_VERSION,
           "channel" => "stable",
           "architecture" => "arm64",
-          "sdk_sha256" => "4d7aaadc4893f9216d4e2ecbe0e8fb4213e9bd49d29fd5f441f34fcc05758e2b"
+          "sdk_sha256" => FLUTTER_ARM64_SHA256
         },
         "build" => {
           "container_type" => "workspace",
           "container_path" => container_path,
           "scheme" => scheme,
           "configuration" => "Release",
-          "runner" => "macos-26",
-          "xcode_path" => "/Applications/Xcode_26.4.app",
+          "runner" => XCODE_RUNNER,
+          "xcode_path" => XCODE_PATH,
           "dependency_mode" => "flutter",
           "dependency_command" => ""
         },

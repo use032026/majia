@@ -31,6 +31,8 @@
 
 以下工作流均从 GitHub Actions 手动触发，仅允许 `main` 分支作为发布来源。它们使用受保护的 GitHub Environment 完成签名构建并保留 IPA；是否上传 App Store Connect、创建商店版本、提交审核或修改元数据由各工作流提供的运行时开关决定。
 
+Apple 自 2027 年 4 月起要求新上传的 iOS / iPadOS 应用使用 27 或更高版本的 SDK 构建，最低部署版本为 iOS 15。仓库里的 iOS 云构建使用 ARM64 `xcode-27` runner、Xcode 27.2 和 Flutter 3.47.7，打包前会检查实际选中的 iOS SDK 版本。[Apple 提交要求](https://developer.apple.com/app-store/submitting/)
+
 | 应用 | 工作流 | GitHub Environment | 签名 Targets | ASC 状态查询 |
 | --- | --- | --- | --- | --- |
 | Jufu | [`Photo iOS Release`](.github/workflows/photo-ios-ci.yml) | `photo-production` | `Runner` | 支持 |
@@ -41,8 +43,13 @@
 | Steady21 | [`Steady21 iOS Release`](.github/workflows/steady21-ios-release.yml) | `steady-production` | `Runner` | 构建上传时回查 |
 | Trip Delta | [`TripDelta iOS Release`](.github/workflows/tripdelta-ios-release.yml) | `tripdelta-production` | `Runner` | 构建上传时回查 |
 | 译包 LangPack | [`LangPack iOS Release`](.github/workflows/langpack-ios-release.yml) | `langpack-production` | `Runner` | 构建上传时回查 |
+| ASTFX（CleanTrail） | [`ASTFX iOS Release`](.github/workflows/cleantrail-ios-release.yml) | `cleantrail-production` | `Runner` | 构建上传时回查 |
+| JOVFX（PhotoReport） | [`JOVFX iOS Release`](.github/workflows/photoreport-ios-release.yml) | `photoreport-production` | `Runner` | 构建上传时回查 |
+| Deynu（Almanac） | [`Deynu iOS Release`](.github/workflows/almanac-ios-release.yml) | `almanac-production` | `Runner` | 构建上传时回查 |
+| Fylto（FilePeek） | [`Fylto iOS Release`](.github/workflows/filepeek-ios-release.yml) | `filepeek-production` | `Runner` | 构建上传时回查 |
+| ISDFX | [`ISDFX iOS Release`](.github/workflows/isdfx-ios-release.yml) | `isdfx-production` | `Runner` | 构建上传时回查 |
 
-`CleanTrail`、`PhotoReport`、`PaceJar`、`Diary`、`ReaderEdit`、`Somniloquy`、`Almanac` 和 `FilePeek` 当前没有仓库级 iOS 发布工作流；各自 README 中的本地构建或预检结果不能视为签名 IPA、ASC 上传或 TestFlight 证据。
+`PaceJar`、`Diary`、`ReaderEdit`、`Somniloquy` 和 `Refqo` 使用本地 iOS 构建入口。
 
 ### 发布开关
 
@@ -95,7 +102,7 @@
 
 因此，新增应用不需要改动 ASC 查询或提交逻辑，但需要维护三个 workflow 的项目白名单；若要支持现有构建发布，还需要登记应用配置。
 
-`TripCost` 的描述文件归档需同时覆盖主应用和 `<IOS_BUNDLE_ID>.widget`。所有发布工作流固定使用 Flutter `3.35.7`，构建号在仅打包时来自 GitHub run number，上传时按 ASC 中现有构建号递增。
+`TripCost` 的描述文件归档需同时覆盖主应用和 `<IOS_BUNDLE_ID>.widget`。构建号在仅打包时来自 GitHub run number，上传时按 ASC 中现有构建号递增。ISDFX 打包使用输入的构建号。
 
 ## 其他自动化
 
@@ -108,6 +115,8 @@
 - 发布输入与 ASC 状态解析的 Ruby 测试位于 [`.github/scripts/`](.github/scripts/)，修改工作流或共用脚本时应一并运行。
 
 ## 本地开发
+
+本地 iOS 构建使用 Flutter 3.47.7（Dart 3.13.5）、Xcode 27 或更新版本和 CocoaPods。仓库根目录的 `.fvmrc` 为各应用指定 Flutter 版本，使用 FVM 时可在应用目录运行 `fvm flutter`。归档前可用 `xcrun --sdk iphoneos --show-sdk-version` 核对当前 Xcode 的 SDK 版本。上传前在应用归档的 `Info.plist` 核对 `DTSDKName`（`iphoneos27.0` 或更新版本）和 `MinimumOSVersion`（`15.0` 或更新版本）。
 
 进入上表中的 Flutter 工程目录后，通常使用：
 

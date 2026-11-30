@@ -53,7 +53,7 @@ concurrency:
 jobs:
   release:
     environment: photo-production
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 180
     steps:
       - name: Checkout exact source

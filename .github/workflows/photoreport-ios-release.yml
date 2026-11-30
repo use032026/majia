@@ -29,7 +29,7 @@ jobs:
   upload:
     if: github.repository == 'use032026/majia' && github.ref == 'refs/heads/main'
     environment: photoreport-production
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 180
     steps:
       - name: Checkout exact source

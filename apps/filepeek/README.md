@@ -4,7 +4,7 @@
 
 ## 本地运行
 
-需要 Flutter 3.35.7、Dart 3.9.2。原 FilePeek 工程曾在 Xcode 26.5 验证；Android 使用 compile/target SDK 36。更名后的验证以最新运行结果为准。
+iOS 构建使用 Flutter 3.47.7、Dart 3.13.5 和 Xcode 27 或更新版本。原 FilePeek 工程曾在 Xcode 26.5 验证。Android 使用 compile/target SDK 36。
 
 ```sh
 flutter pub get

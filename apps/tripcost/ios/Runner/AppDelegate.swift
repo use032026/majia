@@ -4,27 +4,16 @@ import Photos
 import UIKit
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, FlutterPluginRegistrant {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let platformApis = PlatformApiStubs()
   private let visionOcrApi = VisionOcrService()
   private var documentExportService: DocumentExportService?
   private var photoLibrarySaveService: PhotoLibrarySaveService?
   private var systemPermissionService: SystemPermissionService?
 
-  override func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-    pluginRegistrant = self
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-  }
-
-  func register(with registry: FlutterPluginRegistry) {
-    GeneratedPluginRegistrant.register(with: registry)
-    guard let registrar = registry.registrar(forPlugin: "TripCostPlatformServices") else {
-      return
-    }
-    let messenger = registrar.messenger()
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let messenger = engineBridge.applicationRegistrar.messenger()
     VisionOcrApiSetup.setUp(binaryMessenger: messenger, api: visionOcrApi)
     CloudSyncApiSetup.setUp(binaryMessenger: messenger, api: platformApis)
     SharedSnapshotApiSetup.setUp(binaryMessenger: messenger, api: platformApis)

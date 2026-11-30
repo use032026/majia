@@ -21,7 +21,7 @@ flutter analyze
 flutter test
 ```
 
-The reviewed local toolchain used Flutter 3.35.7, Dart 3.9.2, and Xcode 26.5.
+For iOS builds, use Flutter 3.47.7, Dart 3.13.5, and Xcode 27 or newer.
 
 ## Current evidence
 

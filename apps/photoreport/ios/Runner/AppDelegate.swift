@@ -4,7 +4,8 @@ import UIKit
 import UniformTypeIdentifiers
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, QLPreviewControllerDataSource, UIDocumentPickerDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate,
+  QLPreviewControllerDataSource, UIDocumentPickerDelegate {
   private var previewURL: URL?
   private var pendingDocumentResult: FlutterResult?
   private let pdfBrand = UIColor(photoReportHex: 0x0B6B63)
@@ -18,27 +19,25 @@ import UniformTypeIdentifiers
   private let pdfRisk = UIColor(photoReportHex: 0xB7353D)
   private let pdfAnnotation = UIColor(photoReportHex: 0xFF2D2D)
 
-  override func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
-    registerPhotoReportPlugin(with: self)
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-  }
-
-  private func registerPhotoReportPlugin(with registry: FlutterPluginRegistry) {
-    guard let registrar = registry.registrar(forPlugin: "PhotoReportPDF") else { return }
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PhotoReportPDF") else {
+      return
+    }
     let channel = FlutterMethodChannel(
       name: "com.starburst.photo_report/report",
       binaryMessenger: registrar.messenger()
     )
     channel.setMethodCallHandler { [weak self] call, result in
-      self?.handleReportCall(call, result: result)
+      self?.handleReportCall(call, presenter: registrar.viewController, result: result)
     }
   }
 
-  private func handleReportCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+  private func handleReportCall(
+    _ call: FlutterMethodCall,
+    presenter: UIViewController?,
+    result: @escaping FlutterResult
+  ) {
     let arguments = call.arguments as? [String: Any] ?? [:]
     let copy = ReportCopy(languageCode: arguments["languageCode"] as? String ?? "zh")
     switch call.method {
@@ -102,7 +101,7 @@ import UniformTypeIdentifiers
       previewURL = URL(fileURLWithPath: path)
       let preview = QLPreviewController()
       preview.dataSource = self
-      currentViewController()?.present(preview, animated: true)
+      currentViewController(from: presenter)?.present(preview, animated: true)
       result(nil)
     case "shareReport":
       guard let path = arguments["path"] as? String, FileManager.default.fileExists(atPath: path) else {
@@ -113,12 +112,13 @@ import UniformTypeIdentifiers
         activityItems: [URL(fileURLWithPath: path)],
         applicationActivities: nil
       )
+      let controller = currentViewController(from: presenter)
       if let popover = activity.popoverPresentationController,
-         let view = currentViewController()?.view {
+         let view = controller?.view {
         popover.sourceView = view
         popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 60, width: 1, height: 1)
       }
-      currentViewController()?.present(activity, animated: true)
+      controller?.present(activity, animated: true)
       result(nil)
     case "pickBackup":
       guard pendingDocumentResult == nil else {
@@ -129,7 +129,7 @@ import UniformTypeIdentifiers
         forOpeningContentTypes: [.data, .json],
         asCopy: true
       )
-      guard let presenter = currentViewController() else {
+      guard let presenter = currentViewController(from: presenter) else {
         result(FlutterError(code: "missing_presenter", message: copy.text("暂时无法打开文件选择器"), details: nil))
         return
       }
@@ -165,8 +165,8 @@ import UniformTypeIdentifiers
     pendingDocumentResult = nil
   }
 
-  private func currentViewController() -> UIViewController? {
-    var current = window?.rootViewController
+  private func currentViewController(from root: UIViewController?) -> UIViewController? {
+    var current = root
     while true {
       if let presented = current?.presentedViewController {
         current = presented

@@ -6,7 +6,7 @@ Refqo pools one exact supply SKU across several appliances. A 30/60/90-day plan 
 
 ## Run
 
-Local validated tools: Flutter 3.35.7 / Dart 3.9.2; Xcode 26.5. iOS deployment target 15.0. Android minimum API24, compile/target API36. `pubspec.lock` fixes dependencies. The installed Flutter cache and source have version inconsistencies; do not infer a newer SDK from its installation path.
+For iOS builds, use Flutter 3.47.7 / Dart 3.13.5 and Xcode 27 or newer. The iOS deployment target is 15.0. Android uses API 24 as its minimum and API 36 for compilation and targeting. `pubspec.lock` pins dependencies.
 
 ```sh
 flutter pub get

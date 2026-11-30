@@ -23,7 +23,7 @@ Flutter 实现的本地优先装箱登记与定位应用。产品规格见
 
 ## 系统要求
 
-- Flutter 3.35.7 / Dart 3.9.2（当前验证工具链）
+- iOS 构建使用 Flutter 3.47.7 / Dart 3.13.5 和 Xcode 27 或更新版本
 - iOS 15+
 - Android 7.0+（`minSdk = 24`）
 

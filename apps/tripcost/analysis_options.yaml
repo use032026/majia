@@ -4,6 +4,9 @@ analyzer:
   exclude:
     - lib/core/platform/generated/**
     - test/generated_migrations/**
+    - build/**
+    - android/**
+    - ios/**
   language:
     strict-casts: true
     strict-inference: true

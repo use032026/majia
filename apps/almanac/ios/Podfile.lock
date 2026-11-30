@@ -45,7 +45,7 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/url_launcher_ios/ios"
 
 SPEC CHECKSUMS:
-  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   HXWRefresh: 0bef2dd826f90f056562a605326cf07a27595c79
   Masonry: 678fab65091a9290e40e2832a55e7ab731aad201
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf

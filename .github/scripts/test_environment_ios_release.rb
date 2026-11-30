@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "minitest/autorun"
+require "minitest/mock"
 require "openssl"
 require "tempfile"
 require "yaml"
@@ -152,6 +153,31 @@ class EnvironmentIOSReleaseTest < Minitest::Test
     assert_equal true, config.dig("app_store", "automatic_release")
     assert_equal "processing_complete", config.dig("upload", "wait_level")
     assert_equal "com.example.roamsum.widget", config.dig("app", "bundle_ids", 1, "bundle_id")
+    assert_equal "xcode-27", config.dig("build", "runner")
+    assert_equal "/Applications/Xcode_27.2.app", config.dig("build", "xcode_path")
+    assert_equal "3.47.7", config.dig("flutter", "version")
+    assert_equal "dd9da574c3168460550117eb0e8dd0313ae934fabf64a82a6d557fff5fd1422e",
+                 config.dig("flutter", "sdk_sha256")
+  end
+
+  def test_release_requires_ios_sdk_27_or_newer_from_the_configured_xcode
+    developer_dir = "/Applications/Xcode_27.2.app/Contents/Developer"
+    [[27, true], [28, true], [26, true], [27, false]].each do |major, success|
+      version = "#{major}.2"
+      probe = lambda do |environment, *command|
+        assert_equal({ "DEVELOPER_DIR" => developer_dir }, environment)
+        assert_equal ["/usr/bin/xcrun", "--sdk", "iphoneos", "--show-sdk-version"], command
+        ["#{version}\n", "", Struct.new(:success?).new(success)]
+      end
+      Open3.stub(:capture3, probe) do
+        if success && major >= 27
+          assert_equal version, Release.require_device_sdk!(developer_dir)
+        else
+          error = assert_raises(MajiaCI::ReleaseInputError) { Release.require_device_sdk!(developer_dir) }
+          assert_includes error.message, "iOS SDK 27 or newer"
+        end
+      end
+    end
   end
 
   def test_deynu_build_and_existing_build_configs_enable_automatic_release

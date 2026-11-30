@@ -15,7 +15,8 @@ ReaderEdit is an offline-first Flutter workspace for writing, reading, and revis
 
 ## Platform baseline
 
-- Flutter 3.35.7 / Dart 3.9.2
+- Flutter 3.47.7 / Dart 3.13.5
+- Xcode 27 or newer for iOS builds
 - iOS 15 or newer
 - Android 7.0 / API 24 or newer
 

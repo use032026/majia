@@ -36,6 +36,8 @@ dev_dependencies:
   pigeon: ^26.1.0
 
 flutter:
+  config:
+    enable-swift-package-manager: false
   generate: true
   uses-material-design: true
   assets:

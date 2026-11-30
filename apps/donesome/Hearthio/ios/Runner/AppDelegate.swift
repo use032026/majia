@@ -1,28 +1,25 @@
 import AVFoundation
 import Flutter
 import UIKit
+import UserNotifications
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, FlutterPluginRegistrant {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var systemPermissionService: SystemPermissionService?
 
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    pluginRegistrant = self
+    UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
-  func register(with registry: FlutterPluginRegistry) {
-    GeneratedPluginRegistrant.register(with: registry)
-    if let registrar = registry.registrar(
-      forPlugin: "HearthioSystemPermissionService"
-    ) {
-      systemPermissionService = SystemPermissionService(
-        messenger: registrar.messenger()
-      )
-    }
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    systemPermissionService = SystemPermissionService(
+      messenger: engineBridge.applicationRegistrar.messenger()
+    )
   }
 }
 

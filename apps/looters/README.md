@@ -4,7 +4,7 @@ PaceJar is an offline-first Flutter savings planner for one focus goal. It recor
 
 ## Local development
 
-The project is pinned to Flutter 3.35.7 through FVM.
+The project is pinned to Flutter 3.47.7 through FVM. iOS builds use Xcode 27 or newer.
 
 The iOS deployment target is 15.0 or later. `ITSAppUsesNonExemptEncryption` is set to the boolean `NO` value in the Runner plist.
 
