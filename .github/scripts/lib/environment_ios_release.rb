@@ -173,6 +173,18 @@ module MajiaCI
       app_name:, team_id:, bundle_id:, scheme:, project_directory:, container_path:,
       targets:, upload_to_asc:, auto_create_store_version:, metadata_path:, automatic_release: true
     )
+      flutter = {
+        "project_directory" => project_directory,
+        "version" => "3.35.7",
+        "channel" => "stable",
+        "architecture" => "arm64",
+        "sdk_sha256" => "4d7aaadc4893f9216d4e2ecbe0e8fb4213e9bd49d29fd5f441f34fcc05758e2b"
+      }
+      if project_directory == "apps/tripcost"
+        config_path = File.expand_path("../../../apps/tripcost/.github/ios-build.yml", __dir__)
+        flutter = YAML.safe_load(File.read(config_path)).fetch("flutter")
+      end
+
       {
         "schema_version" => 2,
         "release" => {
@@ -192,13 +204,7 @@ module MajiaCI
             }
           end
         },
-        "flutter" => {
-          "project_directory" => project_directory,
-          "version" => "3.35.7",
-          "channel" => "stable",
-          "architecture" => "arm64",
-          "sdk_sha256" => "4d7aaadc4893f9216d4e2ecbe0e8fb4213e9bd49d29fd5f441f34fcc05758e2b"
-        },
+        "flutter" => flutter,
         "build" => {
           "container_type" => "workspace",
           "container_path" => container_path,

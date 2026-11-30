@@ -89,7 +89,8 @@
       "display_name": "RhinoSmart",
       "path": "apps/tripcost",
       "secret_prefix": "TRIPCOST",
-      "application_id": "com.tripcost.lite"
+      "application_id": "com.tripcost.lite",
+      "flutter_version": "3.41.9"
     },
     "trip_delta": {
       "display_name": "Trip Delta",

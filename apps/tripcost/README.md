@@ -4,11 +4,14 @@ RhinoSmart 是旅行真实消费成本助手（项目目录为 `apps/tripcost`�
 
 ## 本地启动
 
+TripCost 使用 Flutter 3.41.9 / Dart 3.11.5。FVM 读取本目录的 `.fvmrc`。
+
 ```bash
-flutter pub get
-flutter gen-l10n
-flutter test
-flutter run -d <ios-simulator-id>
+fvm install
+fvm flutter pub get
+fvm flutter gen-l10n
+fvm flutter test
+fvm flutter run -d <ios-simulator-id>
 ```
 
 Android 使用正式包名 `com.tripcost.lite`。云端 APK/AAB 由仓库根目录的 `Android Package` 工作流生成；没有 `TRIPCOST_ANDROID_*` 正式签名 Secrets 时，只能以 `sign_release=false` 生成内部验证包。
@@ -18,7 +21,7 @@ iOS 本地 Xcode 16.2 构建将 `connectivity_plus` 固定在 6.1.x；7.3.x 的 
 环境参数通过 `--dart-define` 注入：
 
 ```bash
-flutter run \
+fvm flutter run \
   --dart-define=APP_FLAVOR=development \
   --dart-define=API_BASE_URL=https://api.frankfurter.dev
 ```

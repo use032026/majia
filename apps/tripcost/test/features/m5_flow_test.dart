@@ -16,6 +16,7 @@ void main() {
     tester,
   ) async {
     final database = createIsolatedTestDatabase();
+    final now = DateTime.now().toUtc();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -34,10 +35,17 @@ void main() {
             ]),
           ),
           tripRepositoryProvider.overrideWithValue(
-            MemoryTripRepository(<TripModel>[fixtureTrip()]),
+            MemoryTripRepository(<TripModel>[
+              fixtureTrip(
+                startDate: now.subtract(const Duration(days: 1)),
+                endDate: now.add(const Duration(days: 2)),
+              ),
+            ]),
           ),
           expenseRepositoryProvider.overrideWithValue(
-            MemoryExpenseRepository(<ExpenseModel>[fixtureExpense()]),
+            MemoryExpenseRepository(<ExpenseModel>[
+              fixtureExpense(occurredAt: now),
+            ]),
           ),
           feeCalibrationRepositoryProvider.overrideWithValue(
             MemoryFeeCalibrationRepository(),

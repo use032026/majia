@@ -56,6 +56,7 @@ outputs = {
     "app_path": app["path"],
     "secret_prefix": app["secret_prefix"],
     "application_id": app["application_id"],
+    "flutter_version": app.get("flutter_version", "3.35.7"),
 }
 
 if args.format == "json":
