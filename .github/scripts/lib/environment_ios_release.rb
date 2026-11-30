@@ -180,9 +180,15 @@ module MajiaCI
         "architecture" => "arm64",
         "sdk_sha256" => "4d7aaadc4893f9216d4e2ecbe0e8fb4213e9bd49d29fd5f441f34fcc05758e2b"
       }
+      runner = "macos-26"
+      xcode_path = "/Applications/Xcode_26.4.app"
       if project_directory == "apps/tripcost"
         config_path = File.expand_path("../../../apps/tripcost/.github/ios-build.yml", __dir__)
-        flutter = YAML.safe_load(File.read(config_path)).fetch("flutter")
+        app_config = YAML.safe_load(File.read(config_path))
+        flutter = app_config.fetch("flutter")
+        build = app_config.fetch("build")
+        runner = build.fetch("runner")
+        xcode_path = build.fetch("xcode_path")
       end
 
       {
@@ -210,8 +216,8 @@ module MajiaCI
           "container_path" => container_path,
           "scheme" => scheme,
           "configuration" => "Release",
-          "runner" => "macos-26",
-          "xcode_path" => "/Applications/Xcode_26.4.app",
+          "runner" => runner,
+          "xcode_path" => xcode_path,
           "dependency_mode" => "flutter",
           "dependency_command" => ""
         },

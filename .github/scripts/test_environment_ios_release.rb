@@ -155,6 +155,10 @@ class EnvironmentIOSReleaseTest < Minitest::Test
     assert_equal "3.41.9", config.dig("flutter", "version")
     assert_equal "d692b030a63466c44d6b2bc88583380371ecbe328f22cc4057835f59739821a1",
                  config.dig("flutter", "sdk_sha256")
+    assert_equal "xcode-27", config.dig("build", "runner")
+    assert_equal "/Applications/Xcode_27.2.app", config.dig("build", "xcode_path")
+    workflow = YAML.safe_load_file(".github/workflows/tripcost-ios-release.yml")
+    assert_equal config.dig("build", "runner"), workflow.dig("jobs", "release", "runs-on")
   end
 
   def test_deynu_build_and_existing_build_configs_enable_automatic_release
@@ -181,6 +185,8 @@ class EnvironmentIOSReleaseTest < Minitest::Test
       assert_equal true, config.dig("app_store", "automatic_release")
       assert_equal "asc_increment", config.dig("versioning", "build_number_strategy")
       assert_equal "3.35.7", config.dig("flutter", "version")
+      assert_equal "macos-26", config.dig("build", "runner")
+      assert_equal "/Applications/Xcode_26.4.app", config.dig("build", "xcode_path")
     end
   end
 

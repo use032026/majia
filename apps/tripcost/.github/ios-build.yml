@@ -35,8 +35,8 @@ build:
   container_path: apps/tripcost/ios/Runner.xcworkspace
   scheme: Run-Release
   configuration: Release
-  runner: macos-26
-  xcode_path: /Applications/Xcode_26.4.app
+  runner: xcode-27
+  xcode_path: /Applications/Xcode_27.2.app
   dependency_mode: flutter
   dependency_command: ""
 
