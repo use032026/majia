@@ -1,0 +1,33 @@
+name: s86_market_example
+description: RhinoSmart offline market integration example.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  s86_market:
+    path: ..
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/SourceHanSans-LICENSE.txt
+    - assets/fonts/Roboto_LICENSE.txt
+  fonts:
+    - family: RhinoMarketSans
+      fonts:
+        - asset: assets/fonts/RhinoMarketSans.ttf
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
