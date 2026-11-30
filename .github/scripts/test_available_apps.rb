@@ -1,0 +1,130 @@
+# frozen_string_literal: true
+
+require "minitest/autorun"
+require "fileutils"
+require "stringio"
+require "tmpdir"
+require_relative "update-available-apps"
+require_relative "lib/available_apps_store"
+
+class AvailableAppsTest < Minitest::Test
+  AppCheck = MajiaCI::AvailableApps
+  StoreCheck = MajiaCI::AvailableAppsStore
+  NOW = Time.utc(2026, 11, 30, 23, 30)
+
+  def test_distinct_updates_exclude_first_release
+    versions = %w[1.0 1.0.0 1.0.1 1.0.2 1.0.3 1.0.4 1.0.5]
+    assert_equal "不可使用", AppCheck.use_status(versions: versions)
+    assert_equal "可使用", AppCheck.use_status(versions: versions + ["1.1"])
+  end
+
+  def test_private_review_rejection_and_verified_empty_are_separate_from_unknown
+    assert_equal "待核实", AppCheck.use_status(versions: %w[1.0 1.1], rejected: true)
+    assert_equal "待核实", AppCheck.use_status(versions: [])
+    assert_nil AppCheck.use_status(versions: nil, rejected: nil)
+  end
+
+  def test_lookup_miss_cannot_confirm_an_app_has_never_been_published
+    store = StoreCheck.new(fetch: ->(_, _) { '{"results":[]}' })
+    result = store.check("com.tripdelta.lite.app")
+    assert_nil result[:versions]
+    assert_nil result[:rejected]
+  end
+
+  def test_asc_rejection_does_not_count_a_developer_withdrawal
+    client = Object.new
+    client.define_singleton_method(:paginate) do |path, _|
+      if path == "/v1/apps"
+        [{ "id" => "6822704143", "attributes" => { "bundleId" => "com.tripdelta.lite.app" } }]
+      else
+        %w[REPLACED_WITH_NEW_VERSION READY_FOR_DISTRIBUTION DEVELOPER_REJECTED].map.with_index do |state, index|
+          { "attributes" => { "platform" => "IOS", "versionString" => "1.0.#{index}", "appVersionState" => state } }
+        end
+      end
+    end
+    result = StoreCheck.new(asc_client: client).check("com.tripdelta.lite.app")
+    assert_equal %w[1.0.0 1.0.1], result[:versions]
+    assert_equal false, result[:rejected]
+  end
+
+  def test_document_update_leaves_other_text_and_special_app_untouched
+    with_repository do |root, path|
+      original = File.read(path)
+      store = Object.new
+      store.define_singleton_method(:check) do |bundle_id|
+        raise "unexpected store lookup for #{bundle_id}" unless bundle_id == "com.fylto.lite"
+
+        { versions: %w[1.0 1.1 1.2 1.3 1.4 1.5 1.6], detail: "fixture" }
+      end
+      runner = AppCheck.new(root: root, store: store, output: StringIO.new)
+      assert_equal 1, runner.run(dry_run: true, now: NOW)
+      assert_equal original, File.read(path)
+
+      assert_equal 1, runner.run(now: NOW)
+      expected = original.sub("11 月 30 日", "12 月 1 日").sub("Fylto | 不可使用", "Fylto | 可使用")
+      assert_equal expected, File.read(path)
+      assert_equal 0, runner.run(now: NOW)
+    end
+  end
+
+  def test_only_relevant_runtime_commits_change_integration_status
+    with_repository do |root, path|
+      store = Object.new
+      store.define_singleton_method(:check) { |_| { detail: "未核实" } }
+      output = StringIO.new
+      runner = AppCheck.new(root: root, store: store, output: output)
+      File.write(File.join(root, "apps/filepeek/README.md"), "完整接入 H5")
+      commit(root, "记录完整接入 H5")
+      assert_equal 0, runner.run(now: NOW)
+
+      File.write(File.join(root, "apps/filepeek/lib/main.dart"), "// H5 entry\n")
+      commit(root, "完整接入 H5")
+      assert_equal 1, runner.run(now: NOW)
+      assert_includes File.read(path), "Fylto | 不可使用 | 可上架"
+
+      File.write(File.join(root, "apps/filepeek/lib/main.dart"), "// partial entry\n")
+      commit(root, "调整业务入口\n\nApp-Integration: partial")
+      assert_equal 1, runner.run(now: NOW)
+      assert_includes File.read(path), "Fylto | 不可使用 | 不可上架"
+    end
+  end
+
+  private
+
+  def with_repository
+    Dir.mktmpdir("available-apps-test-") do |root|
+      git(root, "init", "-q")
+      FileUtils.mkdir_p(File.join(root, "docs"))
+      FileUtils.mkdir_p(File.join(root, "apps/filepeek/lib"))
+      path = File.join(root, AppCheck::DOCUMENT)
+      File.write(path, <<~MARKDOWN)
+        # 状态
+
+        核对日期为 2026 年 11 月 30 日（北京时间）。
+
+        | App | 可使用状态 | 可上架状态 |
+        | --- | --- | --- |
+        | Fylto | 不可使用 | 不可上架 |
+        | Deynu | — | — |
+        | 其他特殊应用 | — | — |
+
+        ## 状态定义
+
+        保留该段落。
+      MARKDOWN
+      commit(root, "initial document")
+      yield root, path
+    end
+  end
+
+  def commit(root, message)
+    git(root, "add", "-A")
+    git(root, "-c", "user.name=App Check Test", "-c", "user.email=app-check@example.invalid",
+        "-c", "commit.gpgSign=false", "commit", "-q", "-m", message)
+  end
+
+  def git(root, *arguments)
+    output, status = Open3.capture2e("git", "-C", root, *arguments)
+    raise output unless status.success?
+  end
+end
