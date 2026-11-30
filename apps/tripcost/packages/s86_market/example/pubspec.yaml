@@ -1,5 +1,5 @@
 name: s86_market_example
-description: RhinoSmart offline market integration example.
+description: RhinoSmart internal S86 market integration example.
 publish_to: none
 version: 0.1.0+1
 
@@ -13,6 +13,7 @@ dependencies:
     sdk: flutter
   s86_market:
     path: ..
+  shared_preferences: ^2.5.5
 
 dev_dependencies:
   flutter_lints: ^6.0.0
@@ -20,6 +21,8 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
+  config:
+    enable-swift-package-manager: true
   uses-material-design: true
   assets:
     - assets/fonts/SourceHanSans-LICENSE.txt

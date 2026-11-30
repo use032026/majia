@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:s86_market/s86_market.dart';
+import 'package:s86_market_example/guest_market_session.dart';
 
 void main() {
   runApp(const MarketExampleApp());
 }
 
 class MarketExampleApp extends StatelessWidget {
-  const MarketExampleApp({super.key});
+  const MarketExampleApp({
+    super.key,
+    this.createGuestMarket = createGuestMarketSession,
+  });
+
+  final Future<GuestMarketController> Function() createGuestMarket;
 
   @override
   Widget build(BuildContext context) {
@@ -22,13 +28,15 @@ class MarketExampleApp extends StatelessWidget {
         fontFamily: 'RhinoMarketSans',
         fontFamilyFallback: const ['RhinoMarketSans'],
       ),
-      home: const _ExampleHome(),
+      home: _ExampleHome(createGuestMarket: createGuestMarket),
     );
   }
 }
 
 class _ExampleHome extends StatefulWidget {
-  const _ExampleHome();
+  const _ExampleHome({required this.createGuestMarket});
+
+  final Future<GuestMarketController> Function() createGuestMarket;
 
   @override
   State<_ExampleHome> createState() => _ExampleHomeState();
@@ -36,6 +44,7 @@ class _ExampleHome extends StatefulWidget {
 
 class _ExampleHomeState extends State<_ExampleHome> {
   final _note = TextEditingController();
+  bool _openingGuest = false;
 
   @override
   void dispose() {
@@ -49,6 +58,33 @@ class _ExampleHomeState extends State<_ExampleHome> {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (context) => MarketScreen(dataSource: dataSource),
+      ),
+    );
+  }
+
+  Future<void> _openGuestMarket() async {
+    if (_openingGuest) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _openingGuest = true);
+    final GuestMarketController controller;
+    try {
+      controller = await widget.createGuestMarket();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _openingGuest = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('游客行情初始化失败，请重试')));
+      return;
+    }
+    if (!mounted) {
+      controller.dispose();
+      return;
+    }
+    setState(() => _openingGuest = false);
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => GuestMarketScreen(controller: controller),
       ),
     );
   }
@@ -78,12 +114,19 @@ class _ExampleHomeState extends State<_ExampleHome> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton(
-                      onPressed: _openMarket,
-                      child: const Text('离线行情'),
-                    ),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton(
+                        onPressed: _openingGuest ? null : _openGuestMarket,
+                        child: Text(_openingGuest ? '正在打开…' : '游客行情'),
+                      ),
+                      OutlinedButton(
+                        onPressed: _openingGuest ? null : _openMarket,
+                        child: const Text('离线行情'),
+                      ),
+                    ],
                   ),
                 ],
               ),
