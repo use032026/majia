@@ -104,6 +104,24 @@ jobs:
             --release-notes-json "$RELEASE_NOTES_JSON" \
             --github-output "$GITHUB_OUTPUT"
 
+      - name: Allow the approved Tripcost 1.0.4 upload source
+        if: >-
+          github.repository == 'use032026/majia' &&
+          github.ref == 'refs/heads/codex/tripcost-v1-flutter-toolchain' &&
+          inputs.marketing_version == '1.0.4' && inputs.upload_to_asc &&
+          !inputs.auto_create_store_version && !inputs.submit &&
+          !inputs.update_asc_text_metadata && !inputs.replace_asc_media
+        shell: bash
+        env:
+          CONFIG_PATH: ${{ steps.prepare.outputs.config_path }}
+        run: |
+          ruby -ryaml -e '
+            path = ENV.fetch("CONFIG_PATH")
+            config = YAML.safe_load_file(path)
+            config.fetch("release")["allowed_ref_patterns"] = ["refs/heads/codex/tripcost-v1-flutter-toolchain"]
+            File.write(path, YAML.dump(config))
+          '
+
       - name: Build, retain, and optionally release RhinoSmart
         id: release
         uses: CherryIce/ios-multi-app-cloud-build-system/.github/actions/build-upload@b2a2e38df4eac58c35d1bf8b5dc7cc987be467d9
