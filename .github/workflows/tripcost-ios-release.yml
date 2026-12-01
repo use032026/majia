@@ -104,11 +104,12 @@ jobs:
             --release-notes-json "$RELEASE_NOTES_JSON" \
             --github-output "$GITHUB_OUTPUT"
 
-      - name: Allow the approved RhinoSmart 1.0.4 build source
+      - name: Allow approved RhinoSmart branch builds
         if: >-
           github.repository == 'use032026/majia' &&
           github.ref == 'refs/heads/codex/tripcost-v1-flutter-toolchain' &&
-          inputs.marketing_version == '1.0.4' &&
+          (inputs.marketing_version == '1.0.4' ||
+          (inputs.marketing_version == '1.0.5' && inputs.upload_to_asc)) &&
           !inputs.auto_create_store_version && !inputs.submit &&
           !inputs.update_asc_text_metadata && !inputs.replace_asc_media
         shell: bash
