@@ -10,3 +10,8 @@ export 'src/guest/s86_guest_api.dart' show S86GuestMarketApi;
 export 'src/guest/s86_guest_quote_feed.dart' show S86GuestQuoteFeed;
 export 'src/market_data.dart';
 export 'src/market_screen.dart' show MarketScreen;
+export 'src/simulation/s86_sim_controller.dart' show S86SimController;
+export 'src/simulation/s86_sim_data.dart';
+export 'src/simulation/s86_sim_fixture.dart' show S86SimFixtureTransport;
+export 'src/simulation/s86_sim_protocol.dart' show S86SimProtocol;
+export 'src/simulation/s86_sim_screen.dart' show S86SimScreen;

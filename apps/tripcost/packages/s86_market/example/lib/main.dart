@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:s86_market/s86_market.dart';
 import 'package:s86_market_example/account_session.dart';
 import 'package:s86_market_example/guest_market_session.dart';
+import 'package:s86_market_example/simulation_session.dart';
 
 void main() {
   runApp(const MarketExampleApp());
@@ -13,10 +14,12 @@ class MarketExampleApp extends StatelessWidget {
     super.key,
     this.createGuestMarket = createGuestMarketSession,
     this.createAccount = createAccountSession,
+    this.createSimulation = createSimulationSession,
   });
 
   final Future<GuestMarketController> Function() createGuestMarket;
   final Future<S86AccountController> Function() createAccount;
+  final SimulationExampleSession Function() createSimulation;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +37,7 @@ class MarketExampleApp extends StatelessWidget {
       home: _ExampleHome(
         createGuestMarket: createGuestMarket,
         createAccount: createAccount,
+        createSimulation: createSimulation,
       ),
     );
   }
@@ -43,10 +47,12 @@ class _ExampleHome extends StatefulWidget {
   const _ExampleHome({
     required this.createGuestMarket,
     required this.createAccount,
+    required this.createSimulation,
   });
 
   final Future<GuestMarketController> Function() createGuestMarket;
   final Future<S86AccountController> Function() createAccount;
+  final SimulationExampleSession Function() createSimulation;
 
   @override
   State<_ExampleHome> createState() => _ExampleHomeState();
@@ -57,6 +63,7 @@ class _ExampleHomeState extends State<_ExampleHome> {
   bool _openingGuest = false;
   bool _openingAccount = false;
   S86AccountController? _accountController;
+  SimulationExampleSession? _simulation;
 
   bool get _openingRoute => _openingGuest || _openingAccount;
 
@@ -64,6 +71,7 @@ class _ExampleHomeState extends State<_ExampleHome> {
   void dispose() {
     _note.dispose();
     _accountController?.dispose();
+    _simulation?.controller.dispose();
     super.dispose();
   }
 
@@ -132,6 +140,20 @@ class _ExampleHomeState extends State<_ExampleHome> {
     );
   }
 
+  void _openSimulation() {
+    if (_openingRoute) return;
+    FocusScope.of(context).unfocus();
+    final simulation = _simulation ??= widget.createSimulation();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => S86SimScreen(
+          controller: simulation.controller,
+          delayNextConfirmation: simulation.transport.delayNextConfirmation,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -174,6 +196,10 @@ class _ExampleHomeState extends State<_ExampleHome> {
                           onPressed: _openingRoute ? null : _openAccount,
                           child: Text(_openingAccount ? '正在打开…' : 'S86 账户'),
                         ),
+                      OutlinedButton(
+                        onPressed: _openingRoute ? null : _openSimulation,
+                        child: const Text('模拟交易'),
+                      ),
                     ],
                   ),
                 ],
