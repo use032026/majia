@@ -129,26 +129,36 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
   }
 
   Future<void> _pickPhoto() async {
-    final file = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 100,
-    );
-    if (file == null) return;
-    final codec = await ui.instantiateImageCodec(await file.readAsBytes());
     try {
-      final frame = await codec.getNextFrame();
-      final image = frame.image;
+      final file = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 100,
+      );
+      if (!mounted || file == null) return;
+      final codec = await ui.instantiateImageCodec(await file.readAsBytes());
       try {
-        if (!mounted) return;
-        setState(() {
-          _photo = file;
-          _sourceRatio = image.width / image.height;
-        });
+        final frame = await codec.getNextFrame();
+        final image = frame.image;
+        try {
+          if (!mounted) return;
+          setState(() {
+            _photo = file;
+            _sourceRatio = image.width / image.height;
+          });
+        } finally {
+          image.dispose();
+        }
       } finally {
-        image.dispose();
+        codec.dispose();
       }
-    } finally {
-      codec.dispose();
+    } catch (_) {
+      if (mounted) {
+        _message(
+          context.l('Couldn’t open the photo. Try again.'),
+          Icons.error_outline_rounded,
+          error: true,
+        );
+      }
     }
   }
 
@@ -212,7 +222,7 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
             children: [
               Icon(icon, color: Colors.white),
               const SizedBox(width: 10),
-              Text(text),
+              Expanded(child: Text(text)),
             ],
           ),
         ),

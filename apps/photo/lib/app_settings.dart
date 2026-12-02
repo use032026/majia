@@ -60,6 +60,7 @@ abstract final class AppStrings {
     'Add a personal watermark and a soft effect,\nthen save a version made for you.':
         '添加一句水印和一层轻盈效果，\n再保存一张只属于你的照片。',
     'Choose from Photos': '从相册选一张',
+    'Couldn’t open the photo. Try again.': '无法打开照片，请重试。',
     'Swipe left to edit the watermark': '向左滑动，设置水印',
     'Swipe left to adjust the crop': '向左滑动，调整裁剪',
     'Swipe right to edit the watermark': '向右滑动，返回水印设置',
