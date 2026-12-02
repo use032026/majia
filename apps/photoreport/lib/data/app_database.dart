@@ -284,12 +284,10 @@ class AppDatabase {
       orderBy: 'sequence ASC',
     );
     if (issueRows.isEmpty) return [];
-    final issueIds = issueRows.map((row) => row['id']! as String).toList();
-    final placeholders = List.filled(issueIds.length, '?').join(',');
     final photoRows = await db.query(
       'photos',
-      where: 'issue_id IN ($placeholders)',
-      whereArgs: issueIds,
+      where: 'issue_id IN (SELECT id FROM issues WHERE project_id = ?)',
+      whereArgs: [projectId],
       orderBy: 'created_at ASC',
     );
     final photosByIssue = <String, List<PhotoRecord>>{};
