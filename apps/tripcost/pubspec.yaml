@@ -23,8 +23,8 @@ dependencies:
   path_provider: ^2.1.5
   sealed_countries: ^2.8.0
   sealed_currencies: ^2.5.0
-  s86_market:
-    path: packages/s86_market
+  s86_app:
+    path: packages/s86_app
   shared_preferences: ^2.5.5
   sqlite3_flutter_libs: ^0.5.42
   url_launcher: ^6.3.2

@@ -23,6 +23,7 @@
 		D0C8A1000000000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = D0C8A1000000000000000006 /* InfoPlist.strings */; };
 		D0C8A1000000000000000007 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C8A1000000000000000008 /* SceneDelegate.swift */; };
 		D0C8A1000000000000000009 /* PhotoLibrarySaveService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C8A100000000000000000A /* PhotoLibrarySaveService.swift */; };
+		D0C8A100000000000000000B /* BusinessWebViewBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C8A100000000000000000C /* BusinessWebViewBridge.swift */; };
 		DE475124B8C84D29418036D1 /* VisionOcrService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F0437E3E59BE71D971DB32B /* VisionOcrService.swift */; };
 		E35977A06D0BA1AB4BA46A1F /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9CE330C819CE480CEBC190B6 /* Localizable.strings */; };
 		EB9AED98007474A22E7EC3A0 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 47360EF1D369CB41020AF734 /* Pods_RunnerTests.framework */; };
@@ -107,6 +108,7 @@
 		D0C8A1000000000000000005 /* InfoPlist.strings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		D0C8A1000000000000000008 /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		D0C8A100000000000000000A /* PhotoLibrarySaveService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoLibrarySaveService.swift; sourceTree = "<group>"; };
+		D0C8A100000000000000000C /* BusinessWebViewBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BusinessWebViewBridge.swift; sourceTree = "<group>"; };
 		DAB2E7C91625C343427F07C5 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E842710CCDCDF7B3DCB46E7B /* AppWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AppWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		EC312F1E25CE9107CB33B452 /* PlatformApis.g.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlatformApis.g.swift; sourceTree = "<group>"; };
@@ -234,6 +236,7 @@
 				8F0437E3E59BE71D971DB32B /* VisionOcrService.swift */,
 				D0C8A1000000000000000002 /* DocumentExportService.swift */,
 				D0C8A100000000000000000A /* PhotoLibrarySaveService.swift */,
+				D0C8A100000000000000000C /* BusinessWebViewBridge.swift */,
 				D0C8A1000000000000000006 /* InfoPlist.strings */,
 			);
 			path = Runner;
@@ -317,6 +320,7 @@
 				966C6561A4ADC846656B5FAE /* Embed App Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				8F0DF6DF6F902A1E37B40374 /* [CP] Embed Pods Frameworks */,
+				5421CE272048402690078A3C /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -415,6 +419,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin";
+		};
+		5421CE272048402690078A3C /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources.sh\"\n";
+			showEnvVarsInLog = 0;
 		};
 		597D49F2A73638948FB20AFA /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -523,6 +544,7 @@
 				DE475124B8C84D29418036D1 /* VisionOcrService.swift in Sources */,
 				D0C8A1000000000000000001 /* DocumentExportService.swift in Sources */,
 				D0C8A1000000000000000009 /* PhotoLibrarySaveService.swift in Sources */,
+				D0C8A100000000000000000B /* BusinessWebViewBridge.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:s86_market/s86_market.dart';
+import 'package:s86_app/s86_app.dart';
 import 'package:trip_cost/app/app.dart';
 import 'package:trip_cost/app/locale_controller.dart';
 import 'package:trip_cost/app/router/app_router.dart';
@@ -17,13 +17,11 @@ import 'package:trip_cost/features/startup/application/startup_controller.dart';
 import 'package:trip_cost/features/startup/data/startup_side_client.dart';
 import 'package:trip_cost/features/startup/data/startup_state_store.dart';
 import 'package:trip_cost/features/startup/presentation/startup_page.dart';
-import 'package:trip_cost/features/trip/presentation/trips_page.dart';
 
 import 'helpers/isolated_test_database.dart';
 import 'helpers/m4_fakes.dart';
 
-const _s86Home = Key('s86-host-home');
-const _offlineMarket = Key('s86-offline-market');
+final _s86App = find.byType(S86EmbeddedApp);
 
 void main() {
   testWidgets('startup waits for the side before showing either home', (
@@ -35,7 +33,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(LaunchMark), findsOneWidget);
-    expect(find.byKey(_s86Home), findsNothing);
+    expect(_s86App, findsNothing);
     expect(find.byType(AppShell), findsNothing);
     expect(find.byType(OnboardingPage), findsNothing);
 
@@ -45,37 +43,36 @@ void main() {
     expect(find.byType(HomePage), findsOneWidget);
   });
 
-  testWidgets('A opens S86 before first-run travel setup', (tester) async {
+  testWidgets('A mounts the S86 root without initializing travel', (
+    tester,
+  ) async {
     final store = _MemoryStartupStore(complete: false);
     var checkCount = 0;
+    var travelMounts = 0;
 
     await tester.pumpWidget(
-      _app(() async {
-        checkCount++;
-        return StartupSide.s86;
-      }, store: store),
+      _app(
+        () async {
+          checkCount++;
+          return StartupSide.s86;
+        },
+        store: store,
+        wrapTravel: (child) {
+          travelMounts++;
+          return child;
+        },
+      ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(_s86Home), findsOneWidget);
+    expect(_s86App, findsOneWidget);
+    expect(find.byType(CupertinoApp), findsNothing);
     expect(find.byType(AppShell), findsNothing);
     expect(find.byType(OnboardingPage), findsNothing);
     expect(store.complete, isFalse);
     _expectNoModeSwitch();
 
-    await tester.tap(find.byKey(_offlineMarket));
-    await tester.pumpAndSettle();
-    expect(find.byType(MarketScreen), findsOneWidget);
-    _expectNoModeSwitch();
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.byType(MarketScreen), findsNothing);
-    expect(find.byKey(_s86Home), findsOneWidget);
-
-    await _go(tester, AppRoutes.trips);
-    expect(find.byType(TripsPage), findsNothing);
-    expect(find.byKey(_s86Home), findsOneWidget);
+    expect(travelMounts, 0);
     expect(checkCount, 1);
   });
 
@@ -84,12 +81,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(HomePage), findsOneWidget);
-    expect(find.byKey(_s86Home), findsNothing);
+    expect(_s86App, findsNothing);
     _expectNoModeSwitch();
 
     await _go(tester, AppRoutes.s86);
     expect(find.byType(HomePage), findsOneWidget);
-    expect(find.byKey(_s86Home), findsNothing);
+    expect(_s86App, findsNothing);
   });
 
   testWidgets('B keeps the first-run travel onboarding', (tester) async {
@@ -99,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(OnboardingPage), findsOneWidget);
-    expect(find.byKey(_s86Home), findsNothing);
+    expect(_s86App, findsNothing);
     _expectNoModeSwitch();
 
     await tester.tap(find.text('Skip'));
@@ -117,7 +114,7 @@ void main() {
 
     expect(find.byType(HomePage), findsOneWidget);
     expect(find.byType(LaunchMark), findsNothing);
-    expect(find.byKey(_s86Home), findsNothing);
+    expect(_s86App, findsNothing);
     _expectNoModeSwitch();
   });
 }
@@ -125,6 +122,7 @@ void main() {
 Widget _app(
   Future<StartupSide> Function() checkSide, {
   StartupStateStore? store,
+  Widget Function(Widget child)? wrapTravel,
 }) {
   final database = createIsolatedTestDatabase();
   return ProviderScope(
@@ -149,7 +147,7 @@ Widget _app(
         const FakeNetworkStatusProvider(),
       ),
     ],
-    child: const TripCostApp(),
+    child: TripCostApp(wrapTravel: wrapTravel),
   );
 }
 

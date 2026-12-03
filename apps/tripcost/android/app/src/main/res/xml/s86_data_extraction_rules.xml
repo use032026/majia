@@ -4,10 +4,16 @@
         <exclude domain="sharedpref" path="TripCostS86Credentials.xml" />
         <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration:TripCostS86Credentials.xml" />
         <exclude domain="sharedpref" path="FlutterSecureKeyStorage:TripCostS86Credentials.xml" />
+        <exclude domain="sharedpref" path="TripCostS86AppCredentials.xml" />
+        <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration:TripCostS86AppCredentials.xml" />
+        <exclude domain="sharedpref" path="FlutterSecureKeyStorage:TripCostS86AppCredentials.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="TripCostS86Credentials.xml" />
         <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration:TripCostS86Credentials.xml" />
         <exclude domain="sharedpref" path="FlutterSecureKeyStorage:TripCostS86Credentials.xml" />
+        <exclude domain="sharedpref" path="TripCostS86AppCredentials.xml" />
+        <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration:TripCostS86AppCredentials.xml" />
+        <exclude domain="sharedpref" path="FlutterSecureKeyStorage:TripCostS86AppCredentials.xml" />
     </device-transfer>
 </data-extraction-rules>

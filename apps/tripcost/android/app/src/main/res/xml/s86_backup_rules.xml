@@ -3,4 +3,7 @@
     <exclude domain="sharedpref" path="TripCostS86Credentials.xml" />
     <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration:TripCostS86Credentials.xml" />
     <exclude domain="sharedpref" path="FlutterSecureKeyStorage:TripCostS86Credentials.xml" />
+    <exclude domain="sharedpref" path="TripCostS86AppCredentials.xml" />
+    <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration:TripCostS86AppCredentials.xml" />
+    <exclude domain="sharedpref" path="FlutterSecureKeyStorage:TripCostS86AppCredentials.xml" />
 </full-backup-content>

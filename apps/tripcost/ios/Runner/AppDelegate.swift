@@ -10,6 +10,7 @@ import UIKit
   private var documentExportService: DocumentExportService?
   private var photoLibrarySaveService: PhotoLibrarySaveService?
   private var systemPermissionService: SystemPermissionService?
+  private var s86BusinessWebViewBridge: BusinessWebViewBridge?
 
   override func application(
     _ application: UIApplication,
@@ -21,6 +22,7 @@ import UIKit
 
   func register(with registry: FlutterPluginRegistry) {
     GeneratedPluginRegistrant.register(with: registry)
+    registerS86Services(with: registry)
     guard let registrar = registry.registrar(forPlugin: "TripCostPlatformServices") else {
       return
     }
@@ -37,6 +39,42 @@ import UIKit
     photoLibrarySaveService = PhotoLibrarySaveService.register(
       binaryMessenger: messenger
     )
+  }
+
+  private func registerS86Services(with registry: FlutterPluginRegistry) {
+    if let registrar = registry.registrar(forPlugin: "S86BusinessWebViewBridge") {
+      s86BusinessWebViewBridge = BusinessWebViewBridge(
+        registry: registry,
+        messenger: registrar.messenger()
+      )
+    }
+
+    if let registrar = registry.registrar(forPlugin: "S86IdentityConfiguration") {
+      FlutterMethodChannel(
+        name: "s86/identity_configuration",
+        binaryMessenger: registrar.messenger()
+      ).setMethodCallHandler { call, result in
+        guard call.method == "urlSchemes" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        let types = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] ?? []
+        result(types.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] })
+      }
+    }
+
+    if let registrar = registry.registrar(forPlugin: "S86Runtime") {
+      FlutterMethodChannel(
+        name: "s86/runtime",
+        binaryMessenger: registrar.messenger()
+      ).setMethodCallHandler { call, result in
+        guard call.method == "timeZone" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        result(TimeZone.autoupdatingCurrent.identifier)
+      }
+    }
   }
 
   private func activeViewController() -> UIViewController? {

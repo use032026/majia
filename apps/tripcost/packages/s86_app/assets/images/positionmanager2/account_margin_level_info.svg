@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g clip-path="url(#clip0_account_margin_level_info)">
+    <path d="M5 10C2.23859 10 0 7.76141 0 5C0 2.23859 2.23859 0 5 0C7.76141 0 10 2.23859 10 5C10 7.76141 7.76141 10 5 10ZM5.46875 2.34375C5.46875 2.08484 5.25891 1.875 5 1.875C4.74109 1.875 4.53125 2.08484 4.53125 2.34375V5.78125C4.53125 6.04016 4.74109 6.25 5 6.25C5.25891 6.25 5.46875 6.04016 5.46875 5.78125V2.34375ZM5 7.1875C4.74109 7.1875 4.53125 7.39734 4.53125 7.65625C4.53125 7.91516 4.74109 8.125 5 8.125C5.25891 8.125 5.46875 7.91516 5.46875 7.65625C5.46875 7.39734 5.25891 7.1875 5 7.1875Z" fill="#98A0AA"/>
+  </g>
+  <defs>
+    <clipPath id="clip0_account_margin_level_info">
+      <rect width="10" height="10" fill="white"/>
+    </clipPath>
+  </defs>
+</svg>

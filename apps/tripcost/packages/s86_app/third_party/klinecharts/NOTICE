@@ -1,0 +1,10 @@
+KLineChart 9.8.10
+Copyright lihu. Licensed under Apache License 2.0.
+https://github.com/klinecharts/KLineChart
+
+The native indicator calculations in lib/features/chart/chart_indicators.dart
+are adapted from the indicator calculations used by the original H5 app's
+locked KLineChart version 9.8.10. The Flutter UI, rendering and persistence
+are native implementations. No JavaScript runtime or engine is bundled.
+The deterministic numeric fixture test/fixtures/chart_engine_9_8_10.json
+was generated from that fixed engine version for parity validation.

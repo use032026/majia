@@ -28,11 +28,14 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
+import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
     private var pendingPermissionResult: MethodChannel.Result? = null
     private var pendingPermission: String? = null
     private var pendingBackupPickerResult: MethodChannel.Result? = null
+    private var businessWebViewBridge: BusinessWebViewBridge? = null
+    private var s86RuntimeChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -49,6 +52,29 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(::handlePhotoCall)
         MethodChannel(messenger, DOCUMENT_CHANNEL)
             .setMethodCallHandler(::handleDocumentCall)
+
+        detachS86Channels()
+        businessWebViewBridge = BusinessWebViewBridge(flutterEngine)
+        s86RuntimeChannel = MethodChannel(messenger, S86_RUNTIME_CHANNEL).apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "timeZone" -> result.success(TimeZone.getDefault().id)
+                    else -> result.notImplemented()
+                }
+            }
+        }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        detachS86Channels()
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    private fun detachS86Channels() {
+        s86RuntimeChannel?.setMethodCallHandler(null)
+        s86RuntimeChannel = null
+        businessWebViewBridge?.dispose()
+        businessWebViewBridge = null
     }
 
     private fun handlePermissionCall(call: MethodCall, result: MethodChannel.Result) {
@@ -295,6 +321,7 @@ class MainActivity : FlutterActivity() {
         private const val PERMISSION_CHANNEL = "trip_cost/permissions"
         private const val PHOTO_CHANNEL = "trip_cost/photos"
         private const val DOCUMENT_CHANNEL = "trip_cost/documents"
+        private const val S86_RUNTIME_CHANNEL = "s86/runtime"
         private const val PERMISSION_PREFERENCES = "tripcost-permissions"
         private const val PERMISSION_REQUEST = 4101
         private const val BACKUP_PICKER_REQUEST = 4102

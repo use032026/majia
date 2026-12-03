@@ -33,7 +33,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo to recognize prices on this device.</string>
+	<string>Take photos to recognize travel prices on this device or provide identity and payout documents in S86.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save trip summary images you create in RhinoSmart to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

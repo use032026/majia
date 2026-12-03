@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trip_cost/app/mode/s86_mode_page.dart';
 import 'package:trip_cost/app/router/app_routes.dart';
 import 'package:trip_cost/app/shell/app_shell.dart';
 import 'package:trip_cost/core/domain/core_models.dart';
@@ -17,7 +16,6 @@ import 'package:trip_cost/features/scanner/application/scan_flow.dart';
 import 'package:trip_cost/features/scanner/presentation/scan_page.dart';
 import 'package:trip_cost/features/settings/presentation/settings_page.dart';
 import 'package:trip_cost/features/startup/application/startup_controller.dart';
-import 'package:trip_cost/features/startup/data/startup_side_client.dart';
 import 'package:trip_cost/features/startup/presentation/startup_page.dart';
 import 'package:trip_cost/features/trip/presentation/trips_page.dart';
 
@@ -33,21 +31,6 @@ GoRouter _createRouter(Ref ref) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.startup,
-    redirect: (context, state) async {
-      final path = state.uri.path;
-      if (path == AppRoutes.startup) return null;
-      final side = await ref.read(startupSideProvider.future);
-      if (side == StartupSide.s86) {
-        return path == AppRoutes.s86 ? null : AppRoutes.s86;
-      }
-      if (path != AppRoutes.s86) return null;
-      final destination = await readTravelStartupDestination(
-        ref.read(startupStateStoreProvider),
-      );
-      return destination == StartupDestination.home
-          ? AppRoutes.home
-          : AppRoutes.onboarding;
-    },
     routes: <RouteBase>[
       GoRoute(
         path: AppRoutes.startup,
@@ -56,7 +39,14 @@ GoRouter _createRouter(Ref ref) {
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.s86,
-        builder: (context, state) => const S86ModePage(),
+        redirect: (context, state) async {
+          final destination = await readTravelStartupDestination(
+            ref.read(startupStateStoreProvider),
+          );
+          return destination == StartupDestination.home
+              ? AppRoutes.home
+              : AppRoutes.onboarding;
+        },
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,

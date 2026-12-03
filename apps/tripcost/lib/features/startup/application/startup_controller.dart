@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_cost/features/startup/data/startup_side_client.dart';
 import 'package:trip_cost/features/startup/data/startup_state_store.dart';
 
-enum StartupDestination { onboarding, home, s86 }
+enum StartupDestination { onboarding, home }
 
 final startupStateStoreProvider = Provider<StartupStateStore>((ref) {
   return SharedPreferencesStartupStateStore();
@@ -28,12 +28,7 @@ final startupSideProvider = FutureProvider<StartupSide>((ref) async {
   }
 });
 
-final startupDestinationProvider = FutureProvider<StartupDestination>((
-  ref,
-) async {
-  if (await ref.watch(startupSideProvider.future) == StartupSide.s86) {
-    return StartupDestination.s86;
-  }
+final startupDestinationProvider = FutureProvider<StartupDestination>((ref) {
   return readTravelStartupDestination(ref.read(startupStateStoreProvider));
 });
 

@@ -19,10 +19,7 @@ class _StartupPageState extends ConsumerState<StartupPage> {
   Widget build(BuildContext context) {
     ref.watch(startupDestinationProvider).whenData(_scheduleNavigation);
 
-    return const CupertinoPageScaffold(
-      backgroundColor: AppColors.launchBackground,
-      child: Center(child: LaunchMark()),
-    );
+    return const _StartupSplash();
   }
 
   void _scheduleNavigation(StartupDestination destination) {
@@ -33,10 +30,30 @@ class _StartupPageState extends ConsumerState<StartupPage> {
       context.go(switch (destination) {
         StartupDestination.home => AppRoutes.home,
         StartupDestination.onboarding => AppRoutes.onboarding,
-        StartupDestination.s86 => AppRoutes.s86,
       });
     });
   }
+}
+
+class StartupSplashApp extends StatelessWidget {
+  const StartupSplashApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => const CupertinoApp(
+    debugShowCheckedModeBanner: false,
+    initialRoute: '/',
+    home: _StartupSplash(),
+  );
+}
+
+class _StartupSplash extends StatelessWidget {
+  const _StartupSplash();
+
+  @override
+  Widget build(BuildContext context) => const CupertinoPageScaffold(
+    backgroundColor: AppColors.launchBackground,
+    child: Center(child: LaunchMark()),
+  );
 }
 
 class LaunchMark extends StatelessWidget {

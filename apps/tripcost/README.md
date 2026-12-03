@@ -26,6 +26,24 @@ fvm flutter run \
   --dart-define=API_BASE_URL=https://api.frankfurter.dev
 ```
 
+## S86 A 面
+
+iOS 和 Android 冷启动先按实际安装版本查询 `tripcost.fit/_zt/check-update`。A 面挂载 `packages/s86_app` 的 S86 客户端。B 面启动旅程数据库、首次引导和现有导航。分流查询失败时进入旅程。
+
+S86 部署参数随构建注入。使用本机受保护的配置文件传给 `--dart-define-from-file`，运行配置只使用获准的同一部署环境。
+
+| 参数 | 用途 |
+| --- | --- |
+| `S86_API_BASE_URL`、`S86_H5_BASE_URL`、`S86_STATIC_BASE_URL` | HTTPS API、业务页及静态资源地址 |
+| `S86_WS_URL` | WSS 行情和交易会话地址 |
+| `S86_PACKAGE_NAME`、`S86_PASSWORD_SECRET` | S86 服务侧包名和密码签名参数 |
+| `S86_CLIENT_VARIANT`、`S86_CLIENT_TIMEZONE`、`S86_CLIENT_VERSION` | 可选的页面版本、时区及 S86 客户端版本 |
+| `S86_ACCESS_LINE_LIST_KEY`、`S86_ACCESS_LINE_SIGNING_KEY` | 可选的线路列表解析和签名校验参数。未配置时使用指定 API 地址 |
+
+API、包名和密码签名参数也可使用原来的 `S86_ACCOUNT_API_BASE_URL`、`S86_ACCOUNT_PACKAGE_NAME` 和 `S86_ACCOUNT_PASSWORD_SECRET`。缺少必要配置时，A 面显示 S86 暂不可用。B 面只需要旅程配置。
+
+Firebase 手机验证及 Google 登录依赖 TripCost 自己的原生应用注册。接入时设置 `S86_FIREBASE_PROJECT_ID`、`S86_FIREBASE_MESSAGING_SENDER_ID`、`S86_FIREBASE_API_KEY` 与对应平台的 `S86_FIREBASE_ANDROID_APP_ID` 或 `S86_FIREBASE_IOS_APP_ID`。iOS 还要提供 `S86_FIREBASE_IOS_BUNDLE_ID`。Google OAuth 使用 `S86_GOOGLE_WEB_CLIENT_ID` 和适用的 `S86_GOOGLE_IOS_CLIENT_ID`。iOS 的 Firebase 编码 App ID 和 Google 反向客户端 ID 需要注册为 Runner 的实际 URL scheme。独立版 `flutter_s86` 仅作为代码和资源来源，现有 V2–V6 联调示例仍位于 `packages/s86_market/example`。
+
 ## 生成 Pigeon 契约
 
 ```bash

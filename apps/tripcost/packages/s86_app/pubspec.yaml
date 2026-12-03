@@ -1,0 +1,82 @@
+name: s86_app
+description: S86 Flutter workspace embedded in TripCost.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.11.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: 1.6.0
+  crypto: 3.0.8
+  web: 1.1.1
+  shared_preferences: 2.5.5
+  flutter_secure_storage: 10.3.4
+  flutter_svg: 2.2.4
+  cupertino_icons: 1.0.8
+  intl: 0.20.2
+  web_socket_channel: 3.0.3
+  url_launcher: 6.3.2
+  webview_flutter: 4.13.1
+  webview_flutter_android: 4.12.0
+  webview_flutter_wkwebview: 3.25.1
+  image_picker: 1.2.2
+  firebase_core: 5.1.0
+  firebase_auth: 7.0.1
+  google_sign_in: 7.2.0
+  share_plus: 11.1.0
+  qr_flutter: 4.1.0
+  gal: 2.3.3
+  pointycastle: 4.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - third_party/libphonenumber_js/LICENSE-MIT
+    - third_party/libphonenumber_js/LICENSE-Apache-2.0
+    - assets/remote/
+    - assets/config/
+    - assets/fonts/
+    - assets/images/
+    - assets/images/authentication/
+    - assets/images/authentication/svg/
+    - assets/images/authentication2/
+    - assets/images/binding2/
+    - assets/images/calendar/
+    - assets/images/chart-drawing/
+    - assets/images/common/
+    - assets/images/components/
+    - assets/images/home/
+    - assets/images/market/
+    - assets/images/market2/
+    - assets/images/navBar/
+    - assets/images/positionmanager/
+    - assets/images/positionmanager2/
+    - assets/images/positionmanager2/share-poster/
+    - assets/images/profile/
+    - assets/images/profile/account-manage2/
+    - assets/images/profile/account3/
+    - assets/images/profile/blackIcon/
+    - assets/images/profile/success/
+    - assets/images/profile/withdraw/
+    - assets/images/profile2/
+    - assets/images/pwa/
+    - assets/images/register/
+    - assets/images/register2/
+    - assets/images/setting2/
+    - assets/images/share-poster/
+    - assets/images/trade/
+    - assets/locales/
+  fonts:
+    - family: SourceHanSansCN
+      fonts:
+        - asset: assets/fonts/SourceHanSansCN.ttf
