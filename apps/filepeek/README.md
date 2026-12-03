@@ -18,6 +18,24 @@ flutter run
 
 2026-10-21 将产品显示名统一为 Fylto；`apps/filepeek` 目录、Dart 包名、Bundle ID、Android applicationId、存储键与资源路径保持不变。同日已用 Fylto 调试构建重采 iPhone、iPad 和 Android 中英文截图，更新网站展示图、商店成图及英文描述/关键词/简介。截图通过调试接口载入仓库示例并由原应用界面渲染，不代表系统文件选择器或真机流程的验证；采集说明见 `artifacts/release-kit/CAPTURE_NOTES.md`，历史验证记录保留原样。
 
+## 富腾 H5 · iOS 开发验收
+
+第一版默认打开 Fylto 文件工具（B 面）。富腾 H5（A 面）使用单独的开发包 `com.fylto.lite.h5dev` 验收。从仓库根目录生成开发工程，再用上述 Flutter 工具链启动。
+
+```sh
+FYLTO_H5_DEV_DIR="$(python3 apps/filepeek/tool/h5_dev/prepare.py)"
+cd "$FYLTO_H5_DEV_DIR"
+flutter run --debug -t lib/h5_dev/main.dart
+```
+
+直接验证 A 面时，在同一开发工程中执行下列命令。验收项包括首页就绪、测试账号登录和退出、子页返回、断网重试以及后台恢复。
+
+```sh
+flutter run --debug -t lib/h5_dev/main.dart --dart-define=FYLTO_H5_STARTUP=true
+```
+
+容器源码位于 [`packages/stmini_flutter`](packages/stmini_flutter)，基于 Trip Delta 1.0.13，并包含登录和退出的会话回执修复。生成工具按包内清单校验源码并复制到 `.codex-build` 下的开发工程。正式 Fylto 流水线从 `apps/filepeek` 构建 B 面。
+
 ## 发布资料
 
 - 运营主体：独立开发者。

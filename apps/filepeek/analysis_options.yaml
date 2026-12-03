@@ -9,9 +9,12 @@
 # packages, and plugins designed to encourage good coding practices.
 analyzer:
   exclude:
+    - .codex-build/**
     - build/**
     - android/**
     - ios/**
+    - packages/stmini_flutter/**
+    - tool/h5_dev/**
 include: package:flutter_lints/flutter.yaml
 
 linter:
