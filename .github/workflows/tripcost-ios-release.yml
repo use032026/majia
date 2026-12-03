@@ -110,7 +110,9 @@ jobs:
           github.ref == 'refs/heads/codex/tripcost-v1-flutter-toolchain' &&
           (inputs.marketing_version == '1.0.4' ||
           (inputs.upload_to_asc &&
-          (inputs.marketing_version == '1.0.5' || inputs.marketing_version == '1.0.6'))) &&
+          (inputs.marketing_version == '1.0.5' ||
+          inputs.marketing_version == '1.0.6' ||
+          inputs.marketing_version == '1.0.7'))) &&
           !inputs.auto_create_store_version && !inputs.submit &&
           !inputs.update_asc_text_metadata && !inputs.replace_asc_media
         shell: bash
