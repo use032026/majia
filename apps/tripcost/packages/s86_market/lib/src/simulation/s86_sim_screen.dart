@@ -34,6 +34,7 @@ class _S86SimScreenState extends State<S86SimScreen> {
     final account = _simulation.account;
     final command = await showDialog<S86SimCommand>(
       context: context,
+      useRootNavigator: false,
       builder: (context) =>
           _SimulationOrderDialog(action: action, target: target),
     );

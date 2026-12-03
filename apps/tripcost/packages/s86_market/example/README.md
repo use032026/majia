@@ -24,3 +24,9 @@ python3 -m http.server 8000 --directory build/web
 浏览器初始化需要访问本地静态服务。画布引擎和中文字体随 Web 产物分发。RhinoMarketSans 的字形来自 S86 的 Source Han Sans，许可证位于 `assets/fonts/SourceHanSans-LICENSE.txt`。
 
 移动端可用 `flutter run` 选择模拟器或测试设备。iOS 真机运行需在本机配置示例应用的开发签名。
+
+「实名与资金演练」在 Android 和 iOS 独立宿主上使用内存里的合成资料。可提交样例护照、模拟审核通过、查看入金报价、通过系统 WebView 模拟回跳、查看银行卡出金报价，并查询模拟流水确认结果。演练中的待核对记录在本次应用运行期间有效。
+
+S86 测试服务联调入口目前仅在 iOS 独立宿主启用。接入方须将 `S86_ACCOUNT_API_BASE_URL` 和 `S86_ACCOUNT_PACKAGE_NAME` 显式指向获准的独立沙箱，并分别与 `S86_FUNDING_SANDBOX_URL` 和 `S86_FUNDING_SANDBOX_PACKAGE` 一致。还需配置测试登录所需的 `S86_ACCOUNT_PASSWORD_SECRET`、支付页 HTTPS 源 `S86_FUNDING_CHECKOUT_ORIGIN` 和返回地址 `S86_FUNDING_RETURN_URL`。默认游客服务不会获得资金入口。收银台回跳只接受配置地址上的单一 `state` 参数，且值必须与本次发起的支付地址一致。支付服务仍需确认回跳格式和浏览器会话隔离要求。真实端到端和正式签名的验收单独执行。
+
+联调覆盖首次护照提交、支持的 HTTPS 入金渠道和已认证启用的银行卡出金。护照图片由系统相册选择器提供，宿主没有加入相机权限。资金密码只用于当前请求的散列计算。待核对记录按环境、客户和资金账户隔离，通过设备安全存储只保存操作类型和服务返回的订单号。缺少可对账订单号或已知终态时，宿主保留记录并限制重复提交。

@@ -1501,7 +1501,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyPolicyBody =>
-      'RhinoSmart 无需注册账户，也不保存完整卡号、CVV、身份证件或银行登录信息。行程、消费、设置和票据图片保存在本机；OCR 在本机执行，票据原图不会上传。Apple 平台可由你选择启用 iCloud 结构化数据同步；Android 不提供 iCloud 同步。市场参考汇率请求会发送到 Frankfurter。Frankfurter 声明其 API 本身不收集个人数据，但公共服务使用 Cloudflare，可能收集基础分析信息。导出和备份均在本机生成，只有你在系统分享面板中选择目标后才会离开应用。行程摘要图片只会在你点击“保存到相册”后添加到系统照片图库；后续云端照片同步取决于你的系统设置。';
+      '旅程模式无需注册账户。RhinoSmart 不保存完整卡号、CVV 或银行登录信息。S86 实名需要登录。你确认提交后，所选护照照片和填写的资料会发送给当前连接的 S86 服务用于审核。行程、消费、设置和票据图片保存在本机；OCR 在本机执行，票据原图不会上传。Apple 平台可由你选择启用 iCloud 结构化数据同步；Android 不提供 iCloud 同步。市场参考汇率请求会发送到 Frankfurter。Frankfurter 声明其 API 本身不收集个人数据，但公共服务使用 Cloudflare，可能收集基础分析信息。导出和备份均在本机生成，只有你在系统分享面板中选择目标后才会离开应用。行程摘要图片只会在你点击“保存到相册”后添加到系统照片图库；后续云端照片同步取决于你的系统设置。';
 
   @override
   String get disclaimerTitle => '汇率与成本免责声明';
@@ -1515,5 +1515,5 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get permissionsBody =>
-      '只有你点击对应扫描操作后，应用才会请求相机或所需的照片权限；只有你在行程摘要预览页点击“保存到相册”后，应用才会写入系统照片图库。拍摄和选择的图片在本机处理：Apple 平台使用 Apple Vision，Android 使用随 App 分发的 ML Kit 模型。通知和定位不是必要权限。iCloud 仅在 Apple 平台且由你开启结构化数据同步后访问；Android 不提供 iCloud 同步。票据原图不会上传。CSV、PDF、备份和行程摘要图片均在本机生成。';
+      '只有你点击对应扫描操作后，应用才会请求相机或所需的照片权限；只有你在行程摘要预览页点击“保存到相册”后，应用才会写入系统照片图库。旅程模式拍摄和选择的图片在本机处理：Apple 平台使用 Apple Vision，Android 使用随 App 分发的 ML Kit 模型。通知和定位不是必要权限。iCloud 仅在 Apple 平台且由你开启结构化数据同步后访问；Android 不提供 iCloud 同步。票据原图不会上传。S86 使用系统选图器读取你选中的护照照片，并在你确认提交后上传审核。CSV、PDF、备份和行程摘要图片均在本机生成。';
 }

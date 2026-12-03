@@ -17,11 +17,14 @@ dependencies:
   flutter_riverpod: ^3.3.2
   go_router: ^17.2.3
   intl: ^0.20.2
+  package_info_plus: ^8.3.1
   image_picker: ^1.2.1
   path: ^1.9.1
   path_provider: ^2.1.5
   sealed_countries: ^2.8.0
   sealed_currencies: ^2.5.0
+  s86_market:
+    path: packages/s86_market
   shared_preferences: ^2.5.5
   sqlite3_flutter_libs: ^0.5.42
   url_launcher: ^6.3.2

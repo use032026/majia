@@ -9,6 +9,8 @@
     <application
         android:label="RhinoSmart"
         android:name="${applicationName}"
+        android:fullBackupContent="@xml/s86_backup_rules"
+        android:dataExtractionRules="@xml/s86_data_extraction_rules"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

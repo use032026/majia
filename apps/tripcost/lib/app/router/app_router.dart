@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trip_cost/app/mode/s86_mode_page.dart';
 import 'package:trip_cost/app/router/app_routes.dart';
 import 'package:trip_cost/app/shell/app_shell.dart';
 import 'package:trip_cost/core/domain/core_models.dart';
@@ -15,25 +16,47 @@ import 'package:trip_cost/features/payment_method/presentation/payment_methods_p
 import 'package:trip_cost/features/scanner/application/scan_flow.dart';
 import 'package:trip_cost/features/scanner/presentation/scan_page.dart';
 import 'package:trip_cost/features/settings/presentation/settings_page.dart';
+import 'package:trip_cost/features/startup/application/startup_controller.dart';
+import 'package:trip_cost/features/startup/data/startup_side_client.dart';
 import 'package:trip_cost/features/startup/presentation/startup_page.dart';
 import 'package:trip_cost/features/trip/presentation/trips_page.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final router = _createRouter();
+  final router = _createRouter(ref);
   ref.onDispose(router.dispose);
   return router;
 });
 
-GoRouter _createRouter() {
+GoRouter _createRouter(Ref ref) {
   final rootNavigatorKey = GlobalKey<NavigatorState>();
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.startup,
+    redirect: (context, state) async {
+      final path = state.uri.path;
+      if (path == AppRoutes.startup) return null;
+      final side = await ref.read(startupSideProvider.future);
+      if (side == StartupSide.s86) {
+        return path == AppRoutes.s86 ? null : AppRoutes.s86;
+      }
+      if (path != AppRoutes.s86) return null;
+      final destination = await readTravelStartupDestination(
+        ref.read(startupStateStoreProvider),
+      );
+      return destination == StartupDestination.home
+          ? AppRoutes.home
+          : AppRoutes.onboarding;
+    },
     routes: <RouteBase>[
       GoRoute(
         path: AppRoutes.startup,
         builder: (context, state) => const StartupPage(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.s86,
+        builder: (context, state) => const S86ModePage(),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,

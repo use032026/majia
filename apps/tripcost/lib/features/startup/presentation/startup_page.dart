@@ -30,11 +30,11 @@ class _StartupPageState extends ConsumerState<StartupPage> {
     _navigationScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.go(
-        destination == StartupDestination.home
-            ? AppRoutes.home
-            : AppRoutes.onboarding,
-      );
+      context.go(switch (destination) {
+        StartupDestination.home => AppRoutes.home,
+        StartupDestination.onboarding => AppRoutes.onboarding,
+        StartupDestination.s86 => AppRoutes.s86,
+      });
     });
   }
 }

@@ -36,6 +36,23 @@ final class S86AccountController extends ChangeNotifier {
   bool get busy => _busy;
   String? get error => _error;
 
+  /// A verified session lease is invalidated before any account transition.
+  ({
+    S86Session session,
+    bool Function() isCurrent,
+    Future<void> Function() expire,
+  })?
+  leaseVerifiedSession() {
+    final session = _session;
+    if (_disposed || _busy || session == null) return null;
+    final generation = _generation;
+    return (
+      session: session,
+      isCurrent: () => _owns(generation) && identical(_session, session),
+      expire: () => _forget(generation, '会话已过期，请重新登录。'),
+    );
+  }
+
   List<S86Order> get positions => _positions.orders;
   List<S86Order> get history => _history.orders;
   bool get positionsLoading => _positions.loading;

@@ -27,6 +27,29 @@ void main() {
   });
 
   test(
+    'concurrent device ID reads finish and clear the pending read',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final namespace = s86AccountStorageNamespace(endpoint, packageName);
+      final store = SecureS86CredentialStore(namespace);
+      final pendingRead = readS86AccountDeviceId(namespace, store);
+
+      expect(readS86AccountDeviceId(namespace, store), same(pendingRead));
+      final installationId = await pendingRead.timeout(
+        const Duration(seconds: 2),
+      );
+      expect(installationId, matches(RegExp(r'^[0-9a-f]{32}$')));
+
+      final nextRead = readS86AccountDeviceId(namespace, store);
+      expect(nextRead, isNot(same(pendingRead)));
+      expect(
+        await nextRead.timeout(const Duration(seconds: 2)),
+        installationId,
+      );
+    },
+  );
+
+  test(
     'clearing a remembered session preserves the private installation ID',
     () async {
       FlutterSecureStorage.setMockInitialValues({});

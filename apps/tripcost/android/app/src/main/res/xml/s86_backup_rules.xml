@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="TripCostS86Credentials.xml" />
+    <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration:TripCostS86Credentials.xml" />
+    <exclude domain="sharedpref" path="FlutterSecureKeyStorage:TripCostS86Credentials.xml" />
+</full-backup-content>

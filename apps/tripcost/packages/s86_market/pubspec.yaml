@@ -1,5 +1,5 @@
 name: s86_market
-description: A read-only S86 market and candlestick feature for Flutter hosts.
+description: S86 market, account, and exercise components for Flutter hosts.
 publish_to: none
 version: 0.1.0
 
@@ -11,9 +11,14 @@ dependencies:
   crypto: ^3.0.8
   flutter:
     sdk: flutter
+  flutter_secure_storage: 10.3.4
   html: ^0.15.6
   http: ^1.6.0
+  image_picker: 1.2.2
+  path_provider: ^2.1.5
+  shared_preferences: ^2.5.5
   web_socket_channel: ^3.0.3
+  webview_flutter: 4.13.1
 
 dev_dependencies:
   flutter_lints: ^5.0.0

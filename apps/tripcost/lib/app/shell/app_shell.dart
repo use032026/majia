@@ -20,7 +20,8 @@ class AppShell extends StatelessWidget {
             child: MediaQuery.removePadding(
               context: context,
               removeBottom: true,
-              child: navigationShell,
+              // Route barriers must keep their semantics within the tabs.
+              child: Semantics(container: true, child: navigationShell),
             ),
           ),
           _AppNavigationBar(

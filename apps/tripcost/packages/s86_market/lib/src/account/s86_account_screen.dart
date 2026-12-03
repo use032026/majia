@@ -6,9 +6,16 @@ import 'package:s86_market/src/account/s86_account_data.dart';
 
 /// The host owns the private session; this route activates its read views.
 class S86AccountScreen extends StatefulWidget {
-  const S86AccountScreen({super.key, required this.controller});
+  const S86AccountScreen({
+    super.key,
+    required this.controller,
+    this.openFunding,
+    this.openIdentityVerification,
+  });
 
   final S86AccountController controller;
+  final VoidCallback? openFunding;
+  final VoidCallback? openIdentityVerification;
 
   @override
   State<S86AccountScreen> createState() => _S86AccountScreenState();
@@ -106,6 +113,24 @@ class _S86AccountScreenState extends State<S86AccountScreen>
                   if (_account.busy) const LinearProgressIndicator(),
                   if (_account.error case final String error)
                     _Message(error: error),
+                  if (session != null &&
+                      widget.openIdentityVerification != null)
+                    OutlinedButton(
+                      key: const Key('s86-open-identity-verification'),
+                      onPressed: _account.busy
+                          ? null
+                          : widget.openIdentityVerification,
+                      child: Text(
+                        Localizations.localeOf(context).languageCode == 'zh'
+                            ? '实名认证'
+                            : 'Identity verification',
+                      ),
+                    ),
+                  if (session != null && widget.openFunding != null)
+                    OutlinedButton(
+                      onPressed: _account.busy ? null : widget.openFunding,
+                      child: const Text('实名与资金联调'),
+                    ),
                   if (session == null) _loginForm() else ..._portfolio(session),
                 ],
               ),
