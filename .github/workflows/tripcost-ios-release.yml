@@ -112,7 +112,8 @@ jobs:
           (inputs.upload_to_asc &&
           (inputs.marketing_version == '1.0.5' ||
           inputs.marketing_version == '1.0.6' ||
-          inputs.marketing_version == '1.0.7'))) &&
+          inputs.marketing_version == '1.0.7' ||
+          inputs.marketing_version == '1.0.8'))) &&
           !inputs.auto_create_store_version && !inputs.submit &&
           !inputs.update_asc_text_metadata && !inputs.replace_asc_media
         shell: bash
