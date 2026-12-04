@@ -1,0 +1,35 @@
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+def centralMirror = URI.create('https://maven-central.storage-download.googleapis.com/maven2/')
+
+def mirrorCentral = { repositories ->
+    repositories.withType(MavenArtifactRepository).configureEach { repository ->
+        def originalUrl = repository.url
+        if (originalUrl?.host in ['repo.maven.apache.org', 'repo1.maven.org'] &&
+            originalUrl.path in ['/maven2', '/maven2/']) {
+            repository.url = centralMirror
+        }
+    }
+}
+
+gradle.beforeSettings { settings ->
+    def pluginRepositories = settings.pluginManagement.repositories
+    // Put Central artifacts ahead of Plugin Portal redirects to the rate-limited host.
+    pluginRepositories.maven {
+        name = 'GoogleCloudMavenCentral'
+        url = centralMirror
+    }
+    // Looters declares Plugin Portal in its settings. Included builds also need the default.
+    if (settings.gradle.parent != null &&
+        pluginRepositories.findByName('Gradle Central Plugin Repository') == null) {
+        pluginRepositories.gradlePluginPortal()
+    }
+    mirrorCentral(pluginRepositories)
+    mirrorCentral(settings.buildscript.repositories)
+    mirrorCentral(settings.dependencyResolutionManagement.repositories)
+}
+
+gradle.beforeProject { project ->
+    mirrorCentral(project.buildscript.repositories)
+    mirrorCentral(project.repositories)
+}

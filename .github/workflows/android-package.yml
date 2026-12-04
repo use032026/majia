@@ -80,6 +80,13 @@ jobs:
         working-directory: ${{ steps.config.outputs.app_path }}
         run: flutter pub get
 
+      - name: Configure Looters Maven Central mirror
+        if: ${{ inputs.app == 'looters' }}
+        shell: bash
+        run: |
+          install -D -m 644 .github/scripts/looters-maven-central.init.gradle \
+            "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/looters-maven-central.gradle"
+
       - name: Materialize app-specific signing credentials
         if: ${{ inputs.sign_release }}
         shell: bash
