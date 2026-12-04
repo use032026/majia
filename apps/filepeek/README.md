@@ -1,6 +1,6 @@
-# Fylto
+# PTDFX
 
-离线优先的 Flutter 文件检查工具，支持 iOS 和 Android。首次打开会显示三页本机引导，完成或跳过后在设备上记录进度；iOS 和 Android 均使用 Fylto 品牌启动画面。通过应用内系统文件选择器读取 JSON、CSV、TXT、LOG；查看格式诊断、搜索内容，在工作副本中修正 JSON/CSV，比较两份 JSON。检查报告先在应用内预览，用户可返回或主动导出；副本也仅在用户主动操作时导出。无账号、开发者后台、分析或广告 SDK；不自动上传文件。
+离线优先的 Flutter 文件检查工具，支持 iOS 和 Android。首次打开会显示三页本机引导，完成或跳过后在设备上记录进度；iOS 和 Android 均使用 PTDFX 品牌启动画面。通过应用内系统文件选择器读取 JSON、CSV、TXT、LOG；查看格式诊断、搜索内容，在工作副本中修正 JSON/CSV，比较两份 JSON。检查报告先在应用内预览，用户可返回或主动导出；副本也仅在用户主动操作时导出。无账号、开发者后台、分析或广告 SDK；不自动上传文件。
 
 ## 本地运行
 
@@ -16,11 +16,13 @@ flutter run
 
 ## 更名说明
 
+应用显示名已更新为 PTDFX，桌面图标和启动页标志从 `assets/branding/ptdfx_icon_source.png` 生成。重新导出图标和启动页标志时，从此目录运行 `python3 tool/generate_icons.py`（需要 Pillow）。安装标识仍为 `com.fylto.lite`，现有用户可沿用原升级路径。
+
 2026-10-21 将产品显示名统一为 Fylto；`apps/filepeek` 目录、Dart 包名、Bundle ID、Android applicationId、存储键与资源路径保持不变。同日已用 Fylto 调试构建重采 iPhone、iPad 和 Android 中英文截图，更新网站展示图、商店成图及英文描述/关键词/简介。截图通过调试接口载入仓库示例并由原应用界面渲染，不代表系统文件选择器或真机流程的验证；采集说明见 `artifacts/release-kit/CAPTURE_NOTES.md`，历史验证记录保留原样。
 
 ## 富腾 H5 · iOS 开发验收
 
-第一版默认打开 Fylto 文件工具（B 面）。富腾 H5（A 面）使用单独的开发包 `com.fylto.lite.h5dev` 验收。从仓库根目录生成开发工程，再用上述 Flutter 工具链启动。
+默认打开 PTDFX 文件工具（B 面）。富腾 H5（A 面）使用单独的开发包 `com.fylto.lite.h5dev` 验收。从仓库根目录生成开发工程，再用上述 Flutter 工具链启动。
 
 ```sh
 FYLTO_H5_DEV_DIR="$(python3 apps/filepeek/tool/h5_dev/prepare.py)"
@@ -34,9 +36,11 @@ flutter run --debug -t lib/h5_dev/main.dart
 flutter run --debug -t lib/h5_dev/main.dart --dart-define=FYLTO_H5_STARTUP=true
 ```
 
-容器源码位于 [`packages/stmini_flutter`](packages/stmini_flutter)，基于 Trip Delta 1.0.13，并包含登录和退出的会话回执修复。生成工具按包内清单校验源码并复制到 `.codex-build` 下的开发工程。正式 Fylto 流水线从 `apps/filepeek` 构建 B 面。
+容器源码位于 [`packages/stmini_flutter`](packages/stmini_flutter)，基于 Trip Delta 1.0.13，并包含登录和退出的会话回执修复。生成工具按包内清单校验源码并复制到 `.codex-build` 下的开发工程。正式流水线从 `apps/filepeek` 构建 B 面。
 
 ## 发布资料
+
+PTDFX 的上架文案、双平台截图和 Google Play 宣传图位于 `artifacts/`。中英文产品页和完整隐私政策位于 `website/`。采集设备、素材规格和验收范围见 [素材采集说明](artifacts/release-kit/CAPTURE_NOTES.md) 和 [素材校验报告](artifacts/release-kit/QA_REPORT.md)。
 
 - 运营主体：独立开发者。
 - 支持与隐私联系邮箱：ashcar1986@icloud.com。
@@ -51,5 +55,5 @@ flutter run --debug -t lib/h5_dev/main.dart --dart-define=FYLTO_H5_STARTUP=true
 
 - 单文件最多 5 MiB、10,000 个实际文本行；CSV 最多 200 列。原文副本编辑最多 128 KiB，长内容分页显示。
 - 读取 UTF-8（含 BOM）；其他编码和二进制会报错。源文件只读，导出由用户主动通过系统分享完成。
-- iOS Bundle ID 与 Android applicationId/namespace 均已按用户确认更新为 `com.fylto.lite`；Dart 包名、存储键与业务逻辑保持不变。签名、开发者账户中的身份配置及公开隐私/支持页面仍需核对。图标由 `tool/generate_icons.py` 生成。
+- iOS Bundle ID 与 Android applicationId/namespace 均已按用户确认更新为 `com.fylto.lite`；Dart 包名、存储键与业务逻辑保持不变。签名、开发者账户中的身份配置及公开隐私/支持页面仍需核对。
 - 本仓库的本地质量门禁和预检在 `docs/release`。通过测试或无签名 Archive 不代表商店已接收或审核；本次没有上传商店。

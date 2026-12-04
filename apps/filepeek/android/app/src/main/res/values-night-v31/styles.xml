@@ -5,7 +5,7 @@
         <item name="android:statusBarColor">@color/launch_background_color</item>
         <item name="android:navigationBarColor">@color/launch_background_color</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowSplashScreenBackground">#0D3F43</item>
+        <item name="android:windowSplashScreenBackground">@color/launch_background_color</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_mark</item>
     </style>
 </resources>

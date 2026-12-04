@@ -1,13 +1,13 @@
 {
   "schema_version": 2,
   "store": "app_store",
-  "app_name": "Fylto",
+  "app_name": "PTDFX",
   "qa_dir": "qa",
   "defaults": {
-    "background_top": "#0D3F43",
-    "background_bottom": "#006B6B",
+    "background_top": "#17191D",
+    "background_bottom": "#D92432",
     "text_color": "#FFFFFF",
-    "muted_text_color": "#D8F2EE"
+    "muted_text_color": "#F8F9FA"
   },
   "items": [
     {

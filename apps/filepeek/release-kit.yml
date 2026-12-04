@@ -1,7 +1,7 @@
 schema_version: 2
 
 identity:
-  app_name: "Fylto"
+  app_name: "PTDFX"
   operator: "独立开发者"
   bundle_id: "com.fylto.lite"
   android_package: "com.fylto.lite"

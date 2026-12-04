@@ -87,7 +87,7 @@ class _FyltoH5DevAppState extends State<_FyltoH5DevApp> {
     final isChinese =
         WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'zh';
     return MaterialApp(
-      title: 'Fylto',
+      title: 'PTDFX',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.light(),
       darkTheme: ThemeData.dark(),

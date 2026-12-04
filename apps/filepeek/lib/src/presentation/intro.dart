@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 abstract class IntroStore {
@@ -24,8 +25,22 @@ class LocalIntroStore implements IntroStore {
   }
 }
 
-const _brand = Color(0xFF0D3F43);
+const _launchBackground = Color(0xFF17191D);
 const _iconAsset = 'assets/branding/filerecheck_icon_1024.png';
+
+SystemUiOverlayStyle _systemBarsFor(Color background) {
+  final brightness = ThemeData.estimateBrightnessForColor(background);
+  final foreground = brightness == Brightness.dark
+      ? Brightness.light
+      : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: background,
+    statusBarBrightness: brightness,
+    statusBarIconBrightness: foreground,
+    systemNavigationBarColor: background,
+    systemNavigationBarIconBrightness: foreground,
+  );
+}
 
 class LaunchView extends StatelessWidget {
   const LaunchView({super.key, required this.zh});
@@ -33,29 +48,32 @@ class LaunchView extends StatelessWidget {
   final bool zh;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: _brand,
-    body: Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Image.asset(_iconAsset, width: 152, height: 152),
-          const SizedBox(height: 20),
-          const Text(
-            'Fylto',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 30,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.6,
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: _systemBarsFor(_launchBackground),
+    child: Scaffold(
+      backgroundColor: _launchBackground,
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(_iconAsset, width: 152, height: 152),
+            const SizedBox(height: 20),
+            const Text(
+              'PTDFX',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 30,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.6,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            zh ? '在本机，看清每一份文件' : 'Know your files, right on your device',
-            style: const TextStyle(color: Color(0xFFD0E7E3), fontSize: 14),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              zh ? '在本机，看清每一份文件' : 'Know your files, right on your device',
+              style: const TextStyle(color: Color(0xFFCBD0D7), fontSize: 14),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -120,7 +138,7 @@ class _OnboardingViewState extends State<OnboardingView> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Scaffold(
+    final page = Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -138,7 +156,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                       const SizedBox(width: 9),
                       const Expanded(
                         child: Text(
-                          'Fylto',
+                          'PTDFX',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -232,6 +250,10 @@ class _OnboardingViewState extends State<OnboardingView> {
         ),
       ),
     );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: _systemBarsFor(colors.surface),
+      child: page,
+    );
   }
 }
 
@@ -311,15 +333,14 @@ class _IntroArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final foreground = dark ? const Color(0xFFCCF0E9) : _brand;
-    final fill = dark ? const Color(0xFF173B3D) : const Color(0xFFE3F3EF);
+    final colors = Theme.of(context).colorScheme;
+    final foreground = colors.onPrimaryContainer;
     return Container(
       height: 230,
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: fill,
+        color: colors.primaryContainer,
         borderRadius: BorderRadius.circular(28),
       ),
       child: switch (index) {

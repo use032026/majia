@@ -10,7 +10,7 @@
         ]
       },
       {
-        "application_label": "Fylto",
+        "application_label": "PTDFX",
         "package": null,
         "path": "/Users/starburst/majia/apps/filepeek/android/app/src/main/AndroidManifest.xml",
         "permissions": []
@@ -27,7 +27,7 @@
   },
   "app_root": "/Users/starburst/majia/apps/filepeek",
   "dependency_signals": {},
-  "generated_at": "2026-10-21T08:32:25.265720+00:00",
+  "generated_at": "2026-12-04T03:28:07.040562+00:00",
   "ios": {
     "bundle_identifiers": [
       "com.fylto.lite",
@@ -35,7 +35,7 @@
     ],
     "info_plists": [
       {
-        "display_name": "Fylto",
+        "display_name": "PTDFX",
         "path": "/Users/starburst/majia/apps/filepeek/ios/Runner/Info.plist",
         "usage_descriptions": {}
       }
@@ -45,8 +45,19 @@
       "1,2"
     ]
   },
-  "network_host_evidence": [],
-  "network_hosts_observed": [],
+  "network_host_evidence": [
+    {
+      "host": "github.com",
+      "path": "packages/stmini_flutter/UPSTREAM.json"
+    },
+    {
+      "host": "github.com",
+      "path": "packages/stmini_flutter/pubspec.yaml"
+    }
+  ],
+  "network_hosts_observed": [
+    "github.com"
+  ],
   "pubspec": {
     "dependencies": [
       "cupertino_icons",
@@ -59,7 +70,7 @@
     "description": "Offline file inspection for JSON, CSV, text and logs.",
     "name": "filerecheck",
     "path": "/Users/starburst/majia/apps/filepeek/pubspec.yaml",
-    "version": "1.0.0+1"
+    "version": "1.0.8+1"
   },
   "schema_version": 1,
   "warning": "These are source signals, not verified privacy or product conclusions."

@@ -1,4 +1,4 @@
-# Fylto release kit: open items
+# PTDFX release kit — open items
 
 ## User-confirmed facts — 2026-10-21
 
@@ -18,10 +18,11 @@ The user confirmed the production domain and both privacy URLs on 2026-10-21. Th
 ## Further release checks
 
 - Confirm `com.fylto.lite` in the relevant developer accounts and signing configuration, then verify the final signed IPA/AAB identities. Source configuration is not account registration or distribution evidence.
+- Confirm PTDFX name availability in target stores and reconcile the existing store record with the new listing name. Publish the refreshed bilingual site and verify the production support and policy pages as part of the release.
 - Fill and verify the confirmed support/privacy URLs in the store consoles when preparing a submission; this source change does not update either console.
 - Reconcile privacy statements with the final signed packages, plugin privacy manifests, Xcode Privacy Report, App Store App Privacy answers, Google Play Data safety form, file-provider temporary copies and backup behavior.
 - Final signing, physical-device behavior, accessibility, minimum-version coverage and store submission remain separate release checks.
 
-## Existing image provenance
+## Current image provenance
 
-The Fylto website/store images were captured before the package-identity update, from the earlier `com.example.filerecheck` simulator/emulator builds. Their displayed branding is already Fylto and the photographed scenes are unchanged by this configuration/contact update. The original build identity and validation scope remain in `CAPTURE_NOTES.md`; these images do not prove the new package's runtime or signed identity. `name-audit.json` retains OCR and SHA-256 records for all 44 image files.
+PTDFX website and store scenes come from current `com.fylto.lite` simulator and emulator builds. Capture provenance and limitations are recorded in `CAPTURE_NOTES.md`. The image audit preserves OCR and hashes for the current material set.

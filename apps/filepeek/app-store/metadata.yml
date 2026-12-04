@@ -1,3 +1,9 @@
-# ASC upload configuration for Fylto.
+# ASC upload configuration for PTDFX.
 # Store listing fields and App Review submission remain disabled.
 uses_non_exempt_encryption: false
+
+# app_info_localizations:
+#   en-US:
+#     name: "PTDFX"
+#   zh-Hans:
+#     name: "PTDFX"

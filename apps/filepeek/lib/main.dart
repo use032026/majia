@@ -13,6 +13,10 @@ import 'src/presentation/privacy_note.dart';
 
 void main() => runApp(const FileRecheckApp());
 
+Color _tealForeground(Brightness brightness) => brightness == Brightness.dark
+    ? const Color(0xFF72DCC5)
+    : const Color(0xFF00675F);
+
 enum _IntroPhase { loading, onboarding, ready }
 
 class FileRecheckApp extends StatefulWidget {
@@ -495,23 +499,54 @@ class _FileRecheckAppState extends State<FileRecheckApp> {
 
   @override
   Widget build(BuildContext context) {
+    const brandRed = Color(0xFFD92432);
     final light = ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF0F6868),
-        surface: const Color(0xFFF6F8F7),
+        seedColor: brandRed,
+        primary: const Color(0xFFB91E2B),
+        onPrimary: Colors.white,
+        primaryContainer: const Color(0xFFFBE7E9),
+        onPrimaryContainer: const Color(0xFF771624),
+        surface: const Color(0xFFF7F8FA),
+        onSurface: const Color(0xFF17191D),
+        onSurfaceVariant: const Color(0xFF4A5059),
+        surfaceDim: const Color(0xFFD8D9DD),
+        surfaceBright: const Color(0xFFF7F8FA),
+        surfaceContainerLowest: Colors.white,
+        surfaceContainerLow: const Color(0xFFF0F1F3),
+        surfaceContainer: const Color(0xFFEBEDF0),
+        surfaceContainerHigh: const Color(0xFFE5E7EB),
+        surfaceContainerHighest: const Color(0xFFDEE1E6),
+        outline: const Color(0xFF70757F),
+        outlineVariant: const Color(0xFFC7CAD0),
       ),
-      scaffoldBackgroundColor: const Color(0xFFF6F8F7),
     );
     final dark = ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF69C6C1),
+        seedColor: brandRed,
         brightness: Brightness.dark,
+        primary: const Color(0xFFFF828A),
+        onPrimary: const Color(0xFF39070D),
+        primaryContainer: const Color(0xFF492126),
+        onPrimaryContainer: const Color(0xFFFFCACD),
+        surface: const Color(0xFF17191D),
+        onSurface: const Color(0xFFE9EBEF),
+        onSurfaceVariant: const Color(0xFFC1C5CD),
+        surfaceDim: const Color(0xFF17191D),
+        surfaceBright: const Color(0xFF3B3E45),
+        surfaceContainerLowest: const Color(0xFF111216),
+        surfaceContainerLow: const Color(0xFF202228),
+        surfaceContainer: const Color(0xFF25282E),
+        surfaceContainerHigh: const Color(0xFF2D3036),
+        surfaceContainerHighest: const Color(0xFF353840),
+        outline: const Color(0xFF9297A0),
+        outlineVariant: const Color(0xFF484D56),
       ),
     );
     return MaterialApp(
-      title: 'Fylto',
+      title: 'PTDFX',
       debugShowCheckedModeBanner: false,
       theme: light,
       darkTheme: dark,
@@ -532,7 +567,7 @@ class _FileRecheckAppState extends State<FileRecheckApp> {
                 uiContext = pageContext;
                 return Scaffold(
                   appBar: AppBar(
-                    title: const Text('Fylto'),
+                    title: const Text('PTDFX'),
                     actions: [
                       if (document != null) ...[
                         IconButton(
@@ -807,7 +842,7 @@ class _FileRecheckAppState extends State<FileRecheckApp> {
                               ? Icons.check_circle_outline
                               : Icons.error_outline,
                           color: doc.isValid
-                              ? theme.colorScheme.primary
+                              ? _tealForeground(theme.brightness)
                               : theme.colorScheme.error,
                         ),
                         const SizedBox(width: 12),
@@ -1144,6 +1179,10 @@ class _FileRecheckAppState extends State<FileRecheckApp> {
 
   Widget _contentView(FileRecheckDocument doc) {
     if (doc.kind == FileKind.csv && doc.csvTable != null) return _csvView(doc);
+    final colors = Theme.of(uiContext).colorScheme;
+    final warning = colors.brightness == Brightness.dark
+        ? const Color(0xFFFFB36C)
+        : const Color(0xFF9A4C08);
     final query = searchController.text.trim().toLowerCase();
     final visible = query.isEmpty
         ? doc.lines
@@ -1172,23 +1211,19 @@ class _FileRecheckAppState extends State<FileRecheckApp> {
         Container(
           height: 420,
           decoration: BoxDecoration(
-            border: Border.all(
-              color: Theme.of(uiContext).colorScheme.outlineVariant,
-            ),
+            border: Border.all(color: colors.outlineVariant),
             borderRadius: BorderRadius.circular(12),
           ),
           child: ListView.builder(
             itemCount: shown.length,
             itemBuilder: (context, index) {
               final line = shown[index];
-              Color? color;
-              if (line.severity == LogSeverity.error) {
-                color = Theme.of(uiContext).colorScheme.error;
-              }
-              if (line.severity == LogSeverity.warning) {
-                color = Colors.orange.shade800;
-              }
-              if (line.severity == LogSeverity.info) color = Colors.teal;
+              final color = switch (line.severity) {
+                LogSeverity.error => colors.error,
+                LogSeverity.warning => warning,
+                LogSeverity.info => _tealForeground(colors.brightness),
+                LogSeverity.debug || LogSeverity.none => null,
+              };
               return Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -1203,7 +1238,7 @@ class _FileRecheckAppState extends State<FileRecheckApp> {
                         '${line.number}',
                         style: TextStyle(
                           fontFamily: 'monospace',
-                          color: Theme.of(uiContext).colorScheme.outline,
+                          color: colors.outline,
                         ),
                       ),
                     ),

@@ -1,4 +1,17 @@
-# Capture notes — Fylto (2026-10-21)
+# Capture notes — PTDFX
+
+## PTDFX identity and theme refresh — 2026-12-04
+
+- Source build used `81a9687a` plus the PTDFX working changes. iOS and Android package identity was `com.fylto.lite`.
+- Fresh iOS Debug builds ran on iPhone 17 Pro and iPad Pro 13-inch (M5) simulators with iOS 26.5. The Android Debug build ran on a Pixel 7 API 35 emulator with a 1080 × 1920 capture display.
+- An isolated capture build loaded the existing `check.json`, `compare.json` and `check.csv` fixtures from `docs/release/review_samples/` through the actual document model and showed the app’s existing views. The capture helper stayed in the test staging area. Store and website previews use simulator or emulator screenshot images without retouching the UI.
+- App Store includes five English iPhone images at 1206 × 2622 and two English iPad images at 2064 × 2752. Google Play includes four English and four Simplified Chinese phone images at 1080 × 1920, two 1024 × 500 feature graphics and a 512 × 512 RGBA icon. All store screenshots and feature graphics are RGB.
+- The final layouts were visually reviewed. OCR checked 44 images and found no legacy product names. PTDFX text appeared in recognition results for 42 images. The two remaining images are the standalone icons.
+- The website uses the production icon and refreshed English JSON and Chinese CSV previews. The existing policy date, operator and support details apply to the local bilingual pages.
+- Official image and metadata specifications were checked for this refresh. [Apple screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) [Apple metadata](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) [Google Play assets](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)
+- These captures demonstrate the current rendering and brand. OS file picker behavior, real exports, physical devices, signing, public website content and store submission require their own evidence.
+
+## Historical Fylto capture — 2026-10-21
 
 ## Build and capture provenance at capture time
 

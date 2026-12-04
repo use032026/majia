@@ -19,7 +19,7 @@ STMINI = APP / "packages" / "stmini_flutter"
 STMINI_PIN = "6be4f3a50bfcada509f72f6b6d94391303d4bcfb"
 PRODUCTION_ID = "com.fylto.lite"
 DEVELOPMENT_ID = "com.fylto.lite.h5dev"
-DEVELOPMENT_NAME = "Fylto H5 Dev"
+DEVELOPMENT_NAME = "PTDFX H5 Dev"
 APP_INPUTS = (
     ".metadata", "analysis_options.yaml", "pubspec.yaml", "pubspec.lock",
     "assets", "ios", "lib", "test",

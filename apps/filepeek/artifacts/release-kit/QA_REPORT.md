@@ -6,9 +6,9 @@ Result: PASS — 0 error(s), 0 warning(s), 17 passed check(s)
 
 ## Findings
 
-- **PASS** `description.limit`: Shared description is 1353/4000 characters — `/Users/starburst/majia/apps/filepeek/artifacts/app-store-listing/description-en.txt`
+- **PASS** `description.limit`: Shared description is 1335/4000 characters — `/Users/starburst/majia/apps/filepeek/artifacts/app-store-listing/description-en.txt`
 - **PASS** `keywords.limit`: Apple keywords use 96/100 UTF-8 bytes — `/Users/starburst/majia/apps/filepeek/artifacts/app-store-listing/keywords-en.txt`
-- **PASS** `play_short_description.limit`: Google Play short description is 77/80 characters — `/Users/starburst/majia/apps/filepeek/artifacts/google-play-listing/short-description-en.txt`
+- **PASS** `play_short_description.limit`: Google Play short description is 78/80 characters — `/Users/starburst/majia/apps/filepeek/artifacts/google-play-listing/short-description-en.txt`
 - **PASS** `website.locale_content`: index.html contains complete en content — `/Users/starburst/majia/apps/filepeek/website/index.html`
 - **PASS** `website.locale_content`: index.html contains complete zh content — `/Users/starburst/majia/apps/filepeek/website/index.html`
 - **PASS** `website.locale_content`: privacy.html contains complete en content — `/Users/starburst/majia/apps/filepeek/website/privacy.html`

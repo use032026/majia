@@ -237,7 +237,7 @@ void main() {
     await tester.tap(find.text('检查报告'));
     await tester.pumpAndSettle();
     expect(find.text('报告预览'), findsOneWidget);
-    expect(find.text('Fylto 文件检查报告'), findsOneWidget);
+    expect(find.text('PTDFX 文件检查报告'), findsOneWidget);
     expect(gateway.sharedCount, 0);
     await tester.tap(find.text('导出报告'));
     await tester.pumpAndSettle();
@@ -260,7 +260,7 @@ void main() {
     await tester.tap(find.text('Report'));
     await tester.pumpAndSettle();
     expect(find.text('Report preview'), findsOneWidget);
-    expect(find.text('Fylto inspection report'), findsOneWidget);
+    expect(find.text('PTDFX inspection report'), findsOneWidget);
     expect(find.text('File: sample.json'), findsOneWidget);
     expect(gateway.sharedCount, 0);
 

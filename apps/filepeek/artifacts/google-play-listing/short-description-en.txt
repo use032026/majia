@@ -1,1 +1,1 @@
-Inspect JSON, CSV, text and logs. Compare files and export reports with Fylto
+Inspect JSON, CSV, text and logs. Compare files and export reports with PTDFX.
