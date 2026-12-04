@@ -1,9 +1,43 @@
-# ASC upload configuration for PTDFX.
-# Store listing fields and App Review submission remain disabled.
+# ASC metadata for PTDFX. Text and screenshots are applied when the workflow opts in.
 uses_non_exempt_encryption: false
 
-# app_info_localizations:
-#   en-US:
-#     name: "PTDFX"
-#   zh-Hans:
-#     name: "PTDFX"
+app_info_localizations:
+  en-US:
+    name: "PTDFX"
+
+# English copy from artifacts/app-store-listing/.
+localizations:
+  en-US:
+    keywords: "json,csv,txt,log,viewer,validator,formatter,compare,diff,search,editor,inspection,offline,report"
+    description: |-
+      PTDFX helps you inspect JSON, CSV, TXT and LOG files on your device. Open a file with the system picker, understand its contents and check a working copy while keeping the original intact.
+
+      CHECK AND READ
+      See format diagnostics for JSON and CSV. Browse CSV rows in a table, search text and logs, and find entries with log-level highlighting. Long content is shown in pages so you can reach the final line.
+
+      REPAIR A WORKING COPY
+      Format JSON, edit a CSV cell or repair a small raw text copy. Recheck the result and undo changes when needed. PTDFX keeps your selected source file intact.
+
+      COMPARE JSON
+      Compare two valid JSON files to review added, removed and changed paths. Inspection reports list difference types and paths without including the compared values.
+
+      PREVIEW AND EXPORT
+      Review an inspection report before sharing it. Export a report or working copy only when you choose to use the system share sheet.
+
+      ON YOUR DEVICE
+      PTDFX requires no account and has no advertising, analytics or developer-operated file upload flow. A file provider or sharing destination you select may process files under its own rules. The current inspection session ends when the app closes.
+
+      Supports UTF-8, including UTF-8 BOM. Files are limited to 5 MiB and 10,000 lines; CSV files support up to 200 columns. Raw copy editing is limited to 128 KiB.
+
+media:
+  en-US:
+    screenshots:
+      APP_IPHONE_61:
+        - apps/filepeek/artifacts/app-store-previews/final/iphone/01-home.png
+        - apps/filepeek/artifacts/app-store-previews/final/iphone/02-json.png
+        - apps/filepeek/artifacts/app-store-previews/final/iphone/03-csv.png
+        - apps/filepeek/artifacts/app-store-previews/final/iphone/04-compare.png
+        - apps/filepeek/artifacts/app-store-previews/final/iphone/05-report.png
+      APP_IPAD_PRO_3GEN_129:
+        - apps/filepeek/artifacts/app-store-previews/final/ipad/01-json.png
+        - apps/filepeek/artifacts/app-store-previews/final/ipad/02-csv.png
