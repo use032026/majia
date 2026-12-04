@@ -48,8 +48,9 @@ Apple 自 2027 年 4 月起要求新上传的 iOS / iPadOS 应用使用 27 或�
 | Deynu（Almanac） | [`Deynu iOS Release`](.github/workflows/almanac-ios-release.yml) | `almanac-production` | `Runner` | 构建上传时回查 |
 | Fylto（FilePeek） | [`Fylto iOS Release`](.github/workflows/filepeek-ios-release.yml) | `filepeek-production` | `Runner` | 构建上传时回查 |
 | ISDFX | [`ISDFX iOS Release`](.github/workflows/isdfx-ios-release.yml) | `isdfx-production` | `Runner` | 构建上传时回查 |
+| PJRFX（Looters） | [`PJRFX iOS Release`](.github/workflows/looters-ios-release.yml) | `looters-production` | `Runner` | 构建上传时回查 |
 
-`PJRFX`、`Diary`、`ReaderEdit`、`Somniloquy` 和 `Refqo` 使用本地 iOS 构建入口。
+`Diary`、`ReaderEdit`、`Somniloquy` 和 `Refqo` 使用本地 iOS 构建入口。
 
 ### 发布开关
 
