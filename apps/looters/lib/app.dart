@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'l10n/app_text.dart';
 import 'state/app_controller.dart';
 import 'ui/root_view.dart';
 
@@ -15,8 +16,8 @@ class AppPalette {
   static const darkSurface = Color(0xFF182531);
 }
 
-class PaceJarApp extends StatelessWidget {
-  const PaceJarApp({super.key, required this.controller});
+class PjrfxApp extends StatelessWidget {
+  const PjrfxApp({super.key, required this.controller});
 
   final AppController controller;
 
@@ -27,7 +28,7 @@ class PaceJarApp extends StatelessWidget {
       builder: (context, _) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'PaceJar',
+          title: AppText.appName,
           locale: Locale(controller.localeCode),
           supportedLocales: const <Locale>[Locale('zh'), Locale('en')],
           localizationsDelegates: const <LocalizationsDelegate<dynamic>>[

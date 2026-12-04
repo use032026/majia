@@ -1,6 +1,6 @@
-# PaceJar · 节奏罐
+# PJRFX
 
-PaceJar is an offline-first Flutter savings planner for one focus goal. It records manual saved, withdrawn, and skipped events; compares planned and actual pace; offers transparent recovery choices; and preserves an append-only plan timeline. It does not use accounts, connect to banks, move money, or provide financial advice.
+PJRFX is an offline-first Flutter savings planner for one focus goal. It records manual saved, withdrawn, and skipped events; compares planned and actual pace; offers transparent recovery choices; and preserves an append-only plan timeline. It does not use accounts, connect to banks, move money, or provide financial advice.
 
 ## Local development
 
@@ -20,13 +20,14 @@ fvm flutter run
 - Product differentiation: passed (`4.0 / 5`).
 - Functional review: passed with no open P0/P1.
 - Automated checks: formatting, analysis, 29 tests, Android debug build, and iOS unsigned archive passed.
-- App Store preflight: blocked by production identity, public privacy/support URLs, distribution signing, trademark/name clearance, and external App Store Connect work.
+- Release identity: iOS and Android both use `com.pgrfx.lite`.
+- App Store preflight: pending a public support URL, distribution signing, trademark and name clearance, and App Store Connect setup.
 - Upload: not performed.
 
 See [the product brief](docs/product/PRODUCT_BRIEF.md), [functional review](docs/release/FUNCTIONAL_REVIEW.md), [App Store preflight](docs/release/APP_STORE_PREFLIGHT.md), and [evidence register](docs/release/EVIDENCE_REGISTER.md).
 
 ## Online privacy policy
 
-The iOS privacy-policy button uses the existing HTTPS URL supplied through `PACEJAR_PRIVACY_POLICY_URL`, including the selected language. If no valid URL is supplied, the existing unavailable-link message is shown. Other platforms keep the existing in-app browser route.
+In Settings, **Privacy policy** opens the official HTTPS page in the external browser using the selected app language. If the browser cannot be launched, the built-in policy opens in the selected language and can be read offline. An open browser handles any later network errors.
 
-On an explicit tap, the app requests the actual policy through an ephemeral `URLSession` and displays that response in its own nonpersistent `WKWebView`. First-network authorization is handled by iOS when required by the device and its current permission state. Loading failures offer retry, copy address, and close; failure to present the native page uses the existing Flutter failure message. No startup request or unrelated probe is added.
+The official addresses are the build defaults. `PACEJAR_PRIVACY_POLICY_URL` can override the base HTTPS address. Both URLs returned HTTPS 200 over the development Mac network. [English](https://pgrfx1.com/privacy.html?lang=en) · [简体中文](https://pgrfx1.com/privacy.html?lang=zh)

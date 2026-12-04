@@ -1,14 +1,14 @@
 schema_version: 2
 
 identity:
-  app_name: "PaceJar"
-  operator: ""
-  bundle_id: "com.example.paceJar" # Placeholder in the current Xcode project; not a production identity.
-  android_package: "com.example.pace_jar" # Placeholder in the current Android project; not a production identity.
+  app_name: "PJRFX"
+  operator: "独立开发者"
+  bundle_id: "com.pgrfx.lite"
+  android_package: "com.pgrfx.lite"
 
 contact:
-  support_email: ""
-  production_domain: ""
+  support_email: "juhuhu07@icloud.com"
+  production_domain: "https://pgrfx1.com"
 
 platforms:
   ios:
@@ -30,7 +30,10 @@ listing:
   tone: clear, specific, trustworthy
 
 privacy:
-  effective_date: ""
+  effective_date: "2026-12-04"
+  policy_urls:
+    en: "https://pgrfx1.com/privacy.html?lang=en"
+    zh: "https://pgrfx1.com/privacy.html?lang=zh"
   confirmed:
     - "No account or sign-in flow is implemented."
     - "Goal names, amounts, dates, events, plan versions, language, and appearance preferences are stored locally with SharedPreferences."
@@ -38,13 +41,10 @@ privacy:
     - "The current iOS privacy manifest declares no tracking and no collected data types, and declares the UserDefaults required-reason API."
     - "No advertising or analytics SDK is declared in pubspec.yaml."
     - "The app writes a plain-text review summary to the system clipboard only after the user taps Copy review summary."
-    - "The configured privacy-policy action opens only a valid HTTPS URL and appends the selected app language."
+    - "The privacy-policy action opens the localized HTTPS page in the external browser. If that launch fails, the localized fallback policy opens in the app."
     - "No camera, photo, microphone, location, contacts, Bluetooth, or notification usage description is present in the iOS app plist."
   open_questions:
-    - "Confirm the responsible operator or legal entity."
-    - "Confirm a monitored support email address."
-    - "Confirm the production HTTPS domain and final privacy-policy URL."
-    - "Confirm the privacy-policy effective date."
+    - "Confirm the public Support URL for the store listings."
     - "Review the final signed iOS build's Xcode Privacy Report and App Store Connect privacy answers."
     - "Review the final Android App Bundle and complete the matching Google Play Data safety answers."
 

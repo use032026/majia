@@ -1,5 +1,5 @@
-import 'package:pace_jar/data/goal_repository.dart';
-import 'package:pace_jar/domain/models.dart';
+import 'package:pjrfx/data/goal_repository.dart';
+import 'package:pjrfx/domain/models.dart';
 
 class FakeGoalRepository implements GoalRepository {
   SavingsGoal? goal;

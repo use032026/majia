@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="PJRFX is an offline savings planner. Track one goal, compare planned and recorded progress, and adjust your plan when income changes.">
+    <title>PJRFX — Savings planner</title>
+    <link rel="icon" type="image/png" href="assets/app-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="site.js" defer></script>
+  </head>
+  <body
+    data-title-en="PJRFX — Savings planner"
+    data-title-zh="PJRFX — 储蓄计划"
+    data-description-en="PJRFX is an offline savings planner. Track one goal, compare planned and recorded progress, and adjust your plan when income changes."
+    data-description-zh="PJRFX 是一款离线储蓄计划工具。记录一个储蓄目标，对照计划与实际进度，并在收入变化时调整计划。"
+  >
+    <header class="site-header">
+      <a class="brand" href="index.html" data-local-page>
+        <img src="assets/app-icon.png" alt="" width="44" height="44">
+        <span>PJRFX</span>
+      </a>
+      <nav aria-label="Main navigation / 主导航">
+        <a href="#features"><span data-lang="en">Features</span><span data-lang="zh">功能</span></a>
+        <a href="privacy.html" data-local-page><span data-lang="en">Privacy</span><span data-lang="zh">隐私</span></a>
+        <a href="#support"><span data-lang="en">Support</span><span data-lang="zh">支持</span></a>
+      </nav>
+      <div class="language-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-language-option="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" data-language-option="zh" lang="zh-Hans" aria-pressed="false">中文</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div data-lang="en">
+          <h1>Track savings at your own pace</h1>
+          <p class="lede">Set a savings target, log what you set aside, and see how your actual progress compares with your plan. When a week goes differently, see what it would take to get back on track.</p>
+          <a class="button" href="#features">Explore the planner</a>
+        </div>
+        <div data-lang="zh">
+          <h1>按自己的节奏做储蓄计划</h1>
+          <p class="lede">设定储蓄目标，记录实际存下的金额，对照计划查看进度。某一周有变化时，可以先比较调整方案，再决定接下来怎么存。</p>
+          <a class="button" href="#features">了解储蓄计划功能</a>
+        </div>
+        <figure class="hero-visual">
+          <img class="hero-image" data-lang="en" src="assets/app-preview.png" alt="Savings progress for an example weekend trip" width="660" height="1435">
+          <img class="hero-image" data-lang="zh" src="assets/app-preview-zh.png" alt="周末旅行示例目标的储蓄进度" width="660" height="1435">
+          <figcaption>
+            <span data-lang="en">Example data</span>
+            <span data-lang="zh">示例数据</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="features" class="section">
+        <div data-lang="en">
+          <h2>How it works</h2>
+          <div class="feature-grid">
+            <article>
+              <h3>Plan one goal</h3>
+              <p>Choose your target amount, starting balance, deadline, and weekly contribution.</p>
+            </article>
+            <article>
+              <h3>Record what changed</h3>
+              <p>Log deposits, withdrawals, or weeks you skip. The progress view compares your entries with your plan.</p>
+            </article>
+            <article>
+              <h3>Adjust the next steps</h3>
+              <p>Compare keeping your target date, keeping your weekly amount, or choosing a different amount. The timeline keeps your past records and plan versions.</p>
+            </article>
+          </div>
+          <p class="section-note">The planner works offline and requires no account. Entries are manual. PJRFX has no access to your bank account and does not hold or move money.</p>
+        </div>
+        <div data-lang="zh">
+          <h2>使用方法</h2>
+          <div class="feature-grid">
+            <article>
+              <h3>制定一个目标</h3>
+              <p>设置目标金额、起始余额、目标日期和每周计划存下的金额。</p>
+            </article>
+            <article>
+              <h3>记录实际变化</h3>
+              <p>记录存入、取出或跳过的一周，在进度页对照计划查看实际记录。</p>
+            </article>
+            <article>
+              <h3>调整接下来的计划</h3>
+              <p>比较保持目标日期、保持每周金额或自定金额三种方案。时间线会保留之前的记录和计划版本。</p>
+            </article>
+          </div>
+          <p class="section-note">应用可离线使用，无需账号。所有数据由你手动记录。PJRFX 无法访问银行账户，也不持有或转移资金。</p>
+        </div>
+      </section>
+
+      <section id="support" class="support-panel">
+        <div data-lang="en">
+          <h2>Support</h2>
+          <p>For help with PJRFX, email the independent developer at <a href="mailto:juhuhu07@icloud.com">juhuhu07@icloud.com</a>. The <a href="privacy.html" data-local-page>privacy policy</a> explains how PJRFX stores and handles your records.</p>
+        </div>
+        <div data-lang="zh">
+          <h2>支持</h2>
+          <p>如需 PJRFX 使用支持，请通过 <a href="mailto:juhuhu07@icloud.com">juhuhu07@icloud.com</a> 联系独立开发者。<a href="privacy.html" data-local-page>隐私政策</a>说明了 PJRFX 如何存储和处理你的记录。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>PJRFX</span>
+      <a href="privacy.html" data-local-page><span data-lang="en">Privacy policy</span><span data-lang="zh">隐私政策</span></a>
+    </footer>
+  </body>
+</html>

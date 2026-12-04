@@ -56,10 +56,10 @@
       "application_id": "com.cherryice.langpack"
     },
     "looters": {
-      "display_name": "looters",
+      "display_name": "PJRFX",
       "path": "apps/looters",
       "secret_prefix": "LOOTERS",
-      "application_id": "com.example.pace_jar"
+      "application_id": "com.pgrfx.lite"
     },
     "photo": {
       "display_name": "Jufu",

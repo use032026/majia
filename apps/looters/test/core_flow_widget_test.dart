@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pace_jar/app.dart';
-import 'package:pace_jar/domain/models.dart';
-import 'package:pace_jar/state/app_controller.dart';
+import 'package:pjrfx/app.dart';
+import 'package:pjrfx/domain/models.dart';
+import 'package:pjrfx/state/app_controller.dart';
 
 import 'test_support.dart';
 
@@ -16,7 +16,7 @@ void main() {
     final repository = FakeGoalRepository();
     final controller = AppController(repository: repository, now: () => now);
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('create-goal')));
@@ -53,7 +53,7 @@ void main() {
     final repository = FakeGoalRepository()..goal = completed;
     final controller = AppController(repository: repository, now: () => now);
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     final paceScroll = find.byKey(const PageStorageKey<String>('pace-scroll'));
@@ -96,7 +96,7 @@ void main() {
     final repository = FakeGoalRepository();
     final controller = AppController(repository: repository, now: () => now);
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('create-goal')));
@@ -122,7 +122,7 @@ void main() {
     final repository = FakeGoalRepository()..goal = sampleGoal();
     final controller = AppController(repository: repository, now: () => now);
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('record-week')));
@@ -152,7 +152,7 @@ void main() {
     final repository = FakeGoalRepository()..goal = sampleGoal();
     final controller = AppController(repository: repository, now: () => now);
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('open-recovery')), findsOneWidget);
@@ -176,7 +176,7 @@ void main() {
       ..failLoad = true;
     final controller = AppController(repository: repository, now: () => now);
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('retry-load')), findsOneWidget);
@@ -197,7 +197,7 @@ void main() {
       ..goal = sampleGoal(targetDate: DateTime(2026, 9, 1));
     final controller = AppController(repository: repository, now: () => now);
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.byKey(const Key('open-recovery')));
@@ -221,7 +221,7 @@ void main() {
     final repository = FakeGoalRepository()..goal = sampleGoal();
     final controller = AppController(repository: repository, now: () => now);
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('record-week')));
@@ -258,7 +258,7 @@ void main() {
       );
     final controller = AppController(repository: repository, now: () => now);
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('完成日期: 2026年9月29日'), findsWidgets);
@@ -335,7 +335,7 @@ void main() {
       ..completedGoals = <SavingsGoal>[completed];
     final controller = AppController(repository: repository, now: () => now);
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.history_outlined));
@@ -389,7 +389,7 @@ void main() {
     final repository = FakeGoalRepository()..goal = sampleGoal();
     final controller = AppController(repository: repository, now: () => now);
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.tune_outlined));
@@ -417,7 +417,7 @@ void main() {
       now: () => now,
     );
     await corruptController.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: corruptController));
+    await tester.pumpWidget(PjrfxApp(controller: corruptController));
     await tester.pumpAndSettle();
     await tester.tap(find.text('清除损坏记录'));
     await tester.pumpAndSettle();

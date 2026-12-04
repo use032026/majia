@@ -1,10 +1,10 @@
-# PaceJar · 节奏罐 App Review Notes Draft
+# PJRFX App Review Notes Draft
 
 状态：本地草案。提交前须以最终签名构建和 App Store Connect 记录逐项复核，不应把内部证据路径复制到审核备注。
 
 ## Purpose and product boundary
 
-PaceJar is an offline-first manual savings planner for people with variable income. It compares a plan with manually recorded progress, then offers transparent recovery choices while preserving earlier plan versions. It does not connect to banks, move or hold funds, automate transfers, provide financial advice, or promise returns.
+PJRFX is an offline-first manual savings planner for people with variable income. It compares a plan with manually recorded progress, then offers transparent recovery choices while preserving earlier plan versions. It does not connect to banks, move or hold funds, automate transfers, provide financial advice, or promise returns.
 
 There is no account, login, backend, subscription, in-app purchase, advertising, analytics, or demo credential. No network or regional prerequisite is required for the core workflow. The app requests no sensitive system permission. Copy recap writes plain text to the clipboard only after an explicit user tap.
 
@@ -37,4 +37,4 @@ There is no account, login, backend, subscription, in-app purchase, advertising,
 
 Local validation used Flutter 3.35.7, an iOS 26.5 iPhone 17 Pro Max simulator, and an iOS 26.5 iPad Pro 13-inch simulator. Unit/widget tests, a debug Android APK, and an unsigned iOS archive passed local gates. Physical-device, VoiceOver/TalkBack, minimum-iOS, final signing, TestFlight, App Store upload, and review have not been performed.
 
-This draft cannot be submitted unchanged: `com.example.paceJar` is a placeholder Bundle ID, the archive is unsigned, and final Privacy Policy URL, Support URL, legal entity, contact details, store metadata, name/trademark clearance, and App Store privacy answers are still required.
+The release Bundle ID is `com.pgrfx.lite`. PJRFX is operated by an independent developer and the support email is `juhuhu07@icloud.com`. Submission requires a signed archive, public privacy and support URLs, verified store metadata, name clearance, and App Store privacy answers.

@@ -5,6 +5,7 @@ import '../data/goal_repository.dart';
 import '../domain/models.dart';
 import '../domain/money.dart';
 import '../domain/pace_calculator.dart';
+import '../l10n/app_text.dart';
 
 typedef NowProvider = DateTime Function();
 typedef ClipboardWriter = Future<void> Function(String text);
@@ -313,7 +314,7 @@ class AppController extends ChangeNotifier {
     final zh = _localeCode == 'zh';
     final plan = current.currentPlan;
     final buffer = StringBuffer()
-      ..writeln(zh ? 'PaceJar · 节奏复盘' : 'PaceJar · Pace review')
+      ..writeln('${AppText.appName} · ${zh ? '节奏复盘' : 'Pace review'}')
       ..writeln('${zh ? '目标' : 'Goal'}: ${current.name}')
       ..writeln(
         '${zh ? '已记录' : 'Recorded'}: '

@@ -1,22 +1,34 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/app_links.dart';
 import '../../l10n/app_text.dart';
 import '../../state/app_controller.dart';
 import '../widgets/common.dart';
+import 'privacy_policy_screen.dart';
 
-class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.controller});
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({
+    super.key,
+    required this.controller,
+    required this.isActive,
+  });
 
   final AppController controller;
+  final bool isActive;
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _openingPrivacy = false;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final controller = widget.controller;
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -100,11 +112,11 @@ class SettingsScreen extends StatelessWidget {
                   children: <Widget>[
                     _SettingsRow(
                       key: const Key('privacy-policy'),
-                      icon: Icons.shield_outlined,
+                      icon: CupertinoIcons.lock_shield,
                       title: text.get('privacyPolicy'),
                       subtitle: text.get('privacyPolicyHelp'),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () => _openPrivacy(context),
+                      onTap: _openPrivacy,
                     ),
                     const Divider(height: 1, indent: 62),
                     Padding(
@@ -155,50 +167,36 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _openPrivacy(BuildContext context) async {
-    final text = AppText.of(context);
-    final uri = AppLinks.privacyPolicyUriFor(controller.localeCode);
-    if (uri == null) {
-      _showMessage(context, text.get('privacyLinkUnavailable'));
-      return;
-    }
-
+  Future<void> _openPrivacy() async {
+    if (_openingPrivacy) return;
+    _openingPrivacy = true;
     try {
-      final bool opened;
-      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-        opened =
-            await const MethodChannel(
-              'pace_jar/privacy_policy',
-            ).invokeMethod<bool>('openPrivacyPolicy', {
-              'url': uri.toString(),
-              'chinese': uri.queryParameters['lang'] == 'zh',
-            }) ??
-            false;
-      } else {
-        opened = await launchUrl(
-          uri,
-          mode: LaunchMode.inAppBrowserView,
-          browserConfiguration: const BrowserConfiguration(showTitle: true),
-        );
+      final uri = AppLinks.privacyPolicyUriFor(widget.controller.localeCode);
+      try {
+        if (uri != null &&
+            await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+          return;
+        }
+      } on Exception {
+        // The on-device policy is available if the browser cannot open.
       }
-      if (context.mounted && !opened) {
-        _showMessage(context, text.get('privacyLinkFailed'));
-      }
-    } on Exception {
-      if (context.mounted) {
-        _showMessage(context, text.get('privacyLinkFailed'));
-      }
-    }
-  }
 
-  void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      if (!mounted ||
+          !widget.isActive ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()),
+      );
+    } finally {
+      _openingPrivacy = false;
+    }
   }
 
   Future<void> _delete(BuildContext context) async {
     final text = AppText.of(context);
+    final controller = widget.controller;
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
       barrierDismissible: true,
@@ -372,6 +370,7 @@ class _SettingsRow extends StatelessWidget {
       button: true,
       label: title,
       hint: subtitle,
+      onTap: onTap,
       excludeSemantics: true,
       child: row,
     );

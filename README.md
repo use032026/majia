@@ -15,7 +15,7 @@
 | KIFXPRO（源项目 `sdpacket`） | [`apps/sdpacket/`](apps/sdpacket/) | [`CherryIce/SDPacket`](https://github.com/CherryIce/SDPacket)，迁移基点 `f5c16af424977b76da8a5b205f05c4b96768d52c` |
 | JOVFX（现场照片记录） | [`apps/photoreport/`](apps/photoreport/) | [`CherryIce/PhotoReport`](https://github.com/CherryIce/PhotoReport)，迁移基点 `ad5cf6b8006ae4a569ea2bae1445dae3fa28c95f` |
 | Steady21（微成） | [`apps/steady21/`](apps/steady21/) | [`CherryIce/steady21`](https://github.com/CherryIce/steady21)，迁移基点 `0e273393c3cea00440c30d2b108beb813be7dcf5` |
-| PaceJar（源项目 `Looters`） | [`apps/looters/`](apps/looters/) | [`CherryIce/Looters`](https://github.com/CherryIce/Looters)，迁移基点 `822d7d343e9c80de4f912d03cb9b1d5517abf8ac` |
+| PJRFX（源项目 `Looters`） | [`apps/looters/`](apps/looters/) | [`CherryIce/Looters`](https://github.com/CherryIce/Looters)，迁移基点 `822d7d343e9c80de4f912d03cb9b1d5517abf8ac` |
 | EchoPage（源项目 `Diary`） | [`apps/Diary/`](apps/Diary/) | [`CherryIce/Diary`](https://github.com/CherryIce/Diary)，迁移基点 `17679f8904bdd74d49ecf911fc332a8f1b05cf2d` |
 | ReaderEdit | [`apps/ReaderEdit/`](apps/ReaderEdit/) | [`CherryIce/ReaderEdit`](https://github.com/CherryIce/ReaderEdit)，迁移基点 `9863eac49e4e76c3e7dd5fac986204e0c727f7a8` |
 | Somniloquy（夜间声音笔记） | [`apps/Somniloquy/`](apps/Somniloquy/) | 独立 Flutter MVP，迁移基点 `e443a5cb66e591212e5bd6a74d82cda79038840a` |
@@ -49,7 +49,7 @@ Apple 自 2027 年 4 月起要求新上传的 iOS / iPadOS 应用使用 27 或�
 | Fylto（FilePeek） | [`Fylto iOS Release`](.github/workflows/filepeek-ios-release.yml) | `filepeek-production` | `Runner` | 构建上传时回查 |
 | ISDFX | [`ISDFX iOS Release`](.github/workflows/isdfx-ios-release.yml) | `isdfx-production` | `Runner` | 构建上传时回查 |
 
-`PaceJar`、`Diary`、`ReaderEdit`、`Somniloquy` 和 `Refqo` 使用本地 iOS 构建入口。
+`PJRFX`、`Diary`、`ReaderEdit`、`Somniloquy` 和 `Refqo` 使用本地 iOS 构建入口。
 
 ### 发布开关
 

@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 class AppText {
   AppText(this.languageCode);
 
+  static const appName = 'PJRFX';
+
   final String languageCode;
   bool get isZh => languageCode == 'zh';
 
@@ -27,7 +29,7 @@ class AppText {
 
   static const Map<String, Map<String, String>> _values = {
     'zh': {
-      'appName': 'PaceJar · 节奏罐',
+      'appName': appName,
       'loading': '正在读取本地记录',
       'offlineBadge': '离线可用 · 不连接银行',
       'emptyTitle': '给波动留一点余地',
@@ -53,7 +55,7 @@ class AppText {
       'plannedWeekly': '计划每周存入',
       'paceDetails': '节奏详情',
       'firstRecordStatus': '等待首次记录',
-      'firstRecordHelp': '添加第一笔记录后，PaceJar 才会开始比较计划与实际。',
+      'firstRecordHelp': '添加第一笔记录后，$appName 才会开始比较计划与实际。',
       'recentEvents': '最近变化',
       'viewAll': '查看全部',
       'noEvents': '还没有金额变化。第一次记录后，计划与实际才会开始分开。',
@@ -141,9 +143,27 @@ class AppText {
       'languageHelp': '选择应用界面的显示语言',
       'privacyTitle': '隐私与数据',
       'privacyPolicy': '隐私政策',
-      'privacyPolicyHelp': '在网页中查看完整政策',
-      'privacyLinkUnavailable': '在线隐私政策尚未配置',
-      'privacyLinkFailed': '无法打开隐私政策，请稍后重试',
+      'privacyPolicyHelp': '在浏览器中查看官方隐私政策',
+      'policyOverview': '隐私概览',
+      'policyOverviewBody': 'PJRFX 是离线储蓄计划工具。储蓄记录留在你的设备上，使用应用无需账号。',
+      'policyEffectiveDate': '2026 年 12 月 4 日生效',
+      'policyRecords': '记录和偏好设置',
+      'policyRecordsBody':
+          '应用保存你输入的目标名称、币种、金额、日期、存入和取出记录、跳过的周次、计划版本及备注，也会保存语言和外观偏好。这些信息用于展示进度、计算调整方案和生成复盘摘要。',
+      'policyNetwork': '权限与网络访问',
+      'policyNetworkBody':
+          '应用不请求相机、相册、麦克风、位置、通讯录、蓝牙或通知权限，未集成广告、分析或跨应用跟踪。应用可离线使用，无账号服务器，也不向开发者或第三方发送储蓄记录。打开官网隐私政策时，系统浏览器会联网访问对应语言的页面，地址不包含你的储蓄记录。网站可在浏览器中保存语言偏好。',
+      'policyStorage': '存储与删除',
+      'policyStorageBody':
+          '记录和偏好保存在设备的应用专用存储中。在设置中选择「删除全部本地数据」会移除当前目标、已完成目标和全部记录，保留语言和外观偏好。应用不提供云同步或文件备份，也无法恢复已删除的记录。卸载应用可能移除本地数据。系统备份和迁移取决于你的设备设置。',
+      'policyClipboard': '剪贴板与共享',
+      'policyClipboardBody':
+          '主动复制复盘摘要时，应用把可见的摘要以纯文本写入系统剪贴板。之后的共享或剪贴板同步由操作系统及你粘贴到的应用处理。',
+      'policyChildren': '儿童隐私',
+      'policyChildrenBody': 'PJRFX 是通用的储蓄计划工具，并非专门面向儿童。',
+      'policyContact': '政策更新与联系方式',
+      'policyContactBody':
+          'PJRFX 由独立开发者运营。若数据处理方式有变化，更新会在官网隐私政策公布。如有隐私相关问题，请联系 juhuhu07@icloud.com。',
       'localData': '本地数据',
       'privacyBody': '目标、金额和备注只保存在这台设备。无账号、无广告、无分析、无银行连接。卸载可能导致数据丢失。',
       'dataManagement': '数据管理',
@@ -160,12 +180,12 @@ class AppText {
       'archiveBody': '本次目标会移入“已完成”，金额记录和计划版本都会保留。',
       'archiveAndStart': '保存并继续',
       'corruptTitle': '本地记录无法读取',
-      'corruptBody': 'PaceJar 没有自动覆盖损坏内容。要继续使用，请确认清除后重新开始。',
+      'corruptBody': '$appName 没有自动覆盖损坏内容。要继续使用，请确认清除后重新开始。',
       'clearCorrupt': '清除损坏记录',
-      'appBoundary': 'PaceJar 不存钱，只帮你记录与调整计划。',
+      'appBoundary': '$appName 不存钱，只帮你记录与调整计划。',
     },
     'en': {
-      'appName': 'PaceJar',
+      'appName': appName,
       'loading': 'Reading your local record',
       'offlineBadge': 'Works offline · No bank connection',
       'emptyTitle': 'Leave room for uneven weeks',
@@ -194,7 +214,7 @@ class AppText {
       'paceDetails': 'Pace details',
       'firstRecordStatus': 'Waiting for the first record',
       'firstRecordHelp':
-          'Add the first record before PaceJar compares the plan with reality.',
+          'Add the first record before $appName compares the plan with reality.',
       'recentEvents': 'Recent changes',
       'viewAll': 'View all',
       'noEvents':
@@ -296,12 +316,30 @@ class AppText {
       'language': 'Language',
       'languageHelp': 'Choose the language used throughout the app',
       'privacyTitle': 'Privacy & data',
-      'privacyPolicy': 'Privacy policy',
-      'privacyPolicyHelp': 'Read the complete policy on the web',
-      'privacyLinkUnavailable':
-          'The online privacy policy is not configured yet',
-      'privacyLinkFailed':
-          'The privacy policy could not be opened. Try again later.',
+      'privacyPolicy': 'Privacy Policy',
+      'privacyPolicyHelp': 'View the official policy in your browser',
+      'policyOverview': 'Privacy overview',
+      'policyOverviewBody':
+          'PJRFX is an offline savings planner. Your savings records stay on your device, and no account is required.',
+      'policyEffectiveDate': 'Effective December 4, 2026',
+      'policyRecords': 'Records and preferences',
+      'policyRecordsBody':
+          'The app saves the goal name, currency, amounts, dates, deposits, withdrawals, skipped weeks, plan versions, and notes you enter. It also saves your language and appearance preferences. The app uses these details to show progress, calculate recovery options, and prepare a recap.',
+      'policyNetwork': 'Permissions and network access',
+      'policyNetworkBody':
+          'The app does not request camera, photos, microphone, location, contacts, Bluetooth, or notification access. It has no advertising, analytics, or cross-app tracking. It works offline, has no account server, and does not send savings records to the developer or third parties. The online privacy policy opens in your browser in your selected language. The address contains no savings records. The website can store your language preference in your browser.',
+      'policyStorage': 'Storage and deletion',
+      'policyStorageBody':
+          'Records and preferences are stored in private app storage. Delete all local data in Settings removes your current and completed goals and their records. The app keeps the language and appearance preferences. PJRFX has no cloud sync or file backup feature and cannot restore deleted records. Uninstalling may remove local data. System backups and transfers depend on your device settings.',
+      'policyClipboard': 'Clipboard and sharing',
+      'policyClipboardBody':
+          'When you copy a recap, the app writes the visible summary as plain text to the system clipboard. The operating system and any app you paste into handle subsequent sharing or clipboard sync.',
+      'policyChildren': 'Children',
+      'policyChildrenBody':
+          'PJRFX is a general-purpose savings planner and is not directed at children.',
+      'policyContact': 'Policy updates and contact',
+      'policyContactBody':
+          'PJRFX is operated by an independent developer. Changes to data handling are described in the online privacy policy. For privacy questions, contact juhuhu07@icloud.com.',
       'localData': 'Local data',
       'privacyBody':
           'Goals, amounts, and notes stay on this device. No account, ads, analytics, or bank connection. Uninstalling may remove the data.',
@@ -325,10 +363,10 @@ class AppText {
       'archiveAndStart': 'Save and continue',
       'corruptTitle': 'The local record cannot be read',
       'corruptBody':
-          'PaceJar did not overwrite the damaged content. To continue, confirm a clear start.',
+          '$appName did not overwrite the damaged content. To continue, confirm a clear start.',
       'clearCorrupt': 'Clear damaged record',
       'appBoundary':
-          'PaceJar never holds money. It only helps you record and adjust a plan.',
+          '$appName never holds money. It only helps you record and adjust a plan.',
     },
   };
 }

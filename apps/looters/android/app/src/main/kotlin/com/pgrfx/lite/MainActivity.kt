@@ -1,4 +1,4 @@
-package com.example.pace_jar
+package com.pgrfx.lite
 
 import io.flutter.embedding.android.FlutterActivity
 

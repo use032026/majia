@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pace_jar/app.dart';
-import 'package:pace_jar/domain/models.dart';
-import 'package:pace_jar/state/app_controller.dart';
+import 'package:pjrfx/app.dart';
+import 'package:pjrfx/domain/models.dart';
+import 'package:pjrfx/state/app_controller.dart';
 
 import 'test_support.dart';
 
@@ -25,7 +25,7 @@ void main() {
       now: () => DateTime(2026, 9, 29),
     );
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('record-week')), findsOneWidget);
@@ -51,7 +51,7 @@ void main() {
       now: () => DateTime(2026, 9, 29),
     );
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationRail), findsOneWidget);
@@ -89,7 +89,7 @@ void main() {
       now: () => DateTime(2026, 9, 29),
     );
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.history_outlined));
@@ -137,7 +137,7 @@ void main() {
       now: () => DateTime(2026, 9, 29),
     );
     await controller.initialize();
-    await tester.pumpWidget(PaceJarApp(controller: controller));
+    await tester.pumpWidget(PjrfxApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.tune_outlined));

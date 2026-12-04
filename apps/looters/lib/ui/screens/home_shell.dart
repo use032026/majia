@@ -68,7 +68,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               openTimeline: () => setState(() => _index = 1),
             ),
       TimelineScreen(controller: widget.controller),
-      SettingsScreen(controller: widget.controller),
+      SettingsScreen(controller: widget.controller, isActive: _index == 2),
     ];
 
     return LayoutBuilder(

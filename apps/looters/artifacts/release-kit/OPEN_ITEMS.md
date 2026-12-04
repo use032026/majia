@@ -1,33 +1,26 @@
-# PaceJar release-kit open items
+# PJRFX release-kit open items
 
-Google Play listing copy, the existing app icon at Play size, bilingual Android
-phone screenshots, and bilingual feature graphics have been generated and checked.
-The remaining blockers below are facts or external release steps, not missing artwork.
+The bilingual product and privacy pages are ready for local review. Publisher
+details and the official privacy-policy addresses are recorded in `release-kit.yml`.
 
-## Required identity and contact facts
+## Website and store URLs
 
-- Confirm the responsible operator or legal entity.
-- Confirm a monitored support email address.
-- Confirm the production HTTPS domain and the intended public Support and Privacy Policy URLs.
-- Confirm the privacy-policy effective date.
-
-These facts are not present in the target repository. They must not be inferred from a Git username, sibling app, or placeholder domain.
+- Confirm the public Support URL for the store listings.
 
 ## Production readiness facts outside this material-generation run
 
-- Replace the placeholder bundle identifier `com.example.paceJar` with the final production identifier.
-- Replace the placeholder Android package `com.example.pace_jar` with the final production application ID.
-- Complete name, trademark, icon, and domain rights review for the working name “PaceJar”.
-- Publish the generated website and verify the public Support and Privacy Policy URLs without authentication.
-- Supply the final privacy-policy URL through `PACEJAR_PRIVACY_POLICY_URL` in the release build so the in-app link opens the published policy.
+- Use `com.pgrfx.lite` for the production app records and verify the signed packages against those records.
+- Complete name, trademark, icon, and domain rights review for PJRFX.
+- Verify that the signed release opens the policy in the external browser in English and Simplified Chinese and shows the matching built-in policy if browser launch fails.
 - Review the final signed build's Xcode Privacy Report and complete the matching App Store Connect privacy answers.
 - Review the final Android App Bundle, complete the matching Google Play Data safety answers, and confirm target audience, content rating, category, tags, pricing, countries, and account/contact details in Play Console.
+- Verify the production Android build against the pinned Flutter SDK's Gradle requirements. The store screenshots used an isolated debug build documented in `QA_REPORT.md`.
 - Recheck age rating, category, price, launch regions, mainland China requirements, and all localized metadata in App Store Connect.
 - Obtain legal review of the product-specific privacy-policy draft where required.
 
 ## Evidence boundaries
 
-- The screenshots in this package use real PaceJar UI rendered by local iPhone and iPad simulators with fictional demo data.
-- The Google Play screenshots use real PaceJar UI rendered by a local Pixel 7 Android emulator with fictional English and Chinese demo data; iOS screenshots were not reused for Play.
-- The Google Play feature graphics are brand artwork only and contain no device frame, app UI, store badge, ranking, price, or call to action.
-- No physical-device verification, final signed build, IPA/AAB upload, App Store Connect or Play Console processing, TestFlight or Play testing availability, submission, or store review result is established by this package.
+- The App Store screenshots show PJRFX on iPhone 17 Pro and 13-inch iPad Pro (M5) simulators running iOS 27.2. The goal, amounts, and notes are fictional.
+- The Google Play screenshots show PJRFX on a Pixel 7 emulator running Android 15 with fictional English and Chinese goals and values. The feature graphics use localized PJRFX branding.
+- The product page uses PJRFX simulator captures in English and Simplified Chinese.
+- `QA_REPORT.md` records the local checks. Complete signed-build, device, public-site, and store-console checks as part of the release process.

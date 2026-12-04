@@ -1,9 +1,10 @@
 (() => {
   const supported = new Set(["en", "zh"]);
+  const storageKey = "pjrfx-language";
   const queryLanguage = new URLSearchParams(window.location.search).get("lang");
   let storedLanguage = null;
   try {
-    storedLanguage = window.localStorage.getItem("release-kit-language");
+    storedLanguage = window.localStorage.getItem(storageKey);
   } catch (_) {
     // Local storage can be unavailable in hardened browser modes.
   }
@@ -33,14 +34,24 @@
       link.setAttribute("href", `${target.pathname.split("/").pop()}${target.search}${target.hash}`);
     });
     try {
-      window.localStorage.setItem("release-kit-language", language);
+      window.localStorage.setItem(storageKey, language);
     } catch (_) {
       // The page still works when persistence is unavailable.
     }
   }
 
   document.querySelectorAll("[data-language-option]").forEach((button) => {
-    button.addEventListener("click", () => applyLanguage(button.dataset.languageOption));
+    button.addEventListener("click", () => {
+      const language = button.dataset.languageOption;
+      applyLanguage(language);
+      const address = new URL(window.location.href);
+      address.searchParams.set("lang", language);
+      try {
+        window.history.replaceState(window.history.state, "", address);
+      } catch (_) {
+        // Some browsers restrict history changes for local files.
+      }
+    });
   });
   applyLanguage(initialLanguage);
 })();

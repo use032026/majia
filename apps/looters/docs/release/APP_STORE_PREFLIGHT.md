@@ -2,6 +2,8 @@
 
 审核日期：2026-09-29
 
+2026-12-04 更新：项目现使用 PJRFX 和 `com.pgrfx.lite`。本报告记录 9 月 29 日构建的观察结果。当前资料和待办见 [发布验收报告](../../artifacts/release-kit/QA_REPORT.md) 与 [发布待办](../../artifacts/release-kit/OPEN_ITEMS.md)。
+
 范围：当前本地源码、29 项自动化测试、iPhone/iPad 模拟器路径、Android Debug APK、Xcode 26.5 生成的 iOS 26.5 SDK 无签名 Archive、隐私清单和候选截图。未覆盖实体设备、最终签名包、App Store Connect、TestFlight 或 App Review。
 
 结论：`blocked`。MVP 功能审核已通过，本地质量门已通过，但当前包不是可提交候选；不得把本结论描述为“可上架”或“Apple 已接受”。本次按用户要求未上传 App Store。

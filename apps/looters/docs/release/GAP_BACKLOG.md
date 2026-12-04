@@ -1,4 +1,4 @@
-# PaceJar · 节奏罐差距与发布待办
+# PJRFX 差距与发布待办
 
 生成日期：2026-09-29
 
@@ -6,10 +6,10 @@
 
 | 来源发现 | 用户/政策影响 | 工作范围 | 验收标准 | 所需证据 | 负责人/外部输入 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `com.example.paceJar` 是占位 Bundle ID | 无法与 ASC 生产记录匹配 | 确定唯一生产 ID，同步 Runner/Tests/ASC | archive 与 ASC ID 一致，无 placeholder | 签名 archive + ASC 记录 | 用户/Apple Developer 账号 | open |
+| 生产 Bundle ID 已配置为 `com.pgrfx.lite` | 签名归档和 ASC 生产记录需要匹配 | 核对签名配置与 ASC 记录 | archive 与 ASC ID 一致 | 签名 archive 和 ASC 记录 | 用户/Apple Developer 账号 | open |
 | unsigned archive，无 embedded profile | 不可校验或上传 | 用 App Store distribution 身份签名并检查 entitlements | `codesign --verify` 通过，profile/team/expiry 正确 | 签名 archive/IPA 及校验日志 | 用户/Apple Developer 账号 | open |
-| 缺公开 Privacy URL / Support URL | 5.1 与 ASC 元数据阻断 | 定稿隐私文案、负责主体与支持页，用 HTTPS 发布 | 无登录可访问，内容与最终 SDK/数据流一致 | URL 现场打开 + ASC 字段 | 用户/法务/网站 | open |
-| 名称和权利未清查 | 2.3/4.1/5.2 风险 | 对 PaceJar/中文名/图标做名称可用性与商标检查 | 生产名称已选定且权利记录归档 | 查询记录 + ASC 名称 | 用户/法务 | open |
+| 双语隐私政策已公开验证，Support URL 待确认 | ASC 元数据仍需登记支持和隐私地址 | 确认公开支持地址并核对隐私政策内容 | 两类 HTTPS 地址均无需登录，政策与最终构建一致 | 网址访问结果和 ASC 字段 | 用户/法务/网站 | open |
+| 名称和权利未清查 | 2.3/4.1/5.2 风险 | 对 PJRFX 和图标做名称可用性与商标检查 | 生产名称已选定且权利记录归档 | 查询记录 + ASC 名称 | 用户/法务 | open |
 
 ## P1 — candidate 门禁
 

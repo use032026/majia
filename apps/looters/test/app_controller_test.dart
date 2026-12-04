@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pace_jar/domain/models.dart';
-import 'package:pace_jar/domain/pace_calculator.dart';
-import 'package:pace_jar/state/app_controller.dart';
+import 'package:pjrfx/domain/models.dart';
+import 'package:pjrfx/domain/pace_calculator.dart';
+import 'package:pjrfx/state/app_controller.dart';
 
 import 'test_support.dart';
 

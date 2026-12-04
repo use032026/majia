@@ -22,7 +22,7 @@ module MajiaCI
       "ASTFX" => ["apps/cleantrail/cleantrail", "com.astfx.lite"],
       "LangPack" => ["apps/langpack", "com.cherryice.langpack"],
       "JOVFX" => ["apps/photoreport", "com.jovfx.lite"],
-      "PaceJar" => ["apps/looters"],
+      "PJRFX" => ["apps/looters", "com.pgrfx.lite"],
       "EchoPage" => ["apps/Diary"],
       "ReaderEdit" => ["apps/ReaderEdit"],
       "Somniloquy" => ["apps/Somniloquy"],

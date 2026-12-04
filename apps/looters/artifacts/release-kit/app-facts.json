@@ -10,7 +10,7 @@
         ]
       },
       {
-        "application_label": "PaceJar",
+        "application_label": "PJRFX",
         "package": null,
         "path": "/Users/starburst/majia/apps/looters/android/app/src/main/AndroidManifest.xml",
         "permissions": []
@@ -31,15 +31,15 @@
       "shared_preferences"
     ]
   },
-  "generated_at": "2026-10-09T09:23:47.915216+00:00",
+  "generated_at": "2026-12-04T08:43:37.306754+00:00",
   "ios": {
     "bundle_identifiers": [
-      "com.example.paceJar",
-      "com.example.paceJar.RunnerTests"
+      "com.pgrfx.lite",
+      "com.pgrfx.lite.RunnerTests"
     ],
     "info_plists": [
       {
-        "display_name": "PaceJar",
+        "display_name": "PJRFX",
         "path": "/Users/starburst/majia/apps/looters/ios/Runner/Info.plist",
         "usage_descriptions": {}
       }
@@ -66,8 +66,15 @@
       "1,2"
     ]
   },
-  "network_host_evidence": [],
-  "network_hosts_observed": [],
+  "network_host_evidence": [
+    {
+      "host": "pgrfx1.com",
+      "path": "lib/config/app_links.dart"
+    }
+  ],
+  "network_hosts_observed": [
+    "pgrfx1.com"
+  ],
   "pubspec": {
     "dependencies": [
       "cupertino_icons",
@@ -77,7 +84,7 @@
       "url_launcher"
     ],
     "description": "Offline, bilingual savings-pace and recovery planning.",
-    "name": "pace_jar",
+    "name": "pjrfx",
     "path": "/Users/starburst/majia/apps/looters/pubspec.yaml",
     "version": "1.0.0+1"
   },

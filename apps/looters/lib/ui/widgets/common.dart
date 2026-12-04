@@ -12,7 +12,7 @@ class AppMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'PaceJar',
+      label: AppText.appName,
       image: true,
       child: Container(
         width: size,

@@ -2,6 +2,8 @@
 
 评审日期：2026-09-29
 
+2026-12-04 更新：当前名称为 PJRFX，双端包名为 `com.pgrfx.lite`，运营主体为独立开发者。当前上架资料见 [发布待办](../../artifacts/release-kit/OPEN_ITEMS.md)。
+
 ## 允许进入产品包的内容
 
 - Flutter 与 Material 自带图标和系统字体，按各自许可证随框架使用。

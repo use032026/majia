@@ -1,6 +1,6 @@
-Plans change when income changes. PaceJar helps you track one active savings goal without connecting a bank or moving money.
+Plans change when income changes. PJRFX helps you track one active savings goal without connecting a bank or moving money.
 
-Set a target amount, starting balance, target date, and weekly amount. Record what you actually set aside, take out, or skip. PaceJar keeps the plan and your real activity separate, so you can see whether you are on pace and what changed.
+Set a target amount, starting balance, target date, and weekly amount. Record what you actually set aside, take out, or skip. PJRFX keeps the plan and your real activity separate, so you can see whether you are on pace and what changed.
 
 When life interrupts the plan, compare three recovery paths:
 
@@ -19,4 +19,4 @@ Built for clear, manual planning:
 • Light and dark appearance with responsive iPhone and iPad layouts
 • Local storage with no account, advertising, or analytics SDK
 
-PaceJar is a planning and record-keeping tool. It does not connect to a bank, move or hold real money, or provide investment, credit, return guarantees, or personalized financial advice.
+PJRFX is a planning and record-keeping tool. It does not connect to a bank, move or hold real money, or provide investment, credit, return guarantees, or personalized financial advice.

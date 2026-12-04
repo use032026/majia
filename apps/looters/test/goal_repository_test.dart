@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pace_jar/data/goal_repository.dart';
-import 'package:pace_jar/domain/models.dart';
+import 'package:pjrfx/data/goal_repository.dart';
+import 'package:pjrfx/domain/models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_support.dart';

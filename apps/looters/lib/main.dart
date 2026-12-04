@@ -12,6 +12,6 @@ void main() {
     repository: SharedPreferencesGoalRepository(),
     defaultLocaleCode: systemLanguage == 'zh' ? 'zh' : 'en',
   );
-  runApp(PaceJarApp(controller: controller));
+  runApp(PjrfxApp(controller: controller));
   controller.initialize();
 }
