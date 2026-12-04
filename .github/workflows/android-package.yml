@@ -72,7 +72,8 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.35.7
+          flutter-version: ${{ inputs.app != 'looters' && '3.35.7' || '' }}
+          flutter-version-file: ${{ inputs.app == 'looters' && format('{0}/.fvmrc', steps.config.outputs.app_path) || '' }}
           cache: true
 
       - name: Install Flutter dependencies
