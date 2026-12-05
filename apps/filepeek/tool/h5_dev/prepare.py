@@ -45,17 +45,14 @@ def copy_file(root, target, name):
 
 def copy_app(stage):
     paths = subprocess.check_output(
-        ["git", "ls-files", "-z", "--", *APP_INPUTS], cwd=APP,
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard",
+         "--", *APP_INPUTS], cwd=APP,
     )
     for name in paths.split(b"\0"):
         if name:
             copy_file(APP, stage, os.fsdecode(name))
 
-    source_file(OVERLAY, "lib/main.dart")
-    for folder in ("lib", "test"):
-        inputs = OVERLAY / folder
-        for path in sorted(inputs.rglob("*.dart")):
-            copy_file(inputs, stage / folder / "h5_dev", path.relative_to(inputs))
+    copy_file(OVERLAY / "lib", stage / "lib/h5_dev", "main.dart")
 
     native_test = Path("ios/RunnerTests/RunnerTests.swift")
     copy_file(OVERLAY, stage, native_test)
@@ -83,17 +80,6 @@ def copy_stmini(stage):
 
 
 def configure_development_copy(stage):
-    pubspec = stage / "pubspec.yaml"
-    text = pubspec.read_text(encoding="utf-8")
-    dependency_heading = "\ndependencies:\n"
-    if text.count(dependency_heading) != 1 or re.search(r"(?m)^  stmini_flutter:", text):
-        raise ValueError("Unexpected Fylto pubspec dependency layout")
-    pubspec.write_text(
-        text.replace(dependency_heading,
-                     dependency_heading + "  stmini_flutter:\n    path: packages/stmini_flutter\n"),
-        encoding="utf-8",
-    )
-
     plist = stage / "ios" / "Runner" / "Info.plist"
     ios_info = plistlib.loads(plist.read_bytes())
     ios_info["CFBundleDisplayName"] = DEVELOPMENT_NAME

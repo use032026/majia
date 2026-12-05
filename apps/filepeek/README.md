@@ -1,6 +1,6 @@
 # PTDFX
 
-离线优先的 Flutter 文件检查工具，支持 iOS 和 Android。首次打开会显示三页本机引导，完成或跳过后在设备上记录进度；iOS 和 Android 均使用 PTDFX 品牌启动画面。通过应用内系统文件选择器读取 JSON、CSV、TXT、LOG；查看格式诊断、搜索内容，在工作副本中修正 JSON/CSV，比较两份 JSON。检查报告先在应用内预览，用户可返回或主动导出；副本也仅在用户主动操作时导出。无账号、开发者后台、分析或广告 SDK；不自动上传文件。
+PTDFX 的原生文件工具支持 iOS 和 Android。首次进入文件工具会显示三页本机引导，完成或跳过后在设备上记录进度。通过应用内系统文件选择器读取 JSON、CSV、TXT、LOG，查看格式诊断、搜索内容、修正工作副本和比较 JSON。文件和检查报告只有在用户主动使用系统分享时才会导出。iOS 可根据站点配置启动至富腾 H5。
 
 ## 本地运行
 
@@ -20,9 +20,15 @@ flutter run
 
 2026-10-21 将产品显示名统一为 Fylto；`apps/filepeek` 目录、Dart 包名、Bundle ID、Android applicationId、存储键与资源路径保持不变。同日已用 Fylto 调试构建重采 iPhone、iPad 和 Android 中英文截图，更新网站展示图、商店成图及英文描述/关键词/简介。截图通过调试接口载入仓库示例并由原应用界面渲染，不代表系统文件选择器或真机流程的验证；采集说明见 `artifacts/release-kit/CAPTURE_NOTES.md`，历史验证记录保留原样。
 
-## 富腾 H5 · iOS 开发验收
+## iOS 首页分流
 
-默认打开 PTDFX 文件工具（B 面）。富腾 H5（A 面）使用单独的开发包 `com.fylto.lite.h5dev` 验收。从仓库根目录生成开发工程，再用上述 Flutter 工具链启动。
+iOS 每次冷启动向 `https://fylto1.com/_zt/check-update` 发送 POST，JSON 请求体只包含实际安装的营销版本 `version`。当前项目版本为 `1.1.1`。返回 `A` 时打开固定的富腾 H5，返回 `B` 时进入原生文件工具。断网、请求失败、响应无效或等待达到 8 秒时进入 B。已经选中 A 后，网页错误由容器展示重试。Android 直接进入原生文件工具。
+
+富腾 H5 沿用第一版的 [`packages/stmini_flutter`](packages/stmini_flutter) 容器及会话回执修复，基线为 Trip Delta 1.0.13。日常冷启动可用普通入口 `lib/main.dart` 验收。
+
+### 固定 A 面开发验收
+
+用安装标识为 `com.fylto.lite.h5dev` 的独立 Debug 构建验证网页，无需更改站点配置。未指定开发启动参数时，该入口直接打开文件工具。
 
 ```sh
 FYLTO_H5_DEV_DIR="$(python3 apps/filepeek/tool/h5_dev/prepare.py)"
@@ -36,7 +42,7 @@ flutter run --debug -t lib/h5_dev/main.dart
 flutter run --debug -t lib/h5_dev/main.dart --dart-define=FYLTO_H5_STARTUP=true
 ```
 
-容器源码位于 [`packages/stmini_flutter`](packages/stmini_flutter)，基于 Trip Delta 1.0.13，并包含登录和退出的会话回执修复。生成工具按包内清单校验源码并复制到 `.codex-build` 下的开发工程。正式流水线从 `apps/filepeek` 构建 B 面。
+生成工具按包内清单校验容器源码并复制到 `.codex-build` 下的开发工程。
 
 ## 发布资料
 

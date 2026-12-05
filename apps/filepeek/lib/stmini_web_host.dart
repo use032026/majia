@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:stmini_flutter/stmini_flutter.dart';
 
+/// Owns the Future Invest WebView bridge for a single presentation stack.
 class FyltoH5WebHost {
   static const homeUrl = 'https://h5.futureinvest.id/polymer/h5app/#/';
   static const h5PackageName = 'com.futureinvest.mt51';

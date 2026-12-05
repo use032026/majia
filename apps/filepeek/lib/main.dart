@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -10,8 +12,15 @@ import 'src/data/file_gateway.dart';
 import 'src/domain/filerecheck_document.dart';
 import 'src/presentation/intro.dart';
 import 'src/presentation/privacy_note.dart';
+import 'web_startup.dart';
 
-void main() => runApp(const FileRecheckApp());
+void main() {
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+    runApp(PtdfxStartup(nativeBuilder: (_) => const FileRecheckApp()));
+    return;
+  }
+  runApp(const FileRecheckApp());
+}
 
 Color _tealForeground(Brightness brightness) => brightness == Brightness.dark
     ? const Color(0xFF72DCC5)

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:filerecheck/h5_dev/web_host.dart';
+import 'package:filerecheck/stmini_web_host.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stmini_flutter/stmini_flutter.dart';
