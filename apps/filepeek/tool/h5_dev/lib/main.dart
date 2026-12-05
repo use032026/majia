@@ -1,17 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../main.dart' show FileRecheckApp;
+import '../main.dart' show FileRecheckApp, supportsPtdfxWebStartup;
 import '../site_update.dart';
 import '../web_startup.dart';
 
 void main() {
   const openH5 = bool.fromEnvironment('FYLTO_H5_STARTUP');
-  final useH5 =
-      kDebugMode &&
-      openH5 &&
-      !kIsWeb &&
-      defaultTargetPlatform == TargetPlatform.iOS;
+  final useH5 = kDebugMode && openH5 && supportsPtdfxWebStartup;
   runApp(
     useH5
         ? const PtdfxStartup(

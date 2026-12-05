@@ -1,0 +1,530 @@
+package com.fsst.stmini_flutter.web
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.net.Uri
+import android.net.http.SslError
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowManager
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
+import android.webkit.ConsoleMessage
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.SslErrorHandler
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.fsst.stmini_flutter.BuildConfig
+import org.json.JSONObject
+import java.util.Locale
+import java.util.UUID
+
+/** Standalone display owner for an ordinary online Web document. */
+internal class OnlineWebActivity : Activity() {
+    companion object {
+        const val EXTRA_URL = "stmini.onlineWeb.url"
+        const val EXTRA_TITLE = "stmini.onlineWeb.title"
+        const val EXTRA_SHOW_NAVIGATION = "stmini.onlineWeb.showNavigation"
+        const val EXTRA_ALLOW_INSECURE_HTTP = "stmini.onlineWeb.allowInsecureHttp"
+        private const val EXTRA_PROCESS_TOKEN = "stmini.onlineWeb.processToken"
+        // A restored Android task must route through Flutter again after process death.
+        private val processToken = UUID.randomUUID().toString()
+        @Volatile private var active: OnlineWebActivity? = null
+        private val pages = LinkedHashSet<OnlineWebActivity>()
+
+        fun intent(
+            context: Context,
+            url: String,
+            title: String?,
+            showNavigation: Boolean,
+            allowInsecureHttpNavigation: Boolean = false
+        ) = Intent(context, OnlineWebActivity::class.java).apply {
+            putExtra(EXTRA_URL, url)
+            putExtra(EXTRA_TITLE, title)
+            putExtra(EXTRA_SHOW_NAVIGATION, showNavigation)
+            putExtra(EXTRA_ALLOW_INSECURE_HTTP, allowInsecureHttpNavigation)
+            putExtra(EXTRA_PROCESS_TOKEN, processToken)
+        }
+
+        /** The common toolbar uses dp, never raw pixels. */
+        internal fun navigationBarSizePx(density: Float): Int = (56f * density + 0.5f).toInt()
+
+        fun closeActive() { active?.finish() }
+
+        /**
+         * Every retained page receives `appHide` so it can persist state before
+         * suspension. `appShow` belongs only to the visible page; covered
+         * pages recover when their own `pageWillAppear` is delivered.
+         */
+        fun notifyAppLifecycle(method: String, params: Map<String, Any?> = emptyMap()) {
+            if (method == "appShow") {
+                active?.deliverHostLifecycle(method, params)
+                return
+            }
+            val targets = synchronized(pages) { pages.toList() }
+            targets.forEach { it.deliverHostLifecycle(method, params) }
+        }
+
+        /**
+         * Mirrors Mini's sibling `/web` refresh contract. The active page is
+         * the login/route child that requested this delivery, so only earlier
+         * pages receive the credential-free event before the child finishes.
+         */
+        fun notifySessionChanged(rawReason: String): Int {
+            OnlineWebConfiguration.invalidateSession()
+            val reason = rawReason.take(64)
+            val source = active
+            val targets = synchronized(pages) { pages.filter { it !== source }.toList() }
+            targets.forEach { it.deliverSessionChanged(reason) }
+            if (BuildConfig.DEBUG) {
+                Log.d("STMiniWeb", "[STMini][web_session_changed] reason=$reason notified=${targets.size}")
+            }
+            return targets.size
+        }
+    }
+
+    private lateinit var root: FrameLayout
+    private lateinit var webView: WebView
+    private lateinit var core: OnlineWebCore
+    private var header: FrameLayout? = null
+    private var headerTitle: TextView? = null
+    private var predictiveBackCallback: OnBackInvokedCallback? = null
+    private val createdAtMs = SystemClock.elapsedRealtime()
+    private var navigationStartedAtMs: Long? = null
+    private var mainFrameUrl: String? = null
+    private var allowInsecureHttpNavigation = false
+    private var hasLiveWebView = false
+    private var resumed = false
+    private var recoveryAttempted = false
+    private var retryPanel: View? = null
+    private val visibility = OnlineWebVisibilityLifecycle()
+    internal var loadedUrlForTest: String? = null
+        private set
+    internal var loadedTitleForTest: String? = null
+        private set
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (intent.getStringExtra(EXTRA_PROCESS_TOKEN) != processToken) {
+            finish()
+            return
+        }
+        active = this
+        synchronized(pages) { pages += this }
+        root = FrameLayout(this)
+        setContentView(root)
+        configureEdgeToEdgeInsets()
+        registerPredictiveBackCallback()
+        reportTiming("activity.created")
+        if (!loadIntent(intent)) finish()
+    }
+
+    private fun configureEdgeToEdgeInsets() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val contentInsets = insets.getInsets(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime()
+            )
+            view.setPadding(contentInsets.left, contentInsets.top, contentInsets.right, contentInsets.bottom)
+            insets
+        }
+        root.requestApplyInsets()
+    }
+
+    private fun createWebView() {
+        webView = WebView(this)
+        hasLiveWebView = true
+        root.addView(webView, 0, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ).apply {
+            if (header != null) topMargin = navigationBarSizePx(resources.displayMetrics.density)
+        })
+        core = OnlineWebCore(webView)
+        core.onTitleChanged = { title -> headerTitle?.text = title }
+        core.configureWebView()
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onReceivedTitle(view: WebView, title: String?) = core.receivedTitle(title)
+
+            override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                if (BuildConfig.DEBUG && message.message().startsWith("[STMini Web Debug]")) {
+                    Log.d("STMiniWeb", message.message())
+                    return true
+                }
+                return super.onConsoleMessage(message)
+            }
+        }
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                OnlineWebCore.NavigationPolicy.blocks(request, allowInsecureHttpNavigation)
+
+            override fun onPageCommitVisible(view: WebView, committedUrl: String) {
+                super.onPageCommitVisible(view, committedUrl)
+                if (!isCurrentWebView(view) || retryPanel != null) return
+                reportTiming("navigation.committed", committedUrl)
+                core.onTopLevelPageCommit(committedUrl)
+                if (visibility.onPageCommitted()) sendPageWillAppear()
+            }
+
+            override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                if (!isCurrentWebView(view)) return
+                core.invalidateReplies()
+                mainFrameUrl = url
+                navigationStartedAtMs = SystemClock.elapsedRealtime()
+                reportTiming("navigation.started", url)
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                super.onPageFinished(view, url)
+                if (!isCurrentWebView(view)) return
+                reportTiming("navigation.finished", url)
+            }
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (!isCurrentWebView(view) || !request.isForMainFrame) return
+                reportTiming(
+                    event = "navigation.failed",
+                    url = request.url.toString(),
+                    errorCode = error.errorCode,
+                    errorDescription = error.description?.toString()
+                )
+                showRetry(request.retryUrl())
+            }
+
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+                if (!isCurrentWebView(view) || !request.isForMainFrame) return
+                reportTiming("navigation.http_failed", request.url.toString(), response.statusCode)
+                showRetry(request.retryUrl())
+            }
+
+            override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                handler.cancel()
+                val failedUrl = error.url
+                if (isCurrentWebView(view) && failedUrl?.substringBefore('#') == mainFrameUrl?.substringBefore('#')) {
+                    reportTiming("navigation.ssl_failed", failedUrl, error.primaryError)
+                    // The SSL callback does not expose the HTTP method.
+                    showRetry()
+                }
+            }
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                if (!isCurrentWebView(view)) return true
+                reportTiming("navigation.renderer_gone", mainFrameUrl)
+                destroyWebView(rendererGone = true)
+                // Start the original URL with a GET instead of replaying a form.
+                if (!recoveryAttempted && resumed && !isFinishing && retryPanel == null) {
+                    recoveryAttempted = true
+                    root.post {
+                        if (!isFinishing && !isDestroyed && !hasLiveWebView) {
+                            if (resumed) loadStartupUrl() else showRetry()
+                        }
+                    }
+                } else {
+                    showRetry()
+                }
+                return true
+            }
+        }
+    }
+
+    /** 保留系统重新投递 Intent 时的刷新能力；普通 `/web` 请求不会复用栈顶 Activity。 */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (!loadIntent(intent)) finish()
+    }
+
+    private fun loadIntent(source: Intent): Boolean {
+        if (source.getStringExtra(EXTRA_PROCESS_TOKEN) != processToken) return false
+        val url = source.getStringExtra(EXTRA_URL) ?: return false
+        allowInsecureHttpNavigation = source.getBooleanExtra(EXTRA_ALLOW_INSECURE_HTTP, false)
+        loadedUrlForTest = url
+        loadedTitleForTest = source.getStringExtra(EXTRA_TITLE)
+        recoveryAttempted = false
+        loadStartupUrl()
+        return true
+    }
+
+    private fun loadStartupUrl() {
+        val url = loadedUrlForTest ?: return
+        loadDocument(url)
+    }
+
+    private fun loadDocument(url: String) {
+        retryPanel?.let(root::removeView)
+        retryPanel = null
+        if (!hasLiveWebView) createWebView()
+        webView.visibility = View.VISIBLE
+        visibility.onNewDocument()
+        mainFrameUrl = url
+        updateHeader(intent.getBooleanExtra(EXTRA_SHOW_NAVIGATION, true), loadedTitleForTest)
+        core.installExactOriginBridge(
+            initialUrl = url,
+            allowInsecureHttpBridge = allowInsecureHttpNavigation,
+            onMessage = ::handleBridgeMessage,
+            onUnavailable = { /* The document stays usable without a bridge. */ }
+        )
+        reportTiming("navigation.load_requested", url)
+        core.load(url)
+    }
+
+    private fun isCurrentWebView(view: WebView) = hasLiveWebView && view === webView
+
+    private fun WebResourceRequest.retryUrl(): String? =
+        if (method == "GET" && !OnlineWebCore.NavigationPolicy.blocks(this, allowInsecureHttpNavigation)) {
+            url.toString()
+        } else {
+            null
+        }
+
+    private fun showRetry(retryUrl: String? = null) {
+        if (isFinishing || retryPanel != null) return
+        if (hasLiveWebView) {
+            core.clearExactOriginBridge()
+            webView.visibility = View.INVISIBLE
+        }
+        visibility.onNewDocument()
+        val zh = Locale.getDefault().language == "zh"
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            addView(TextView(context).apply {
+                text = if (zh) "网页暂时无法打开。" else "The page is unavailable."
+                gravity = Gravity.CENTER
+            })
+            addView(Button(context).apply {
+                text = if (zh) "重试" else "Retry"
+                setOnClickListener {
+                    if (retryUrl == null) loadStartupUrl() else loadDocument(retryUrl)
+                }
+            })
+        }
+        retryPanel = panel
+        root.addView(panel, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ).apply {
+            if (header != null) topMargin = navigationBarSizePx(resources.displayMetrics.density)
+        })
+    }
+
+    private fun reportTiming(
+        event: String,
+        url: String? = null,
+        errorCode: Int? = null,
+        errorDescription: String? = null
+    ) {
+        if (!BuildConfig.DEBUG) return
+        val now = SystemClock.elapsedRealtime()
+        val fields = mutableListOf(
+            "event=$event",
+            "activityElapsedMs=${now - createdAtMs}"
+        )
+        navigationStartedAtMs?.let { fields += "navigationElapsedMs=${now - it}" }
+        url?.let { fields += "url=${redactUrl(it)}" }
+        errorCode?.let { fields += "errorCode=$it" }
+        errorDescription?.takeIf { it.isNotBlank() }?.let { fields += "error=${it.take(120)}" }
+        Log.d("STMiniWeb", "[STMini][web_timing] ${fields.joinToString(" ")}")
+    }
+
+    private fun redactUrl(raw: String): String = runCatching {
+        val parsed = Uri.parse(raw)
+        "${parsed.scheme}://${parsed.host.orEmpty()}${parsed.path.orEmpty()}"
+    }.getOrDefault("")
+
+    private fun handleBridgeMessage(raw: String, origin: String) {
+        val request = runCatching { JSONObject(raw) }.getOrNull() ?: return
+        val method = request.optString("method")
+        val sessionOwner = OnlineWebConfiguration.epoch
+        val contextOwner = OnlineWebConfiguration.contextEpoch
+        val hostOwner = OnlineWebHostBridge.ownership()
+        core.captureReply(isOwnerCurrent = {
+            !isFinishing && !isDestroyed && OnlineWebHostBridge.owns(hostOwner) &&
+                OnlineWebConfiguration.contextEpoch == contextOwner &&
+                (method == "web_notifySessionChanged" || OnlineWebConfiguration.epoch == sessionOwner)
+        }) { deliver ->
+            handleCapturedBridgeMessage(request, method, origin, deliver)
+        }
+    }
+
+    private fun handleCapturedBridgeMessage(request: JSONObject, method: String, origin: String, deliver: (String) -> Unit) {
+        val params = request.optJSONObject("params") ?: JSONObject()
+        val response = OnlineWebCore.CmsJsCallback.response(method, params.optString("methodId"))
+        if (method.isBlank()) {
+            OnlineWebCore.CmsJsCallback.fail(response, "网页 Bridge 请求无效")
+            deliver(response.toString())
+            return
+        }
+        if (method == "setNavigationBarTitle") {
+            headerTitle?.text = params.optString("title")
+            deliver(response.toString())
+            return
+        }
+        OnlineWebSessionBridge.handle(this, method, params, origin, webView.url)?.let { builtInResponse ->
+            if (BuildConfig.DEBUG && (method == "getUserInfo" || method == "getToken")) {
+                val data = builtInResponse.opt("data")
+                val dataObject = data as? JSONObject
+                val token = dataObject?.optString("token").orEmpty().ifEmpty {
+                    data as? String ?: ""
+                }
+                val userIdPresent = dataObject?.opt("user_id") != null || dataObject?.opt("id") != null
+                Log.d("STMiniWeb", "[STMini][web_session_bridge] method=$method tokenPresent=${token.isNotEmpty()} userIdPresent=$userIdPresent")
+            }
+            response.put("code", builtInResponse.optString("code", "0"))
+            response.put("data", builtInResponse.opt("data") ?: JSONObject().put("msg", "网页 Bridge 请求失败"))
+            deliver(response.toString())
+            return
+        }
+        OnlineWebHostBridge.forward(method, params, origin) { hostResponse ->
+            response.put("code", hostResponse.optString("code", "0"))
+            response.put("data", hostResponse.opt("data") ?: JSONObject().put("msg", "宿主处理网页请求失败"))
+            deliver(response.toString())
+        }
+    }
+
+    private fun updateHeader(showNavigation: Boolean, title: String?) {
+        if (!showNavigation) {
+            header?.let(root::removeView)
+            header = null
+            headerTitle = null
+            (webView.layoutParams as FrameLayout.LayoutParams).topMargin = 0
+            return
+        }
+        if (header == null) addHeader()
+        headerTitle?.text = title.orEmpty()
+    }
+
+    private fun addHeader() {
+        val size = navigationBarSizePx(resources.displayMetrics.density)
+        val bar = FrameLayout(this).apply { setBackgroundColor(0xFFFFFFFF.toInt()) }
+        val back = ImageButton(this).apply {
+            contentDescription = "返回"
+            setImageResource(android.R.drawable.ic_media_previous)
+            imageTintList = ColorStateList.valueOf(Color.BLACK)
+            setBackgroundColor(0x00000000)
+            setOnClickListener { goBackOrFinish() }
+        }
+        val label = TextView(this).apply {
+            gravity = Gravity.CENTER
+            textSize = 16f
+            setTextColor(Color.BLACK)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        }
+        bar.addView(back, FrameLayout.LayoutParams(size, size, Gravity.START or Gravity.CENTER_VERTICAL))
+        bar.addView(label, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, size, Gravity.CENTER
+        ).apply { leftMargin = size; rightMargin = size })
+        root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, size, Gravity.TOP))
+        header = bar
+        headerTitle = label
+        (webView.layoutParams as FrameLayout.LayoutParams).topMargin = size
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        goBackOrFinish()
+    }
+
+    /** Android gesture back and the three-button back key share this policy. */
+    private fun goBackOrFinish() {
+        if (!hasLiveWebView || retryPanel != null || !core.goBackIfPossible()) finish()
+    }
+
+    /** API 33+ edge-back bypasses the deprecated Activity callback when opted in. */
+    private fun registerPredictiveBackCallback() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val callback = OnBackInvokedCallback { goBackOrFinish() }
+        predictiveBackCallback = callback
+        onBackInvokedDispatcher.registerOnBackInvokedCallback(
+            OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+            callback
+        )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (isFinishing) return
+        resumed = true
+        active = this
+        if (visibility.onResume()) sendPageWillAppear()
+    }
+
+    override fun onPause() {
+        resumed = false
+        deliverHostLifecycle("pageWillDisappear")
+        visibility.onPause()
+        super.onPause()
+    }
+
+    private fun sendPageWillAppear() {
+        deliverHostLifecycle("pageWillAppear")
+    }
+
+    internal fun deliverHostLifecycle(method: String, params: Map<String, Any?> = emptyMap()) {
+        if (!hasLiveWebView || retryPanel != null || isFinishing || isDestroyed) return
+        val payload = JSONObject().put("method", method)
+        if (params.isNotEmpty()) {
+            val values = JSONObject()
+            params.forEach { (key, value) -> values.put(key, value) }
+            payload.put("params", values)
+        }
+        OnlineWebCore.CmsJsCallback.deliverHostMessage(webView, payload.toString())
+    }
+
+    internal fun deliverSessionChanged(reason: String) {
+        if (!hasLiveWebView || retryPanel != null || isFinishing || isDestroyed) return
+        core.invalidateReplies()
+        OnlineWebCore.CmsJsCallback.deliverHostMessage(
+            webView,
+            JSONObject()
+                .put("method", "miniSessionChanged")
+                .put("params", JSONObject().put("reason", reason))
+                .toString()
+        )
+        OnlineWebCore.CmsJsCallback.deliverHostMessage(
+            webView,
+            JSONObject().put("method", "updateUserInfo").toString()
+        )
+    }
+
+    override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            predictiveBackCallback?.let(onBackInvokedDispatcher::unregisterOnBackInvokedCallback)
+            predictiveBackCallback = null
+        }
+        visibility.release()
+        if (active === this) active = null
+        val stackClosed = synchronized(pages) { pages.remove(this) && pages.isEmpty() }
+        if (stackClosed && !isChangingConfigurations) {
+            OnlineWebEvents.emit("web_closed")
+        }
+        destroyWebView()
+        super.onDestroy()
+    }
+
+    private fun destroyWebView(rendererGone: Boolean = false) {
+        if (!hasLiveWebView) return
+        hasLiveWebView = false
+        if (rendererGone) core.clearExactOriginBridge() else core.releaseBridge()
+        root.removeView(webView)
+        webView.destroy()
+    }
+}

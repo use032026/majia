@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:filerecheck/main.dart' as app;
 import 'package:filerecheck/site_update.dart';
 import 'package:filerecheck/web_startup.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +32,21 @@ Widget _nativeHome(BuildContext _) => const Directionality(
 
 void main() {
   const retry = Key('web_home_retry');
+
+  testWidgets(
+    'the installed app uses site startup on iOS and Android',
+    (tester) async {
+      app.main();
+      await tester.pumpAndSettle();
+      expect(find.byType(PtdfxStartup), findsOneWidget);
+      await tester.pump(siteUpdateTimeout);
+      await tester.pumpAndSettle();
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
 
   testWidgets('requests the side once and opens only the native B home', (
     tester,

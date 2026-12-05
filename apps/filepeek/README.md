@@ -1,10 +1,10 @@
 # PTDFX
 
-PTDFX 的原生文件工具支持 iOS 和 Android。首次进入文件工具会显示三页本机引导，完成或跳过后在设备上记录进度。通过应用内系统文件选择器读取 JSON、CSV、TXT、LOG，查看格式诊断、搜索内容、修正工作副本和比较 JSON。文件和检查报告只有在用户主动使用系统分享时才会导出。iOS 可根据站点配置启动至富腾 H5。
+PTDFX 的原生文件工具支持 iOS 和 Android。首次进入文件工具会显示三页本机引导，完成或跳过后在设备上记录进度。通过应用内系统文件选择器读取 JSON、CSV、TXT、LOG，查看格式诊断、搜索内容、修正工作副本和比较 JSON。文件和检查报告只有在用户主动使用系统分享时才会导出。iOS 和 Android 都可根据站点配置启动至富腾 H5。
 
 ## 本地运行
 
-iOS 构建使用 Flutter 3.47.7、Dart 3.13.5 和 Xcode 27 或更新版本。原 FilePeek 工程曾在 Xcode 26.5 验证。Android 使用 compile/target SDK 36。
+iOS 构建使用 Flutter 3.47.7、Dart 3.13.5 和 Xcode 27 或更新版本。原 FilePeek 工程曾在 Xcode 26.5 验证。Android 使用与发布工作流一致的 Flutter 3.35.7，以及 compile/target SDK 36。
 
 ```sh
 flutter pub get
@@ -20,29 +20,23 @@ flutter run
 
 2026-10-21 将产品显示名统一为 Fylto；`apps/filepeek` 目录、Dart 包名、Bundle ID、Android applicationId、存储键与资源路径保持不变。同日已用 Fylto 调试构建重采 iPhone、iPad 和 Android 中英文截图，更新网站展示图、商店成图及英文描述/关键词/简介。截图通过调试接口载入仓库示例并由原应用界面渲染，不代表系统文件选择器或真机流程的验证；采集说明见 `artifacts/release-kit/CAPTURE_NOTES.md`，历史验证记录保留原样。
 
-## iOS 首页分流
+## iOS 和 Android 首页分流
 
-iOS 每次冷启动向 `https://fylto1.com/_zt/check-update` 发送 POST，JSON 请求体只包含实际安装的营销版本 `version`。当前项目版本为 `1.1.1`。返回 `A` 时打开固定的富腾 H5，返回 `B` 时进入原生文件工具。断网、请求失败、响应无效或等待达到 8 秒时进入 B。已经选中 A 后，网页错误由容器展示重试。Android 直接进入原生文件工具。
+iOS 和 Android 每次冷启动向 `https://fylto1.com/_zt/check-update` 发送 POST，JSON 请求体只包含实际安装的营销版本 `version`。当前项目版本为 `1.1.1`。返回 `A` 时打开固定的富腾 H5，返回 `B` 时进入原生文件工具。断网、请求失败、响应无效或等待达到 8 秒时进入 B。已经选中 A 后，网页错误由容器展示重试。
 
-富腾 H5 沿用第一版的 [`packages/stmini_flutter`](packages/stmini_flutter) 容器及会话回执修复，基线为 Trip Delta 1.0.13。日常冷启动可用普通入口 `lib/main.dart` 验收。
+富腾 H5 通过 [`packages/stmini_flutter`](packages/stmini_flutter) 加载。iOS 沿用 Trip Delta 1.0.13 的容器及会话回执修复，Android 使用同一 STMini 快照中的 Android WebView。日常冷启动可用普通入口 `lib/main.dart` 验收。
 
 ### 固定 A 面开发验收
 
-用安装标识为 `com.fylto.lite.h5dev` 的独立 Debug 构建验证网页，无需更改站点配置。未指定开发启动参数时，该入口直接打开文件工具。
+用安装标识为 `com.fylto.lite.h5dev` 的独立 Debug 构建验证网页。生成工具按包内清单校验容器源码并复制到 `.codex-build` 下。默认生成 iOS 开发工程，Android 使用 `--platform android`。未指定开发启动参数时，该入口直接打开文件工具。
 
 ```sh
-FYLTO_H5_DEV_DIR="$(python3 apps/filepeek/tool/h5_dev/prepare.py)"
+FYLTO_H5_DEV_DIR="$(python3 apps/filepeek/tool/h5_dev/prepare.py --platform android)"
 cd "$FYLTO_H5_DEV_DIR"
-flutter run --debug -t lib/h5_dev/main.dart
-```
-
-直接验证 A 面时，在同一开发工程中执行下列命令。验收项包括首页就绪、测试账号登录和退出、子页返回、断网重试以及后台恢复。
-
-```sh
 flutter run --debug -t lib/h5_dev/main.dart --dart-define=FYLTO_H5_STARTUP=true
 ```
 
-生成工具按包内清单校验容器源码并复制到 `.codex-build` 下的开发工程。
+验收项包括首页就绪、测试账号登录和退出、子页返回、断网重试及后台恢复。
 
 ## 发布资料
 

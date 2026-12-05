@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Stage an independent iOS development copy of Fylto and print its path."""
+"""Stage an independent development copy of PTDFX and print its path."""
 
+import argparse
 import hashlib
 import json
 import os
@@ -22,7 +23,7 @@ DEVELOPMENT_ID = "com.fylto.lite.h5dev"
 DEVELOPMENT_NAME = "PTDFX H5 Dev"
 APP_INPUTS = (
     ".metadata", "analysis_options.yaml", "pubspec.yaml", "pubspec.lock",
-    "assets", "ios", "lib", "test",
+    "assets", "lib", "test",
 )
 
 
@@ -43,10 +44,10 @@ def copy_file(root, target, name):
     shutil.copy2(source, destination)
 
 
-def copy_app(stage):
+def copy_app(stage, platform):
     paths = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard",
-         "--", *APP_INPUTS], cwd=APP,
+         "--", *APP_INPUTS, platform], cwd=APP,
     )
     for name in paths.split(b"\0"):
         if name:
@@ -54,8 +55,8 @@ def copy_app(stage):
 
     copy_file(OVERLAY / "lib", stage / "lib/h5_dev", "main.dart")
 
-    native_test = Path("ios/RunnerTests/RunnerTests.swift")
-    copy_file(OVERLAY, stage, native_test)
+    if platform == "ios":
+        copy_file(OVERLAY, stage, "ios/RunnerTests/RunnerTests.swift")
 
 
 def copy_stmini(stage):
@@ -79,7 +80,7 @@ def copy_stmini(stage):
     (target / "UPSTREAM.json").write_text(manifest_text, encoding="utf-8")
 
 
-def configure_development_copy(stage):
+def configure_ios_copy(stage):
     plist = stage / "ios" / "Runner" / "Info.plist"
     ios_info = plistlib.loads(plist.read_bytes())
     ios_info["CFBundleDisplayName"] = DEVELOPMENT_NAME
@@ -99,18 +100,44 @@ def configure_development_copy(stage):
     project.write_text(updated, encoding="utf-8")
 
 
+def configure_android_copy(stage):
+    build = stage / "android/app/build.gradle.kts"
+    text = build.read_text(encoding="utf-8")
+    production_id = f'applicationId = "{PRODUCTION_ID}"'
+    if text.count(production_id) != 1:
+        raise ValueError("Unexpected application ID in the PTDFX Android project")
+    build.write_text(
+        text.replace(production_id, f'applicationId = "{DEVELOPMENT_ID}"'),
+        encoding="utf-8",
+    )
+
+    manifest = stage / "android/app/src/main/AndroidManifest.xml"
+    text = manifest.read_text(encoding="utf-8")
+    production_label = 'android:label="PTDFX"'
+    if text.count(production_label) != 1:
+        raise ValueError("Unexpected application label in the PTDFX Android project")
+    manifest.write_text(
+        text.replace(production_label, f'android:label="{DEVELOPMENT_NAME}"'),
+        encoding="utf-8",
+    )
+
+
 def main():
-    if sys.argv[1:]:
-        raise ValueError(f"Usage: python3 {Path(__file__).name}")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--platform", choices=("ios", "android"), default="ios")
+    platform = parser.parse_args().platform
     parent = APP / ".codex-build"
     if parent.is_symlink():
         raise ValueError(f"Stage parent must be a real directory: {parent}")
     parent.mkdir(exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix="h5-dev-", dir=parent))
     try:
-        copy_app(stage)
+        copy_app(stage, platform)
         copy_stmini(stage)
-        configure_development_copy(stage)
+        if platform == "ios":
+            configure_ios_copy(stage)
+        else:
+            configure_android_copy(stage)
     except BaseException:
         shutil.rmtree(stage)
         raise

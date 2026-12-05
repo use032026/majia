@@ -14,8 +14,13 @@ import 'src/presentation/intro.dart';
 import 'src/presentation/privacy_note.dart';
 import 'web_startup.dart';
 
+bool get supportsPtdfxWebStartup =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.android);
+
 void main() {
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+  if (supportsPtdfxWebStartup) {
     runApp(PtdfxStartup(nativeBuilder: (_) => const FileRecheckApp()));
     return;
   }

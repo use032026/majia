@@ -2,9 +2,9 @@
   "repository": "https://github.com/fsst-ios/stmini_flutter",
   "branch": "mini_web",
   "commit": "6be4f3a50bfcada509f72f6b6d94391303d4bcfb",
-  "purpose": "iOS-only distribution subset of the Web-only runtime for Fylto H5 development builds.",
+  "purpose": "Web-only STMini runtime for PTDFX iOS and Android, including the installed app and independent H5 development builds.",
   "licenseNote": "Upstream LICENSE is retained verbatim; it currently contains a TODO and does not declare an open-source license.",
-  "update": "Select a reviewed exact mini_web commit, reapply the listed adaptations, regenerate the file checksums and validate the Fylto iOS development build. The public Fylto app does not link this package.",
+  "update": "Select a reviewed exact mini_web commit, reapply the listed adaptations, regenerate the file checksums and validate both platforms.",
   "files": {
     "LICENSE": "422e0de8e3275febf5c41a5ccf891f68f16bc40e1b5dca26e50913b307ef794e",
     "ios/Classes/StminiFlutterPlugin.swift": "1f183309aae29faf372f1eb947047d0bc5425f940ac88ef406e39332181d03b8",
@@ -13,14 +13,29 @@
     "ios/stmini_flutter.podspec": "739f18d5bcf3628f39064208b098e50fa159e41d875c2ded9292bdfe65a802dc",
     "lib/src/runtime_mode.dart": "5f6ad4576503f02b1bd3f4769ac2e6a93e066a27aeacaa094c1b41154e85be23",
     "lib/stmini_flutter.dart": "1781db14506d49e86d7ca2dcabebd3d851a6b518a87a337fefb9da5c9defe4a5",
-    "pubspec.yaml": "f22bd54298e3b2c5c73312c59d029bccdfe751e192c7bd25c33b858c398e71fd",
-    "ios/Classes/Web/STOnlineWebLoading.swift": "464bd630ed43089b1ad0eee152cb1e4001368cfd25413fca9d25ab8c4b9f76f7"
+    "pubspec.yaml": "24da625eb9f76c0d46d8224609ab7af76e5a4f6b80f61cb98cd532282db70821",
+    "ios/Classes/Web/STOnlineWebLoading.swift": "464bd630ed43089b1ad0eee152cb1e4001368cfd25413fca9d25ab8c4b9f76f7",
+    "android/build.gradle": "c9a64e75e7980095479bd58a6a727c172924b73aaf6eec8d40fdf3321d631e47",
+    "android/settings.gradle": "fe54a3ea76639390ad5934ca0b047edda1e0a9827e4c62d67e9b309fc9db6a23",
+    "android/src/main/AndroidManifest.xml": "2575b8b8c924fa5fbe48d7fe8d9533886bb8c50182f3ce646dbc14cfaf3bdd63",
+    "android/src/main/kotlin/com/fsst/stmini_flutter/StminiFlutterPlugin.kt": "83eb92796e72b5f088867027dd11f761938ac20e8ff670dd23f7c538a32d6200",
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebActivity.kt": "fdc473b4d9ba2de32de23ba7f804d30c06b26efea854fef3a3dce2b63dff0940",
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebConfiguration.kt": "1dea63c85e0f05e21068c5af4780e83d3fcca778591536333173b107f077e51a",
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebCore.kt": "c5073580c7be7b3d14bc64f878cef35e03a4cfdddd00d11ef0eb2afde0a00943",
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebEvents.kt": "7c1c3ff9e89ffa14ab7479abe51f444344f3f55b35643702e62f471fad92d91b",
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebHostBridge.kt": "3c7e30f96d4be87769dbac129ee3b25790efc4078c73c18890f8a5f2bdc78c71",
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebOrigin.kt": "3ef84cba3b6dbfecda3976cb6cf90de1387a9a13e8cd21360a4439a9d128885f",
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebSessionBridge.kt": "213110b9b9dcef99a65d39a450fe32d87d3fd6ab2871cebac7cf433d674f9165",
+    "android/src/main/res/values/styles.xml": "9c0589e87f7aa5a2769bf231f7e1a338c78983c0e682a903b84cc263fff64b57",
+    "android/src/test/README.md": "fbbf93d68f11f39b30cd8ad865e0b4f4934acb9a1ece35218f300f0227b0cf02",
+    "android/src/test/kotlin/com/fsst/stmini_flutter/web/OnlineWebCoreTest.kt": "e94d7da67473bd4ae55886c3412b0155ac6250d53168fdb0f861f55326a74922",
+    "android/src/test/kotlin/com/fsst/stmini_flutter/web/OnlineWebSessionBridgeTest.kt": "357e5a98e9eb78ec85b98610e4774ea4561b2fc93dcd6662f017a3bfb4a74eda"
   },
   "adaptations": {
     "pubspec.yaml": {
-      "reason": "Remove Android plugin registration; retain iOS-only integration requested by the user.",
+      "reason": "Register Android and iOS Web adapters in the PTDFX vendored package.",
       "sourceSha256": "ededc1ac78652d0762fa3abb7a63dbd2eb7d15998fb9fbf276660f0fa056b45d",
-      "actualSha256": "f22bd54298e3b2c5c73312c59d029bccdfe751e192c7bd25c33b858c398e71fd"
+      "actualSha256": "24da625eb9f76c0d46d8224609ab7af76e5a4f6b80f61cb98cd532282db70821"
     },
     "ios/Classes/Web/STOnlineWebCore.swift": {
       "reason": "Require an explicit origin policy in Trip Delta; match the host-configured substring against the current HTTPS document host/path for session reads, retaining exact origins for raw storage.",
@@ -36,6 +51,46 @@
       "reason": "Pass the Bridge method to the reply ownership check while preserving WebKit document and navigation checks.",
       "sourceSha256": "941dbc04147e56c6b775a04aac6cb6466c244c50c861e3a3db9a74fec8668b2d",
       "actualSha256": "060db476458d1abbb8d3cfad42e229324030b5161de8706c5db67687342e215f"
+    },
+    "android/build.gradle": {
+      "reason": "Match the PTDFX Android Gradle, Kotlin, and SDK toolchain and validate with compatible AndroidX and Robolectric dependencies.",
+      "sourceSha256": "fc1a7cf8b1c6b307c93f142669c00b62c88d5b9da91e73632e41d1cf583f6f59",
+      "actualSha256": "c9a64e75e7980095479bd58a6a727c172924b73aaf6eec8d40fdf3321d631e47"
+    },
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebActivity.kt": {
+      "reason": "Preserve A across child closes, constrain session reply ownership, handle safe retry and renderer recovery, and respect system insets and cold startup routing.",
+      "sourceSha256": "4e73b73dfd63c05f826e428abbb83a3219ba2a8d42bb8273cde1f58b7aaaeb56",
+      "actualSha256": "fdc473b4d9ba2de32de23ba7f804d30c06b26efea854fef3a3dce2b63dff0940"
+    },
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebConfiguration.kt": {
+      "reason": "Track host configuration ownership separately from session updates for asynchronous Bridge replies.",
+      "sourceSha256": "db3166f094aacf14db63c549c556fa46d080c54d2886a234407dccc35b937954",
+      "actualSha256": "1dea63c85e0f05e21068c5af4780e83d3fcca778591536333173b107f077e51a"
+    },
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebSessionBridge.kt": {
+      "reason": "Require an explicit origin policy before native session and storage access.",
+      "sourceSha256": "e5a2b90c4aaf9c8164e1d4b5cb9b95aa81d53dfdfc94aaeb6f8ce0cd8bb20832",
+      "actualSha256": "213110b9b9dcef99a65d39a450fe32d87d3fd6ab2871cebac7cf433d674f9165"
+    },
+    "android/src/test/README.md": {
+      "reason": "Document Android native test invocation from PTDFX.",
+      "sourceSha256": "cd776e605dfe37edf587e0577e81d0c2a9c702bb62e5c798ecc9417f744c00f6",
+      "actualSha256": "fbbf93d68f11f39b30cd8ad865e0b4f4934acb9a1ece35218f300f0227b0cf02"
+    },
+    "android/src/test/kotlin/com/fsst/stmini_flutter/web/OnlineWebSessionBridgeTest.kt": {
+      "reason": "Cover session and storage rejection when no explicit origin policy is configured.",
+      "sourceSha256": "bce7b6df5f03b376b4e5f0d2cbb7562097ccf4d5477f4b875977f36aef50a067",
+      "actualSha256": "357e5a98e9eb78ec85b98610e4774ea4561b2fc93dcd6662f017a3bfb4a74eda"
+    },
+    "android/src/test/kotlin/com/fsst/stmini_flutter/web/OnlineWebCoreTest.kt": {
+      "reason": "Cover Android Web stack closure, restored Activity rejection, and session reply ownership.",
+      "sourceSha256": "4eb2265d7d40214ea3b3f91c4c6624c92f085505172b5ea2d6b3b1063377bd67",
+      "actualSha256": "e94d7da67473bd4ae55886c3412b0155ac6250d53168fdb0f861f55326a74922"
+    },
+    "android/src/main/res/values/styles.xml": {
+      "reason": "Keep system bar icons legible on the light Web activity window.",
+      "sourceSha256": "148816505e139968b5618f5b9e5ee7596a72cc07aa21b63cec9c5e65d57af900",
+      "actualSha256": "9c0589e87f7aa5a2769bf231f7e1a338c78983c0e682a903b84cc263fff64b57"
     }
   }
 }
