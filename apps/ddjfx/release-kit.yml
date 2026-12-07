@@ -1,0 +1,129 @@
+schema_version: 2
+
+identity:
+  app_name: "DDJFX"
+  operator: "独立运营者"
+  bundle_id: "com.ddjfx.lite"
+  android_package: "com.ddjfx.lite"
+
+contact:
+  support_email: "juhuhu08@icloud.com"
+  production_domain: "https://ddjfx1.com"
+
+platforms:
+  ios:
+    iphone: true
+    ipad: true
+  android:
+    phone: true
+    tablets: auto
+
+listing:
+  shared_full_description: artifacts/app-store-listing/description-en.txt
+  app_store:
+    primary_locale: en-US
+  google_play:
+    primary_locale: en-US
+    localized_graphics:
+      - en-US
+      - zh-CN
+  tone: clear, specific, trustworthy
+
+privacy:
+  effective_date: "2026-12-07"
+  policy_urls:
+    en: "https://ddjfx1.com/privacy.html?lang=en"
+    zh-Hans: "https://ddjfx1.com/privacy.html?lang=zh"
+  confirmed:
+    - "The developer operates independently. The support address and effective date follow the app's existing policy."
+    - "Checks originate on the device and contact the entered endpoint and supported redirect destinations."
+    - "Saved snapshots, preferences, and optional certificate reminder records use local SQLite storage."
+    - "Exports use temporary files and the system share sheet. Stored URLs omit query and fragment text."
+    - "Settings opens the public policy in the system browser according to the app's current language."
+  open_questions:
+    - "Confirm production hosting logs and any legally required seller disclosure."
+
+website:
+  default_locale: en
+  locales:
+    - en
+    - zh-Hans
+
+screenshots:
+  source_policy: real-runtime-only
+  app_store:
+    locale: en-US
+    scenes:
+      - id: result
+        sources:
+          iphone: source/iphone/02-result.png
+          iphone_large: source/iphone-large/02-result.png
+          ipad: source/ipad/02-result.png
+        headline: "Website diagnostics"
+        subheadline: "See HTTP status, DNS and certificate expiry."
+      - id: redirects
+        sources:
+          iphone: source/iphone/03-redirects.png
+          iphone_large: source/iphone-large/03-redirects.png
+          ipad: source/ipad/03-redirects.png
+        headline: "Follow each redirect"
+        subheadline: "See the status and timing of each hop."
+      - id: compare
+        sources:
+          iphone: source/iphone/05-compare.png
+          iphone_large: source/iphone-large/05-compare.png
+          ipad: source/ipad/05-compare.png
+        headline: "See what changed"
+        subheadline: "Compare two checks of the same endpoint."
+      - id: history
+        sources:
+          iphone: source/iphone/04-history.png
+          iphone_large: source/iphone-large/04-history.png
+          ipad: source/ipad/04-history.png
+        headline: "Revisit saved checks"
+        subheadline: "Open previous results from local history."
+      - id: check
+        sources:
+          iphone: source/iphone/01-check.png
+          iphone_large: source/iphone-large/01-check.png
+          ipad: source/ipad/01-check.png
+        headline: "Check a URL or domain"
+        subheadline: "Start a new check from your device."
+  google_play:
+    locales:
+      - en-US
+      - zh-CN
+    scenes:
+      - id: result
+        sources:
+          en-US: source/en-US/02-result.png
+          zh-CN: source/zh-CN/02-result.png
+        headline_en: "Website diagnostics"
+        headline_zh: "网站端点诊断"
+      - id: redirects
+        sources:
+          en-US: source/en-US/03-redirects.png
+          zh-CN: source/zh-CN/03-redirects.png
+        headline_en: "Follow each redirect"
+        headline_zh: "逐跳查看重定向"
+      - id: compare
+        sources:
+          en-US: source/en-US/04-compare.png
+          zh-CN: source/zh-CN/04-compare.png
+        headline_en: "See what changed"
+        headline_zh: "看清两次检测的变化"
+      - id: history
+        sources:
+          en-US: source/en-US/05-history.png
+          zh-CN: source/zh-CN/05-history.png
+        headline_en: "Revisit saved checks"
+        headline_zh: "回看本机检测历史"
+      - id: check
+        sources:
+          en-US: source/en-US/01-check.png
+          zh-CN: source/zh-CN/01-check.png
+        headline_en: "Check a URL or domain"
+        headline_zh: "输入网址或域名"
+
+paths:
+  app_root: "apps/ddjfx"

@@ -169,6 +169,10 @@ class Words {
     'notificationTitle': ('HTTPS 证书即将到期', 'HTTPS certificate expires soon'),
     'preferenceTitle': ('语言与外观', 'Language and appearance'),
     'privacyPolicy': ('隐私政策', 'Privacy Policy'),
+    'privacyOpenFailed': (
+      '无法打开隐私政策，请重试。',
+      'Could not open the privacy policy. Try again.',
+    ),
     'language': ('语言', 'Language'),
     'appearance': ('外观', 'Appearance'),
     'system': ('跟随系统', 'Follow system'),

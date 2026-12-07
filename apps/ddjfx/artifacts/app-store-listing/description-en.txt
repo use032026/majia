@@ -1,0 +1,13 @@
+DDJFX helps you see what happens when your device connects to a website. Enter a URL or domain to view DNS results, HTTPS certificate details, HTTP status, and each redirect along the way.
+
+Explore a check
+• See IPv4 and IPv6 addresses returned on your current connection.
+• Trace redirects hop by hop. Each HTTP result shows how long it took to receive response headers.
+• Inspect selected cache and security headers and see the issuer and expiry of observed HTTPS certificates.
+
+Track changes over time
+• Keep snapshots on your device and compare two checks of the same endpoint to see changes in addresses, redirects, certificates, and headers.
+• Set a local reminder based on an observed certificate expiry date.
+• Reopen saved results, compare snapshots, or prepare JSON and PDF reports without running another check. Share a report through your device’s share menu when you need it.
+
+Checks use your device’s current network, so results can vary by connection. The interface and PDF reports are available in English and Simplified Chinese.

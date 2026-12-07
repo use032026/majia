@@ -1,0 +1,196 @@
+{
+  "schema_version": 2,
+  "app_name": "DDJFX",
+  "font_path": "../../assets/fonts/NotoSansSC-Regular.ttf",
+  "qa_dir": "qa",
+  "defaults": {
+    "background_top": "#AE2035",
+    "background_bottom": "#661831",
+    "text_color": "#FFFBF9",
+    "muted_text_color": "#FFE3E6"
+  },
+  "store": "app_store",
+  "items": [
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone/02-result.png",
+      "output": "final/iphone/01-result.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "Website diagnostics",
+      "subheadline": "See HTTP status, DNS and certificate expiry."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone/03-redirects.png",
+      "output": "final/iphone/02-redirects.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "Follow each redirect",
+      "subheadline": "See the status and timing of each hop."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone/05-compare.png",
+      "output": "final/iphone/03-compare.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "See what changed",
+      "subheadline": "Compare two checks of the same endpoint."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone/04-history.png",
+      "output": "final/iphone/04-history.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "Revisit saved checks",
+      "subheadline": "Open previous results from local history."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone/01-check.png",
+      "output": "final/iphone/05-check.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "Check a URL or domain",
+      "subheadline": "Start a new check from your device."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone-large/02-result.png",
+      "output": "final/iphone-large/01-result.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "headline": "Website diagnostics",
+      "subheadline": "See HTTP status, DNS and certificate expiry."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone-large/03-redirects.png",
+      "output": "final/iphone-large/02-redirects.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "headline": "Follow each redirect",
+      "subheadline": "See the status and timing of each hop."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone-large/05-compare.png",
+      "output": "final/iphone-large/03-compare.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "headline": "See what changed",
+      "subheadline": "Compare two checks of the same endpoint."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone-large/04-history.png",
+      "output": "final/iphone-large/04-history.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "headline": "Revisit saved checks",
+      "subheadline": "Open previous results from local history."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone-large/01-check.png",
+      "output": "final/iphone-large/05-check.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "headline": "Check a URL or domain",
+      "subheadline": "Start a new check from your device."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/ipad/02-result.png",
+      "output": "final/ipad/01-result.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "Website diagnostics",
+      "subheadline": "See HTTP status, DNS and certificate expiry."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/ipad/03-redirects.png",
+      "output": "final/ipad/02-redirects.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "Follow each redirect",
+      "subheadline": "See the status and timing of each hop."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/ipad/05-compare.png",
+      "output": "final/ipad/03-compare.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "See what changed",
+      "subheadline": "Compare two checks of the same endpoint."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/ipad/04-history.png",
+      "output": "final/ipad/04-history.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "Revisit saved checks",
+      "subheadline": "Open previous results from local history."
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/ipad/01-check.png",
+      "output": "final/ipad/05-check.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "Check a URL or domain",
+      "subheadline": "Start a new check from your device."
+    }
+  ],
+  "icon": "../../assets/brand/app-icon.png"
+}

@@ -7,6 +7,7 @@ import 'package:ddjfx/repository.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 void main() {
   test('brand red is consistent in both themes', () {
@@ -127,41 +128,60 @@ void main() {
     },
   );
 
-  testWidgets('privacy policy opens an empty page and returns to settings', (
+  testWidgets('privacy policy opens the URL for the resolved app language', (
     tester,
   ) async {
     _device(tester, const [Locale('en')]);
-    final repository = _MemoryRepository(preferences: {'onboarded': '1'});
+    final launcher = _RecordingUrlLauncher();
+    final previousLauncher = UrlLauncherPlatform.instance;
+    UrlLauncherPlatform.instance = launcher;
+    addTearDown(() => UrlLauncherPlatform.instance = previousLauncher);
 
-    for (final (locale, settings, title) in const [
-      (Locale('en'), 'Settings', 'Privacy Policy'),
-      (Locale('zh'), '设置', '隐私政策'),
+    for (final (locale, preference, language, settings, title) in const [
+      (Locale('en'), null, 'en', 'Settings', 'Privacy Policy'),
+      (Locale('zh'), null, 'zh', '设置', '隐私政策'),
+      (Locale('zh'), 'en', 'en', 'Settings', 'Privacy Policy'),
+      (Locale('en'), 'zh', 'zh', '设置', '隐私政策'),
     ]) {
       tester.binding.platformDispatcher.localesTestValue = [locale];
-      await _launch(tester, repository, instance: locale.languageCode);
+      final repository = _MemoryRepository(
+        preferences: {
+          'onboarded': '1',
+          if (preference != null) 'language': preference,
+        },
+      );
+      await _launch(
+        tester,
+        repository,
+        instance: '${locale.languageCode}-$language',
+      );
       await _tap(tester, _navigation(settings));
 
       final entry = find.widgetWithText(ListTile, title);
-      final appBar = find.widgetWithText(AppBar, title);
       await _tap(tester, entry);
-      expect(appBar, findsOneWidget);
-      final page = tester.widget<Scaffold>(
-        find.ancestor(of: appBar, matching: find.byType(Scaffold)),
-      );
-      expect(
-        page.body,
-        isA<SizedBox>().having((box) => box.child, 'child', isNull),
-      );
-
-      await _tap(tester, find.byType(BackButton));
-      expect(_navigation(settings), findsOneWidget);
+      expect(launcher.requests.last, (
+        'https://ddjfx1.com/privacy.html?lang=$language',
+        PreferredLaunchMode.externalApplication,
+      ));
       expect(entry, findsOneWidget);
-      await _tap(tester, entry);
-      expect(appBar, findsOneWidget);
-      await _tap(tester, find.byType(BackButton));
+      expect(repository.preferenceWrites, isEmpty);
     }
+    expect(launcher.requests, hasLength(4));
+  });
 
-    expect(repository.preferenceWrites, isEmpty);
+  testWidgets('privacy policy shows a message if the browser cannot open', (
+    tester,
+  ) async {
+    _device(tester, const [Locale('zh')]);
+    final previousLauncher = UrlLauncherPlatform.instance;
+    UrlLauncherPlatform.instance = _RecordingUrlLauncher(launches: false);
+    addTearDown(() => UrlLauncherPlatform.instance = previousLauncher);
+
+    await _launch(tester, _MemoryRepository(preferences: {'onboarded': '1'}));
+    await _tap(tester, _navigation('设置'));
+    await _tap(tester, find.widgetWithText(ListTile, '隐私政策'));
+
+    expect(find.text('无法打开隐私政策，请重试。'), findsOneWidget);
   });
 
   testWidgets(
@@ -282,6 +302,22 @@ Finder _sheetText(String label) => find.descendant(
 
 Brightness _brightness(WidgetTester tester, String label) =>
     Theme.of(tester.element(find.text(label))).brightness;
+
+class _RecordingUrlLauncher extends UrlLauncherPlatform {
+  _RecordingUrlLauncher({this.launches = true});
+
+  final bool launches;
+  final requests = <(String, PreferredLaunchMode)>[];
+
+  @override
+  Null get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    requests.add((url, options.mode));
+    return launches;
+  }
+}
 
 class _MemoryRepository extends LocalRepository {
   _MemoryRepository({

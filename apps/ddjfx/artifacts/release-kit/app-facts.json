@@ -1,0 +1,77 @@
+{
+  "android": {
+    "manifests": [
+      {
+        "application_label": null,
+        "package": null,
+        "path": "apps/ddjfx/android/app/src/debug/AndroidManifest.xml",
+        "permissions": [
+          "android.permission.INTERNET"
+        ]
+      },
+      {
+        "application_label": "DDJFX",
+        "package": null,
+        "path": "apps/ddjfx/android/app/src/main/AndroidManifest.xml",
+        "permissions": [
+          "android.permission.INTERNET",
+          "android.permission.POST_NOTIFICATIONS",
+          "android.permission.RECEIVE_BOOT_COMPLETED"
+        ]
+      },
+      {
+        "application_label": null,
+        "package": null,
+        "path": "apps/ddjfx/android/app/src/profile/AndroidManifest.xml",
+        "permissions": [
+          "android.permission.INTERNET"
+        ]
+      }
+    ]
+  },
+  "app_root": "apps/ddjfx",
+  "dependency_signals": {
+    "local_storage": [
+      "sqflite"
+    ]
+  },
+  "generated_at": "2026-12-07T07:31:34.337434+00:00",
+  "ios": {
+    "bundle_identifiers": [
+      "com.ddjfx.lite",
+      "com.ddjfx.lite.RunnerTests"
+    ],
+    "info_plists": [
+      {
+        "display_name": "DDJFX",
+        "path": "apps/ddjfx/ios/Runner/Info.plist",
+        "usage_descriptions": {}
+      }
+    ],
+    "privacy_manifests": [],
+    "targeted_device_families": [
+      "1,2"
+    ]
+  },
+  "network_host_evidence": [],
+  "network_hosts_observed": [],
+  "pubspec": {
+    "dependencies": [
+      "flutter_local_notifications",
+      "flutter_localizations",
+      "intl",
+      "path_provider",
+      "pdf",
+      "share_plus",
+      "sqflite",
+      "timezone",
+      "url_launcher"
+    ],
+    "description": "Website endpoint diagnostics and snapshot history.",
+    "name": "ddjfx",
+    "path": "apps/ddjfx/pubspec.yaml",
+    "version": "1.0.0+1"
+  },
+  "schema_version": 1,
+  "warning": "These are source signals, not verified privacy or product conclusions."
+}

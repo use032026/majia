@@ -1,0 +1,1 @@
+Check website DNS, HTTPS certificates and redirects, and compare snapshots

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Check website endpoints, review DNS, TLS and HTTP results, and compare snapshots on your device with DDJFX.">
+    <title>DDJFX | Website Endpoint Diagnostics</title>
+    <link rel="icon" href="assets/app-icon.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="site.js" defer></script>
+  </head>
+  <body
+    data-title-en="DDJFX | Website Endpoint Diagnostics"
+    data-title-zh="DDJFX | 网站端点诊断"
+    data-description-en="Check website endpoints, review DNS, TLS and HTTP results, and compare snapshots on your device with DDJFX."
+    data-description-zh="使用 DDJFX 检测网站端点，查看 DNS、TLS 和 HTTP 结果，并在本机对比快照。"
+  >
+    <a class="skip-link" href="#main"><span data-lang="en">Skip to content</span><span data-lang="zh">跳到正文</span></a>
+    <header class="site-header">
+      <a class="brand" href="index.html" data-local-page aria-current="page">
+        <img src="assets/app-icon.png" alt="" width="36" height="36">
+        <span>DDJFX</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation / 主导航">
+        <a href="#features"><span data-lang="en">Features</span><span data-lang="zh">功能</span></a>
+        <a href="privacy.html" data-local-page><span data-lang="en">Privacy</span><span data-lang="zh">隐私</span></a>
+        <a href="#support"><span data-lang="en">Support</span><span data-lang="zh">支持</span></a>
+      </nav>
+      <div class="language-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-language-option="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" data-language-option="zh" lang="zh-Hans" aria-label="简体中文" aria-pressed="false">简中</button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero">
+        <div class="hero-inner">
+          <div class="hero-copy" data-lang="en" lang="en">
+            <p class="platforms">iOS / Android</p>
+            <h1>Website endpoint diagnostics</h1>
+            <p class="lede">Enter a URL or domain to see how it resolves and responds from your device. Save checks as snapshots so you can compare results over time.</p>
+            <a class="hero-link" href="#features">Explore features <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-copy" data-lang="zh" lang="zh-Hans">
+            <p class="platforms">iOS / Android</p>
+            <h1>网站端点诊断</h1>
+            <p class="lede">输入 URL 或域名，查看端点在当前设备上的解析和响应。检测结果保存在本机，便于日后对比变化。</p>
+            <a class="hero-link" href="#features">了解功能 <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-track hero-track-outer"></div>
+            <div class="hero-track hero-track-inner"></div>
+            <img src="assets/app-icon.png" alt="" width="220" height="220" fetchpriority="high">
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="features feature-layout content-width">
+        <div data-lang="en" lang="en">
+          <h2>From a check to a report</h2>
+          <div class="feature-grid">
+            <article>
+              <h3>DNS, TLS and HTTP</h3>
+              <p>See IPv4 and IPv6 results, the observed certificate issuer and expiry, and each followed redirect. Review status codes, time to response headers and selected cache and security headers.</p>
+            </article>
+            <article>
+              <h3>Snapshot comparisons</h3>
+              <p>Keep a local history. Compare two snapshots for the same endpoint to see how addresses, certificates, redirects and response headers changed.</p>
+            </article>
+            <article>
+              <h3>Certificate reminders</h3>
+              <p>Schedule a device notification based on an observed certificate’s expiry date. Run a new check after renewal to update your reminder.</p>
+            </article>
+            <article>
+              <h3>JSON and PDF reports</h3>
+              <p>Use your device’s share menu to share a snapshot or a comparison as a JSON or PDF report.</p>
+            </article>
+          </div>
+        </div>
+        <div data-lang="zh" lang="zh-Hans">
+          <h2>从检测到报告</h2>
+          <div class="feature-grid">
+            <article>
+              <h3>DNS、TLS 和 HTTP</h3>
+              <p>查看 IPv4 和 IPv6 解析结果、已观测的证书签发者和到期时间，以及实际跟随的每一跳重定向。了解 HTTP 状态码、收到响应头的用时和选定的缓存与安全响应头。</p>
+            </article>
+            <article>
+              <h3>快照对比</h3>
+              <p>在本机保存检测历史。对比同一端点的两份快照，查看地址、证书、重定向和响应头的变化。</p>
+            </article>
+            <article>
+              <h3>证书提醒</h3>
+              <p>按实测证书到期日安排设备通知。续期后可重新检测并更新提醒。</p>
+            </article>
+            <article>
+              <h3>JSON 和 PDF 报告</h3>
+              <p>通过设备的分享菜单，将单次快照或两次检测的对比结果作为 JSON 或 PDF 报告分享。</p>
+            </article>
+          </div>
+        </div>
+        <figure class="endpoint-preview">
+          <img src="assets/endpoint-check.webp" alt="" width="640" height="1391" loading="lazy" decoding="async">
+          <figcaption>
+            <span data-lang="en" lang="en">A local test endpoint’s check result in the iPhone simulator, shown in English.</span>
+            <span data-lang="zh" lang="zh-Hans">iPhone 模拟器中对本地测试端点的检测结果，应用界面为英文。</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="support" class="support content-width">
+        <div data-lang="en" lang="en">
+          <h2>Support</h2>
+          <p>For help with DDJFX or a privacy question, contact the operator.</p>
+        </div>
+        <div data-lang="zh" lang="zh-Hans">
+          <h2>使用支持</h2>
+          <p>如有使用或隐私问题，请联系运营者。</p>
+        </div>
+        <a class="support-link" href="mailto:juhuhu08@icloud.com">juhuhu08@icloud.com</a>
+      </section>
+    </main>
+
+    <footer class="site-footer content-width">
+      <span>DDJFX</span>
+      <a href="privacy.html" data-local-page><span data-lang="en">Privacy Policy</span><span data-lang="zh">隐私政策</span></a>
+    </footer>
+  </body>
+</html>

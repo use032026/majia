@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'app_theme.dart';
 import 'diagnostics.dart';
@@ -1026,6 +1027,17 @@ class _HomeState extends State<_Home> {
     );
   }
 
+  Future<void> _openPrivacyPolicy() async {
+    final language = Words.of(context).chinese ? 'zh' : 'en';
+    final url = Uri.https('ddjfx1.com', '/privacy.html', {'lang': language});
+    try {
+      if (await launchUrl(url, mode: LaunchMode.externalApplication)) return;
+    } on PlatformException {
+      // A platform error is handled in the same way as a declined launch.
+    }
+    if (mounted) _notice(context, Words.of(context)('privacyOpenFailed'));
+  }
+
   Widget _settingsView(BuildContext context, Words words) {
     final language = {'system': words('system'), 'zh': '简体中文', 'en': 'English'};
     final appearance = {
@@ -1080,17 +1092,8 @@ class _HomeState extends State<_Home> {
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(words('privacyPolicy')),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (context) => Scaffold(
-                  appBar: AppBar(
-                    title: Text(Words.of(context)('privacyPolicy')),
-                  ),
-                  body: const SizedBox.expand(),
-                ),
-              ),
-            ),
+            trailing: const Icon(Icons.open_in_new_rounded),
+            onTap: _openPrivacyPolicy,
           ),
         ),
         Block(
