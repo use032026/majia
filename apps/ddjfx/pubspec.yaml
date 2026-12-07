@@ -1,0 +1,34 @@
+name: ddjfx
+description: Website endpoint diagnostics and snapshot history.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_local_notifications: 20.1.0
+  intl: 0.20.2
+  path_provider: 2.1.5
+  pdf: 3.12.0
+  share_plus: 11.1.0
+  sqflite: 2.4.2
+  timezone: 0.10.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/brand/
+    - assets/fonts/NotoSansSC-Regular.ttf
+    - assets/fonts/OFL-NotoSansSC.txt

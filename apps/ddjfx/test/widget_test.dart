@@ -1,0 +1,393 @@
+import 'package:ddjfx/app_theme.dart';
+import 'package:ddjfx/domain.dart';
+import 'package:ddjfx/main.dart';
+import 'package:ddjfx/notifications.dart';
+import 'package:ddjfx/reports.dart';
+import 'package:ddjfx/repository.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('brand red is consistent in both themes', () {
+    final light = ddjfxTheme(Brightness.light);
+    final dark = ddjfxTheme(Brightness.dark);
+    expect(light.colorScheme.primary, const Color(0xffd92432));
+    expect(dark.colorScheme.primary, const Color(0xffd92432));
+    expect(dark.scaffoldBackgroundColor, const Color(0xff17191d));
+    final focusedLabel = WidgetStateProperty.resolveAs(
+      dark.inputDecorationTheme.floatingLabelStyle!,
+      {WidgetState.focused},
+    );
+    expect(focusedLabel.color, const Color(0xffff8991));
+  });
+
+  testWidgets('system Chinese onboarding skip persists and replay can close', (
+    tester,
+  ) async {
+    _device(tester, const [Locale('zh', 'CN')]);
+    final repository = _MemoryRepository();
+    await _launch(tester, repository);
+
+    expect(find.text('查看端点的变化'), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('onboarding-skip')));
+    expect(find.text('网站端点检测'), findsOneWidget);
+    expect(repository.preferences, {'onboarded': '1'});
+
+    await _launch(tester, repository, instance: 'relaunch');
+    expect(find.text('网站端点检测'), findsOneWidget);
+    expect(find.byKey(const Key('onboarding-skip')), findsNothing);
+    await _tap(tester, _navigation('设置'));
+    await _tap(tester, find.text('重看首次引导'));
+    expect(find.text('查看端点的变化'), findsOneWidget);
+    expect(find.byKey(const Key('onboarding-skip')), findsNothing);
+
+    await _tap(tester, find.byKey(const Key('onboarding-finish')));
+    expect(find.text('重看首次引导'), findsOneWidget);
+    expect(repository.preferenceWrites, ['onboarded']);
+  });
+
+  testWidgets('dark onboarding completes and persists with large text', (
+    tester,
+  ) async {
+    _device(tester, const [Locale('en')], brightness: Brightness.dark);
+    tester.view.physicalSize = const Size(375, 620);
+    final dispatcher = tester.binding.platformDispatcher;
+    dispatcher.textScaleFactorTestValue = 2;
+    addTearDown(dispatcher.clearTextScaleFactorTestValue);
+    final repository = _MemoryRepository();
+    await _launch(tester, repository);
+
+    final title = find.text('See what changed');
+    expect(title, findsOneWidget);
+    expect(_brightness(tester, 'See what changed'), Brightness.dark);
+    expect(MediaQuery.textScalerOf(tester.element(title)).scale(14), 28);
+    final finish = find.byKey(const Key('onboarding-finish'));
+    await tester.scrollUntilVisible(
+      finish,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(finish.hitTestable(), findsOneWidget);
+    await _tap(tester, finish);
+    expect(repository.preferences, {'onboarded': '1'});
+    expect(_navigation('Check'), findsOneWidget);
+    expect(finish, findsNothing);
+
+    await _launch(tester, repository, instance: 'relaunch');
+    expect(_navigation('Check'), findsOneWidget);
+    expect(finish, findsNothing);
+    final input = find.byKey(const Key('endpoint-input'));
+    await tester.scrollUntilVisible(
+      input,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(input.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'language and appearance overrides survive and can follow system',
+    (tester) async {
+      _device(tester, const [Locale('fr', 'FR')], brightness: Brightness.dark);
+      final repository = _MemoryRepository(preferences: {'onboarded': '1'});
+      await _launch(tester, repository);
+
+      expect(find.text('Check a website endpoint'), findsOneWidget);
+      expect(_brightness(tester, 'Check a website endpoint'), Brightness.dark);
+
+      await _tap(tester, _navigation('Settings'));
+      await _tap(tester, find.widgetWithText(ListTile, 'Language'));
+      await _tap(tester, _sheetText('简体中文'));
+      await _tap(tester, find.widgetWithText(ListTile, '外观'));
+      await _tap(tester, _sheetText('浅色'));
+      expect(repository.preferences['language'], 'zh');
+      expect(repository.preferences['appearance'], 'light');
+
+      await _launch(tester, repository, instance: 'relaunch');
+      expect(find.text('网站端点检测'), findsOneWidget);
+      expect(_brightness(tester, '网站端点检测'), Brightness.light);
+
+      await _tap(tester, _navigation('设置'));
+      await _tap(tester, find.widgetWithText(ListTile, '语言'));
+      await _tap(tester, _sheetText('跟随系统'));
+      expect(find.text('Language and appearance'), findsOneWidget);
+      await _tap(tester, find.widgetWithText(ListTile, 'Appearance'));
+      await _tap(tester, _sheetText('Follow system'));
+      expect(repository.preferences, {'onboarded': '1'});
+      expect(_brightness(tester, 'Language and appearance'), Brightness.dark);
+
+      tester.binding.platformDispatcher.platformBrightnessTestValue =
+          Brightness.light;
+      tester.binding.platformDispatcher.localesTestValue = [const Locale('zh')];
+      await tester.pumpAndSettle();
+      expect(find.text('语言与外观'), findsOneWidget);
+      expect(_brightness(tester, '语言与外观'), Brightness.light);
+    },
+  );
+
+  testWidgets('privacy policy opens an empty page and returns to settings', (
+    tester,
+  ) async {
+    _device(tester, const [Locale('en')]);
+    final repository = _MemoryRepository(preferences: {'onboarded': '1'});
+
+    for (final (locale, settings, title) in const [
+      (Locale('en'), 'Settings', 'Privacy Policy'),
+      (Locale('zh'), '设置', '隐私政策'),
+    ]) {
+      tester.binding.platformDispatcher.localesTestValue = [locale];
+      await _launch(tester, repository, instance: locale.languageCode);
+      await _tap(tester, _navigation(settings));
+
+      final entry = find.widgetWithText(ListTile, title);
+      final appBar = find.widgetWithText(AppBar, title);
+      await _tap(tester, entry);
+      expect(appBar, findsOneWidget);
+      final page = tester.widget<Scaffold>(
+        find.ancestor(of: appBar, matching: find.byType(Scaffold)),
+      );
+      expect(
+        page.body,
+        isA<SizedBox>().having((box) => box.child, 'child', isNull),
+      );
+
+      await _tap(tester, find.byType(BackButton));
+      expect(_navigation(settings), findsOneWidget);
+      expect(entry, findsOneWidget);
+      await _tap(tester, entry);
+      expect(appBar, findsOneWidget);
+      await _tap(tester, find.byType(BackButton));
+    }
+
+    expect(repository.preferenceWrites, isEmpty);
+  });
+
+  testWidgets(
+    'dismissed export and reminder sheets reopen without side effects',
+    (tester) async {
+      _device(tester, const [Locale('en')]);
+      final snapshot = _observedSnapshot();
+      final repository = _MemoryRepository(
+        preferences: {'onboarded': '1'},
+        snapshots: [snapshot],
+      );
+      final reports = _RecordingReportService();
+      final notifications = _RecordingReminderService();
+      await _launch(
+        tester,
+        repository,
+        reports: reports,
+        notifications: notifications,
+      );
+      await _tap(tester, find.widgetWithText(ListTile, snapshot.url));
+
+      final export = find.widgetWithText(OutlinedButton, 'Export report');
+      await _tap(tester, export);
+      expect(_sheetText('Share JSON'), findsOneWidget);
+      await tester.tapAt(const Offset(14, 80));
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoActionSheet), findsNothing);
+      expect(reports.calls, isEmpty);
+
+      await _tap(tester, export);
+      await _tap(tester, _sheetText('Share JSON'));
+      expect(reports.calls.single.id, snapshot.id);
+      expect(reports.calls.single.pdf, isFalse);
+      expect(reports.calls.single.origin, isNotNull);
+
+      final reminder = find.widgetWithText(
+        OutlinedButton,
+        'Set expiry reminder',
+      );
+      await tester.scrollUntilVisible(
+        reminder,
+        140,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await _tap(tester, reminder);
+      expect(_sheetText('Set expiry reminder'), findsOneWidget);
+      await _tap(tester, _sheetText('Cancel'));
+      expect(notifications.calls, isEmpty);
+      expect(repository.savedReminders, isEmpty);
+
+      await _tap(tester, reminder);
+      await _tap(tester, find.textContaining('7 days before'));
+      expect(notifications.calls.single, repository.savedReminders.single.id);
+      expect(repository.savedReminders.single.host, snapshot.host);
+      expect(repository.savedReminders.single.leadDays, 7);
+      expect(
+        find.widgetWithText(OutlinedButton, 'Edit reminder'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+void _device(
+  WidgetTester tester,
+  List<Locale> locales, {
+  Brightness brightness = Brightness.light,
+}) {
+  final dispatcher = tester.binding.platformDispatcher;
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(390, 844);
+  dispatcher.localesTestValue = locales;
+  dispatcher.platformBrightnessTestValue = brightness;
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(dispatcher.clearLocalesTestValue);
+  addTearDown(dispatcher.clearPlatformBrightnessTestValue);
+}
+
+Future<void> _launch(
+  WidgetTester tester,
+  _MemoryRepository repository, {
+  String instance = 'launch',
+  ReportService? reports,
+  ReminderService? notifications,
+}) async {
+  await tester.pumpWidget(
+    DdjfxApp(
+      key: ValueKey(instance),
+      repository: repository,
+      reminderService: notifications,
+      reportService: reports,
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Finder _navigation(String label) =>
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+
+Finder _sheetText(String label) => find.descendant(
+  of: find.byType(CupertinoActionSheet),
+  matching: find.text(label),
+);
+
+Brightness _brightness(WidgetTester tester, String label) =>
+    Theme.of(tester.element(find.text(label))).brightness;
+
+class _MemoryRepository extends LocalRepository {
+  _MemoryRepository({
+    Map<String, String>? preferences,
+    List<Snapshot> snapshots = const [],
+  }) : preferences = preferences ?? {},
+       _snapshots = snapshots;
+
+  final Map<String, String> preferences;
+  final List<String> preferenceWrites = [];
+  final List<Snapshot> _snapshots;
+  final List<ReminderRecord> savedReminders = [];
+
+  @override
+  Future<String?> preference(String key) async => preferences[key];
+
+  @override
+  Future<void> setPreference(String key, String? value) async {
+    preferenceWrites.add(key);
+    if (value == null) {
+      preferences.remove(key);
+    } else {
+      preferences[key] = value;
+    }
+  }
+
+  @override
+  Future<List<Snapshot>> snapshots() async => List.of(_snapshots);
+
+  @override
+  Future<List<ReminderRecord>> reminders() async => List.of(savedReminders);
+
+  @override
+  Future<void> saveReminder(ReminderRecord reminder) async {
+    savedReminders.add(reminder);
+  }
+}
+
+class _RecordingReportService extends ReportService {
+  final calls = <({String id, bool pdf, Rect? origin})>[];
+
+  @override
+  Future<void> share(
+    List<Snapshot> snapshots, {
+    required bool pdf,
+    required bool chinese,
+    List<SnapshotChange> changes = const [],
+    Rect? origin,
+  }) async {
+    calls.add((id: snapshots.single.id, pdf: pdf, origin: origin));
+  }
+}
+
+class _RecordingReminderService extends ReminderService {
+  final calls = <int>[];
+
+  @override
+  Future<bool> schedule({
+    required int id,
+    required DateTime scheduledAt,
+    required String title,
+    required String body,
+  }) async {
+    calls.add(id);
+    return true;
+  }
+}
+
+Snapshot _observedSnapshot() {
+  final now = DateTime.now().toUtc();
+  const url = 'https://example.com/';
+  const host = 'example.com';
+  const headers = {
+    'cache-control': ['max-age=300'],
+  };
+  return Snapshot(
+    id: 'fixture',
+    key: url,
+    url: url,
+    host: host,
+    hasQuery: false,
+    detectedAt: now,
+    status: 'completed',
+    error: null,
+    statusCode: 200,
+    durationMs: 95,
+    finalUrl: url,
+    ipv4: const ['192.0.2.33'],
+    ipv6: const ['2001:db8::33'],
+    dnsObserved: true,
+    hops: const [
+      Hop(
+        url: url,
+        statusCode: 200,
+        durationMs: 95,
+        location: null,
+        headers: headers,
+      ),
+    ],
+    certificates: [
+      CertificateInfo(
+        host: host,
+        issuer: 'Example issuer',
+        expiresAt: now.add(const Duration(days: 60)),
+      ),
+    ],
+    headers: headers,
+  );
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>DDJFX</title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="demo-data.js"></script>
+    <script defer src="report.js"></script>
+    <script defer src="copy.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="topbar">
+        <button class="brand" type="button" data-route="check" aria-label="DDJFX">
+          <span class="brand-mark" aria-hidden="true"><i></i></span>
+          <span>DDJFX</span>
+        </button>
+        <nav id="navigation"></nav>
+        <span class="demo-badge" id="demo-badge"></span>
+      </div>
+    </header>
+    <main id="content" class="content"></main>
+    <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+    <div id="status" class="toast" role="status"></div>
+    <article id="print-report" class="print-report"></article>
+    <noscript>DDJFX 交互原型需要启用 JavaScript。 Enable JavaScript to use the DDJFX prototype.</noscript>
+  </body>
+</html>

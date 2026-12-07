@@ -24,6 +24,7 @@
 | Refqo（家庭耗材补货计划） | [`apps/refqo/`](apps/refqo/) | 独立 Flutter 应用，离线优先、中英文、无账号；共享库存、补货计划和可撤销流水 |
 | 译包 LangPack | [`apps/langpack/`](apps/langpack/) | [`CherryIce/langpack-prototype`](https://github.com/CherryIce/langpack-prototype) 的 iOS / Android 独立快照，迁移基点 `dfb401cbeabcc5c8233f991d3410472ad28a6011`；源仓库完整保留 |
 | ISDFX（证号实验室） | [`apps/isdfx/`](apps/isdfx/) | [`CherryIce/ID-Fixture`](https://github.com/CherryIce/ID-Fixture/commit/3033487c62a7f74de666485dd26fffbe8de6c78e) 的 iOS / Android 独立版本 `1.1.0+2` |
+| DDJFX（网站端点诊断） | [`apps/ddjfx/`](apps/ddjfx/) | 独立 Flutter 应用，支持端点检测、本机快照对比和报告导出 |
 
 具体功能、平台限制、本地命令和发布缺口以各 Flutter 工程内的 `README.md` 与 `docs/` 为准。
 

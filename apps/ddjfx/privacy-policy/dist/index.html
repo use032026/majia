@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>DDJFX 隐私政策 | Privacy Policy</title>
+  <link rel="icon" href="ddjfx-icon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="language.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#policy" id="skip-link">跳到政策正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="ddjfx-icon.png" width="40" height="40" alt="">
+        <span>DDJFX</span>
+      </div>
+      <nav class="languages" aria-label="政策语言 · Policy language">
+        <a href="#zh-hans" lang="zh-Hans" hreflang="zh-Hans">简体中文</a>
+        <a href="#en" lang="en" hreflang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="policy">
+    <article id="zh-hans" lang="zh-Hans" aria-labelledby="zh-title">
+      <header class="policy-header">
+        <p class="effective-date"><time datetime="2026-12-07">生效日期 2026 年 12 月 7 日</time></p>
+        <h1 id="zh-title">隐私政策</h1>
+        <p class="intro">本政策适用于独立开发者运营的 DDJFX iOS 和 Android 应用。DDJFX 可免登录使用，检测由你在设备上发起，快照用于在本机查看和对比端点的变化。</p>
+      </header>
+
+      <div class="policy-layout">
+        <nav class="contents" aria-label="隐私政策目录">
+          <p>目录</p>
+          <ul>
+            <li><a href="#zh-hans-requests">检测时的网络请求</a></li>
+            <li><a href="#zh-hans-device">设备上保存的信息</a></li>
+            <li><a href="#zh-hans-controls">剪贴板、通知与报告分享</a></li>
+            <li><a href="#zh-hans-retention">保留与删除</a></li>
+            <li><a href="#zh-hans-contact">网页访问、联系与更新</a></li>
+          </ul>
+        </nav>
+
+        <div class="sections">
+          <section aria-labelledby="zh-hans-requests">
+            <h2 id="zh-hans-requests">检测时的网络请求</h2>
+            <p>点击「开始检测」或重新检测时，DDJFX 使用设备的 DNS 解析服务查询域名，并从设备向你输入的 HTTP 或 HTTPS 端点及其重定向目标发起请求。DNS 服务可能收到待查询的域名。目标服务器可能收到网址的路径、查询参数、来源 IP 地址和请求信息，并按其规则保存访问日志。</p>
+            <p>HTTPS 请求使用 TLS 并验证服务器证书。普通 HTTP 请求以明文传输。当前版本的检测由客户端完成，诊断结果保存在设备上，无需上传至 DDJFX 后台。</p>
+          </section>
+
+          <section aria-labelledby="zh-hans-device">
+            <h2 id="zh-hans-device">设备上保存的信息</h2>
+            <p>快照可包含检测时间、结果状态、端点及逐跳重定向地址、IPv4 和 IPv6 地址、状态码、响应头耗时、证书签发者和到期时间，以及选定的缓存和安全响应头。这些信息用来查看历史、对比结果和生成报告。</p>
+            <p>快照和报告中的检测及重定向地址会省略查询参数和片段。快照和报告排除响应正文、Cookie、Set-Cookie 和 Authorization 头，但仍可能包含主机、端口、路径、IP 以及服务器在选定响应头中提供的文字。实际检测请求会发送网址中的查询参数。最近一次检测的原始网址可能在本次运行期间保留在内存中，供重新检测使用。</p>
+            <p>应用还在本机保存语言和外观设置、首次引导完成状态，以及你设置的证书提醒信息，包括主机、证书到期时间和提醒时间。</p>
+          </section>
+
+          <section aria-labelledby="zh-hans-controls">
+            <h2 id="zh-hans-controls">剪贴板、通知与报告分享</h2>
+            <dl class="details">
+              <div>
+                <dt>粘贴网址</dt>
+                <dd>点击「粘贴」时，应用读取剪贴板的文本并填入网址输入框。检测请求在你发起检测后发送。</dd>
+              </div>
+              <div>
+                <dt>证书到期提醒</dt>
+                <dd>你设置提醒时，应用会在需要的情况下请求系统通知权限，并由设备安排本地通知。通知内容可包含主机和到期时间，是否在锁屏显示由系统设置控制。拒绝通知权限后仍可检测和查看历史。</dd>
+              </div>
+              <div>
+                <dt>导出和分享</dt>
+                <dd>应用在本机生成 JSON 或 PDF，并通过系统分享面板将文件交给你选择的应用或接收方。应用会在分享流程结束后尝试清理自己创建的临时文件。系统产生的副本按系统或接收应用的规则处理。</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section aria-labelledby="zh-hans-retention">
+            <h2 id="zh-hans-retention">保留与删除</h2>
+            <p>本机快照会保留至你删除。可在「历史」中删除单条记录，也可在「设置」的「证书提醒」中单独取消提醒。你可以随时在系统设置中撤销通知权限。</p>
+            <p>如需移除本机应用数据，可在 iOS 中选择「删除 App」，或在 Android 系统设置中清除应用数据。设备备份或换机迁移可能包含应用数据，取决于系统和备份设置。你可以删除自己保存的报告副本，接收方管理其保存的副本。</p>
+          </section>
+
+          <section aria-labelledby="zh-hans-contact">
+            <h2 id="zh-hans-contact">网页访问、联系与更新</h2>
+            <p>如有隐私问题或需要使用帮助，请通过 <a href="mailto:juhuhu08@icloud.com">juhuhu08@icloud.com</a> 联系开发者。</p>
+            <p>页面的语言切换在浏览器中完成，无需 Cookie、分析脚本或第三方资源。政策更新时，本页会注明修订日期。</p>
+          </section>
+        </div>
+      </div>
+    </article>
+
+    <article id="en" lang="en" aria-labelledby="en-title">
+      <header class="policy-header">
+        <p class="effective-date"><time datetime="2026-12-07">Effective December 7, 2026</time></p>
+        <h1 id="en-title">Privacy Policy</h1>
+        <p class="intro">This policy covers the DDJFX apps for iOS and Android, operated by an independent developer. You can use DDJFX without an account. Checks start on your device at your request, and saved snapshots let you review and compare endpoint results on that device.</p>
+      </header>
+
+      <div class="policy-layout">
+        <nav class="contents" aria-label="Privacy Policy contents">
+          <p>On this page</p>
+          <ul>
+            <li><a href="#en-requests">Network requests during checks</a></li>
+            <li><a href="#en-device">Data saved on your device</a></li>
+            <li><a href="#en-controls">Clipboard, notifications, and sharing</a></li>
+            <li><a href="#en-retention">Retention and deletion</a></li>
+            <li><a href="#en-contact">This page, contact, and updates</a></li>
+          </ul>
+        </nav>
+
+        <div class="sections">
+          <section aria-labelledby="en-requests">
+            <h2 id="en-requests">Network requests during checks</h2>
+            <p>When you run or repeat a check, DDJFX uses your device’s DNS resolver for domain lookups and sends requests from your device to the HTTP or HTTPS endpoint you enter and any redirect destinations it follows. The DNS resolver may receive the domain name. Destination servers may receive the URL path, query parameters, source IP address, and request details, and may keep access logs under their own policies.</p>
+            <p>HTTPS requests use TLS and verify the server certificate. Plain HTTP is transmitted in cleartext. The current app runs checks on your device and saves results locally, without uploading diagnostic results to a DDJFX server.</p>
+          </section>
+
+          <section aria-labelledby="en-device">
+            <h2 id="en-device">Data saved on your device</h2>
+            <p>Snapshots can include the check time and result, endpoint and redirect URLs, IPv4 and IPv6 addresses, HTTP status and time to response headers, certificate issuer and expiration, and selected cache and security headers. DDJFX uses this data to show history, compare results, and create reports.</p>
+            <p>Endpoint and redirect addresses in snapshots and reports omit query parameters and fragments. Snapshots and reports exclude response bodies, Cookie and Set-Cookie headers, and the Authorization header. They can still contain hosts, ports, paths, IP addresses, and text supplied by servers in selected response headers. The actual request sends any query parameters in the URL. The most recent full URL may be kept in memory during the current session so you can repeat the check.</p>
+            <p>The app also stores your language and appearance settings, onboarding completion, and any certificate reminders you set, including the host, certificate expiration, and reminder time, on your device.</p>
+          </section>
+
+          <section aria-labelledby="en-controls">
+            <h2 id="en-controls">Clipboard, notifications, and sharing</h2>
+            <dl class="details">
+              <div>
+                <dt>Pasting a URL</dt>
+                <dd>When you tap Paste, DDJFX reads text from the clipboard into the URL field. A network request starts when you run the check.</dd>
+              </div>
+              <div>
+                <dt>Certificate expiration reminders</dt>
+                <dd>When you set a reminder, DDJFX requests notification permission if needed and schedules a local notification. It may show the host and expiration date. Your system settings control lock-screen previews. Checks and history are still available if you decline notifications.</dd>
+              </div>
+              <div>
+                <dt>Exporting and sharing</dt>
+                <dd>DDJFX creates JSON or PDF files on your device and hands them to the app or recipient you choose through the system share sheet. DDJFX attempts to remove its temporary files when sharing finishes. The system or receiving app manages any copies created by the system under its own rules.</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section aria-labelledby="en-retention">
+            <h2 id="en-retention">Retention and deletion</h2>
+            <p>Local snapshots are kept until you delete them. You can delete individual snapshots in History and cancel reminders separately under Certificate reminders in Settings. You can revoke notification permission in your device settings at any time.</p>
+            <p>To remove local app data, choose Delete App on iOS or clear the app’s data in Android settings. Device backups or transfers may include app data, depending on your system and backup settings. You can delete report copies you save. Recipients manage their own copies.</p>
+          </section>
+
+          <section aria-labelledby="en-contact">
+            <h2 id="en-contact">This page, contact, and updates</h2>
+            <p>For privacy questions or app support, contact the developer at <a href="mailto:juhuhu08@icloud.com">juhuhu08@icloud.com</a>.</p>
+            <p>Language switching takes place in your browser and requires no cookies, analytics scripts, or third-party resources. Policy updates will be marked with a revision date on this page.</p>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>
