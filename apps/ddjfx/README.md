@@ -10,7 +10,7 @@ App 中的「设置 → 隐私政策」会按当前界面语言在系统浏览�
 
 ## 本地试用
 
-当前源码的 iOS Bundle ID 和 Android Application ID 均为 `com.ddjfx.lite`。源码使用 Flutter 3.35.7、Dart 3.9.2 构建，支持 iOS 15.0 及以上与 Android 7.0 及以上。安装依赖后，用 `flutter run -d <device-id>` 在指定设备运行。
+当前源码的 iOS Bundle ID 和 Android Application ID 均为 `com.ddjfx.lite`，支持 iOS 15.0 及以上与 Android 7.0 及以上。本地 FVM 和 Android 云构建使用 Flutter 3.35.7、Dart 3.9.2。iOS 云构建使用 Flutter 3.47.7、Dart 3.13.5，仓库中的 `pubspec.lock` 由此版本生成。Flutter 3.35.7 执行 `flutter pub get` 时会重新选择与该 SDK 兼容的依赖版本。安装依赖后，用 `flutter run -d <device-id>` 在指定设备运行。
 
 ```sh
 flutter pub get
