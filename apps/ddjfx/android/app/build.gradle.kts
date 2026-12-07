@@ -1,9 +1,25 @@
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val signingPropertiesFile = rootProject.file("key.properties")
+val releaseSigningProperties = if (Files.notExists(signingPropertiesFile.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+    null
+} else {
+    require(signingPropertiesFile.isFile) { "Android release signing requires a readable android/key.properties." }
+    Properties().apply { signingPropertiesFile.inputStream().use { load(it) } }
+}
+
+fun Properties.signingValue(name: String): String =
+    getProperty(name)?.takeIf { it.isNotBlank() }
+        ?: throw GradleException("Missing $name in android/key.properties.")
 
 android {
     namespace = "com.ddjfx.lite"
@@ -30,11 +46,21 @@ android {
         versionName = flutter.versionName
     }
 
+    val releaseSigning = releaseSigningProperties?.let { properties ->
+        signingConfigs.create("release") {
+            val keystore = file(properties.signingValue("storeFile"))
+            require(keystore.isFile) { "The Android release keystore from android/key.properties is unavailable." }
+            storeFile = keystore
+            storePassword = properties.signingValue("storePassword")
+            keyAlias = properties.signingValue("keyAlias")
+            keyPassword = properties.signingValue("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Builds without signing credentials use the debug key for internal verification.
+            signingConfig = releaseSigning ?: signingConfigs.getByName("debug")
         }
     }
 }

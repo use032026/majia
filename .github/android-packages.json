@@ -31,6 +31,12 @@
       "secret_prefix": "CLEANTRAIL",
       "application_id": "com.example.cleantrail"
     },
+    "ddjfx": {
+      "display_name": "DDJFX",
+      "path": "apps/ddjfx",
+      "secret_prefix": "DDJFX",
+      "application_id": "com.ddjfx.lite"
+    },
     "filepeek": {
       "display_name": "Fylto",
       "path": "apps/filepeek",
