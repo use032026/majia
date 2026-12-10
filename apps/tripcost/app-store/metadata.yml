@@ -6,13 +6,13 @@ copyright: "TripCost All Right reserved."
 
 app_info_localizations:
   en-GB:
-    name: "Trip Cost"
+    name: "TripCost: Travel Budget"
     privacy_policy_url: "https://tripcost.fit/privacy.html?lang=en"
   en-US:
-    name: "Trip Cost"
+    name: "TripCost: Travel Budget"
     privacy_policy_url: "https://tripcost.fit/privacy.html?lang=en"
   zh-Hans:
-    name: "Trip Cost"
+    name: "TripCost: Travel Budget"
     privacy_policy_url: "https://tripcost.fit/privacy.html?lang=en"
 
 localizations:
