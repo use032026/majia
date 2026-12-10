@@ -18,6 +18,7 @@ app_info_localizations:
 localizations:
   en-GB:
     support_url: "https://tripcost.fit"
+    keywords: "travel,budget,currency,converter,expenses,receipt,OCR,DCC,exchange,trip,ledger"
     description: |
       TripCost helps you understand the real cost of travel purchases before and after you pay.
 
