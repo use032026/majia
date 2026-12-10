@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
   "store": "app_store",
-  "app_name": "RhinoSmart",
-  "icon": "../../assets/branding/rhinosmart_app_icon.png",
+  "app_name": "TripCost",
+  "icon": "../../assets/branding/tripcost_app_icon_v1.png",
   "font_path": "/System/Library/Fonts/SFNS.ttf",
   "qa_dir": "qa",
   "renderer": "python3 tool/generate_app_store_previews.py && python3 tool/generate_dynamic_island_previews.py",
-  "provenance": "Existing iOS Flutter-rendered deterministic UI captures reused unchanged; brand overlay regenerated on 2026-11-03. Dynamic Island images adapt the 6.5-inch composition; no new device capture is claimed.",
+  "provenance": "Existing iOS Flutter-rendered deterministic UI captures are reused with a TripCost brand overlay. Dynamic Island images adapt the 6.5-inch composition.",
   "defaults": {
     "background_top": "#075FFF",
     "background_bottom": "#071B52"

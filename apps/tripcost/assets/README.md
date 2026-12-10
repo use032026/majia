@@ -1,8 +1,8 @@
-# RhinoSmart artwork
+# TripCost artwork
 
-The supplied `branding/rhinosmart_app_icon.png` is the original 2048 × 2048
-RhinoSmart artwork. Regenerate iOS/Android icons, website/Play icons, and startup
-marks with `python3 tool/generate_branding_assets.py` (requires Pillow).
+`branding/tripcost_app_icon_v1.png` is the original 1024 × 1024 TripCost icon.
+The iOS asset catalog, Android launcher resources, website, and Google Play
+listing use the original platform-specific copies checked into the repository.
 
 The following assets do not change the startup state or routing logic:
 
@@ -13,5 +13,5 @@ The following assets do not change the startup state or routing logic:
 
 The native iOS launch mark is stored separately as light/dark 1x, 2x, and 3x
 files under `ios/Runner/Assets.xcassets/LaunchImage.imageset`. Keep its visible
-size at 96 points so the native screen and Flutter first frame remain aligned.
-Both light and dark startup marks use the same supplied square artwork.
+size at 96 points and preserve transparent padding so the native screen and
+Flutter first frame remain aligned.

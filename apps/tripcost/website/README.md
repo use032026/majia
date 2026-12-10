@@ -1,6 +1,6 @@
-# RhinoSmart website
+# TripCost website
 
-Static, dependency-free website for RhinoSmart.
+Static, dependency-free website for TripCost.
 
 ## Files
 
@@ -8,7 +8,7 @@ Static, dependency-free website for RhinoSmart.
 - `privacy.html`: bilingual privacy policy
 - `styles.css`: responsive layout and print styles
 - `site.js`: language preference and mobile navigation
-- `assets/`: web-sized copies of existing RhinoSmart brand artwork
+- `assets/`: web-sized copies of existing TripCost brand artwork
 
 ## Local preview
 

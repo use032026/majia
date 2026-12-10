@@ -1,25 +1,25 @@
-# ASC metadata patch manifest for RhinoSmart.
+# ASC metadata patch manifest for TripCost.
 # Text and screenshots are applied only when the release workflow opts in.
 # Existing ASC locales share the supplied English release materials.
 uses_non_exempt_encryption: false
-copyright: "RhinoSmart All Right reserved."
+copyright: "TripCost All Right reserved."
 
 app_info_localizations:
   en-GB:
-    name: "RhinoSmart"
+    name: "TripCost"
     privacy_policy_url: "https://tripcost.fit/privacy.html?lang=en"
   en-US:
-    name: "RhinoSmart"
+    name: "TripCost"
     privacy_policy_url: "https://tripcost.fit/privacy.html?lang=en"
   zh-Hans:
-    name: "RhinoSmart"
+    name: "TripCost"
     privacy_policy_url: "https://tripcost.fit/privacy.html?lang=en"
 
 localizations:
   en-GB:
     support_url: "https://tripcost.fit"
     description: |
-      RhinoSmart helps you understand the real cost of travel purchases before and after you pay.
+      TripCost helps you understand the real cost of travel purchases before and after you pay.
 
       Convert local prices with daily reference exchange rates, then keep working with cached data when a connection is unavailable. Scan a price tag, menu, or receipt with on-device text recognition, or enter an amount manually.
 
@@ -27,7 +27,7 @@ localizations:
 
       Build trips with multiple destinations, dates, currencies, and budgets. Record expenses in the original currency, preserve the rate and payment-rule snapshot used for each entry, and add the final posted amount later. The ledger shows category totals and helps you see how much of the trip budget remains.
 
-      RhinoSmart also lets you:
+      TripCost also lets you:
 
       • Manage reusable payment methods and fee rules
       • Save receipts with their related expenses
@@ -43,7 +43,7 @@ localizations:
     support_url: "https://tripcost.fit"
     keywords: "travel,budget,currency,converter,expenses,receipt,OCR,DCC,exchange,trip,ledger"
     description: |
-      RhinoSmart helps you understand the real cost of travel purchases before and after you pay.
+      TripCost helps you understand the real cost of travel purchases before and after you pay.
 
       Convert local prices with daily reference exchange rates, then keep working with cached data when a connection is unavailable. Scan a price tag, menu, or receipt with on-device text recognition, or enter an amount manually.
 
@@ -51,7 +51,7 @@ localizations:
 
       Build trips with multiple destinations, dates, currencies, and budgets. Record expenses in the original currency, preserve the rate and payment-rule snapshot used for each entry, and add the final posted amount later. The ledger shows category totals and helps you see how much of the trip budget remains.
 
-      RhinoSmart also lets you:
+      TripCost also lets you:
 
       • Manage reusable payment methods and fee rules
       • Save receipts with their related expenses
@@ -67,7 +67,7 @@ localizations:
     support_url: "https://tripcost.fit"
     keywords: "travel,budget,currency,converter,expenses,receipt,OCR,DCC,exchange,trip,ledger"
     description: |
-      RhinoSmart helps you understand the real cost of travel purchases before and after you pay.
+      TripCost helps you understand the real cost of travel purchases before and after you pay.
 
       Convert local prices with daily reference exchange rates, then keep working with cached data when a connection is unavailable. Scan a price tag, menu, or receipt with on-device text recognition, or enter an amount manually.
 
@@ -75,7 +75,7 @@ localizations:
 
       Build trips with multiple destinations, dates, currencies, and budgets. Record expenses in the original currency, preserve the rate and payment-rule snapshot used for each entry, and add the final posted amount later. The ledger shows category totals and helps you see how much of the trip budget remains.
 
-      RhinoSmart also lets you:
+      TripCost also lets you:
 
       • Manage reusable payment methods and fee rules
       • Save receipts with their related expenses

@@ -1,10 +1,8 @@
-# RhinoSmart App Store previews
+# TripCost App Store previews
 
 English App Store screenshot compositions use real iOS Flutter-rendered UI with
-fictional deterministic preview data. On 2026-11-03, the RhinoSmart brand label,
-production icon, blue background and contact sheets were regenerated. The existing
-brand-neutral UI captures in `raw/` were inspected and reused unchanged; no UI was
-painted over, no new runtime capture or device verification is claimed.
+fictional deterministic preview data. The compositions reuse the brand-neutral UI
+captures in `raw/` and add the TripCost name and original icon.
 
 ## Screenshot files
 
@@ -37,7 +35,7 @@ python3 tool/generate_dynamic_island_previews.py
 The specialized compositor preserves the established scene crops and decorative
 onboarding illustrations. Its background is drawn reproducibly in code; it does
 not rely on the missing historical `backgrounds/` files. Branding comes from
-`assets/branding/rhinosmart_app_icon.png`.
+`assets/branding/tripcost_app_icon_v1.png`.
 
 To intentionally replace the source captures with current UI before composing:
 

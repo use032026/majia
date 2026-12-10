@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "store": "google_play",
-  "app_name": "RhinoSmart",
+  "app_name": "TripCost",
   "font_path": "/System/Library/Fonts/PingFang.ttc",
   "qa_dir": "qa",
   "defaults": {
@@ -142,5 +142,5 @@
       "headline": "付款前先看清成本"
     }
   ],
-  "provenance": "Existing Pixel 7 API 35 Android captures with fictional deterministic preview data reused unchanged; brand-led feature graphics and all screenshot compositions regenerated on 2026-11-03. English demo UI is reused under both localized overlay sets; no new Android capture is claimed."
+  "provenance": "Both localized screenshot sets reuse existing English UI captures from a Pixel 7 API 35 Android emulator with fictional deterministic preview data. Feature graphics use the TripCost name."
 }

@@ -7,7 +7,7 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <application
-        android:label="RhinoSmart"
+        android:label="TripCost"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

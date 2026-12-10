@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compose RhinoSmart App Store screenshots from real rendered app surfaces."""
+"""Compose TripCost App Store screenshots from real rendered app surfaces."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts" / "app-store-previews"
 FONT_PATH = Path("/System/Library/Fonts/SFNS.ttf")
-APP_ICON = ROOT / "assets" / "branding" / "rhinosmart_app_icon.png"
+APP_ICON = ROOT / "assets" / "branding" / "tripcost_app_icon_v1.png"
 
 
 @dataclass(frozen=True)
@@ -226,7 +226,7 @@ def add_brand(canvas: Image.Image, layout: Layout) -> None:
     draw.text(
         (x + layout.brand_icon + round(layout.brand_icon * 0.25),
          layout.brand_y + round(layout.brand_icon * 0.19)),
-        "RhinoSmart",
+        "TripCost",
         font=brand_font,
         fill=(255, 255, 255, 255),
     )
@@ -392,12 +392,12 @@ def write_preview_manifest() -> None:
     manifest = {
         "schema_version": 2,
         "store": "app_store",
-        "app_name": "RhinoSmart",
-        "icon": "../../assets/branding/rhinosmart_app_icon.png",
+        "app_name": "TripCost",
+        "icon": "../../assets/branding/tripcost_app_icon_v1.png",
         "font_path": str(FONT_PATH),
         "qa_dir": "qa",
         "renderer": "python3 tool/generate_app_store_previews.py && python3 tool/generate_dynamic_island_previews.py",
-        "provenance": "Existing iOS Flutter-rendered deterministic UI captures reused unchanged; brand overlay regenerated on 2026-11-03. Dynamic Island images adapt the 6.5-inch composition; no new device capture is claimed.",
+        "provenance": "Existing iOS Flutter-rendered deterministic UI captures are reused with a TripCost brand overlay. Dynamic Island images adapt the 6.5-inch composition.",
         "defaults": {"background_top": "#075FFF", "background_bottom": "#071B52"},
         "items": items,
     }

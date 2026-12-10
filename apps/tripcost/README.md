@@ -1,6 +1,6 @@
-# RhinoSmart
+# TripCost
 
-RhinoSmart 是旅行真实消费成本助手（项目目录为 `apps/tripcost`，开发代号为 TripCost）。Flutter 主应用支持 iOS 15+ 与 Android 24+；已具备精确金额、Drift、Frankfurter v2 与离线汇率链路、快速换算、支付成本与 DCC，以及行程 CRUD、预算仪表盘、消费账本、实际入账和本地费用校准。历史汇率与支付规则均以快照随消费保存。iCloud 与 Widget 仅在 Apple 平台启用；Android OCR 使用随包分发的本机模型。
+TripCost 是旅行真实消费成本助手。Flutter 主应用支持 iOS 15+ 与 Android 24+；已具备精确金额、Drift、Frankfurter v2 与离线汇率链路、快速换算、支付成本与 DCC，以及行程 CRUD、预算仪表盘、消费账本、实际入账和本地费用校准。历史汇率与支付规则均以快照随消费保存。iCloud 与 Widget 仅在 Apple 平台启用；Android OCR 使用随包分发的本机模型。
 
 ## 本地启动
 
@@ -29,7 +29,7 @@ flutter run \
 ./tool/generate_pigeon.sh
 ```
 
-提交 schema 与 Dart/Swift 生成产物。中英文显示名统一为 RhinoSmart，Apple 标识保持现有值；能力、签名材料和人工验收边界见 `docs/IOS_CAPABILITIES.md`。
+提交 schema 与 Dart/Swift 生成产物。中英文显示名统一为 TripCost，Apple 标识保持现有值；能力、签名材料和人工验收边界见 `docs/IOS_CAPABILITIES.md`。
 
 ## iOS 云构建
 

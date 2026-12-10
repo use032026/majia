@@ -170,13 +170,13 @@ class MainActivity : FlutterActivity() {
         val values = ContentValues().apply {
             put(
                 MediaStore.Images.Media.DISPLAY_NAME,
-                "rhinosmart-trip-summary-${System.currentTimeMillis()}.png",
+                "tripcost-trip-summary-${System.currentTimeMillis()}.png",
             )
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 put(
                     MediaStore.Images.Media.RELATIVE_PATH,
-                    Environment.DIRECTORY_PICTURES + "/RhinoSmart",
+                    Environment.DIRECTORY_PICTURES + "/TripCost",
                 )
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }
@@ -421,7 +421,7 @@ private object ExpensePdfRenderer {
         val safeName = requestedName
             .replace(Regex("[^A-Za-z0-9._-]"), "-")
             .takeIf { it.endsWith(".pdf", ignoreCase = true) }
-            ?: "rhinosmart-expenses.pdf"
+            ?: "tripcost-expenses.pdf"
         val destination = File(outputDirectory, safeName)
         val pdf = PdfDocument()
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -450,7 +450,7 @@ private object ExpensePdfRenderer {
 
         beginPage()
         paint.isFakeBoldText = true
-        drawLine(document["title"]?.toString() ?: "RhinoSmart expenses", 20f)
+        drawLine(document["title"]?.toString() ?: "TripCost expenses", 20f)
         paint.isFakeBoldText = false
         drawLine(document["generatedAt"]?.toString().orEmpty(), 10f)
         y += 8f
