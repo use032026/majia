@@ -58,12 +58,28 @@ class ExistingASCReleaseTest < Minitest::Test
   def test_declared_other_text_requested_true_enables_external_update
     template = {
       "uses_non_exempt_encryption" => false,
+      "app_info_localizations" => { "en-US" => { "name" => "Existing name" } },
       "localizations" => { "en-US" => { "description" => "Existing description." } },
       "review_detail" => { "notes" => "Existing review instructions." }
     }
     run_cli(template: template, requested: "true")
     assert_prepared(external: true, notes: false)
     assert_equal template, metadata
+  end
+
+  def test_skip_app_info_excludes_only_app_info_from_the_runtime_manifest
+    template = {
+      "uses_non_exempt_encryption" => false,
+      "app_info_localizations" => { "en-US" => { "name" => "Existing name" } },
+      "copyright" => "Existing copyright",
+      "localizations" => { "en-US" => { "description" => "Existing description.", "keywords" => "one,two" } },
+      "media" => { "en-US" => { "screenshots" => { "APP_IPHONE_65" => ["screenshots/01.png"] } } }
+    }
+    run_cli(template: template, notes: NOTES, requested: "true", skip_app_info: "true")
+
+    assert_prepared(external: true, notes: true)
+    assert_equal template.reject { |key, _value| key == "app_info_localizations" }, metadata
+    assert_equal template, YAML.safe_load_file(@template)
   end
 
   def test_mixed_text_and_notes_strips_only_whats_new_from_external_metadata
@@ -134,7 +150,7 @@ class ExistingASCReleaseTest < Minitest::Test
 
   private
 
-  def run_cli(template: { "uses_non_exempt_encryption" => false }, notes: {}, requested: nil, success: true)
+  def run_cli(template: { "uses_non_exempt_encryption" => false }, notes: {}, requested: nil, skip_app_info: nil, success: true)
     File.write(@template, YAML.dump(template))
     args = [
       RbConfig.ruby, CLI,
@@ -147,6 +163,7 @@ class ExistingASCReleaseTest < Minitest::Test
       "--github-output", @github_output
     ]
     args.concat(["--update-asc-text-metadata", requested]) unless requested.nil?
+    args.concat(["--skip-asc-app-info", skip_app_info]) unless skip_app_info.nil?
     result = Open3.capture3(@env, *args, chdir: @workspace, unsetenv_others: true)
     assert result[2].success?, result[1] if success
     result

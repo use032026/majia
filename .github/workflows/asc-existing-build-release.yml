@@ -37,6 +37,11 @@ on:
         required: true
         default: false
         type: boolean
+      skip_asc_app_info:
+        description: Omit App Information localizations when updating version metadata
+        required: false
+        default: false
+        type: boolean
       replace_asc_media:
         description: Replace screenshot and preview collections declared in the app metadata manifest
         required: true
@@ -89,12 +94,14 @@ jobs:
           MARKETING_VERSION: ${{ inputs.marketing_version }}
           RELEASE_NOTES_JSON: ${{ inputs.release_notes_json }}
           UPDATE_ASC_TEXT_METADATA: ${{ inputs.update_asc_text_metadata }}
+          SKIP_ASC_APP_INFO: ${{ inputs.skip_asc_app_info }}
         run: |
           ruby .github/scripts/prepare-existing-asc-release.rb \
             --app-environment "$APP_ENVIRONMENT" \
             --marketing-version "$MARKETING_VERSION" \
             --release-notes-json "$RELEASE_NOTES_JSON" \
             --update-asc-text-metadata "$UPDATE_ASC_TEXT_METADATA" \
+            --skip-asc-app-info "$SKIP_ASC_APP_INFO" \
             --config-output existing-build-config.yml \
             --metadata-output .github/runtime-existing-build-metadata.yml \
             --key-output AuthKey_existing_build.p8 \
@@ -320,6 +327,7 @@ jobs:
           APP_STORE_VERSION_STATE: ${{ steps.store_version.outputs.app_store_version_state }}
           UPDATE_ASC_TEXT_METADATA: ${{ inputs.update_asc_text_metadata }}
           REPLACE_ASC_MEDIA: ${{ inputs.replace_asc_media }}
+          SKIP_ASC_APP_INFO: ${{ inputs.skip_asc_app_info }}
           METADATA_PREPARE_OUTCOME: ${{ steps.store_metadata.outcome }}
           TEXT_METADATA_UPDATED: ${{ steps.store_metadata.outputs.asc_text_metadata_updated }}
           MEDIA_REPLACED: ${{ steps.store_metadata.outputs.asc_media_replaced }}
@@ -341,6 +349,7 @@ jobs:
             echo "- ASC processing state: ${ASC_PROCESSING_STATE:-not-verified}"
             echo "- App Store version state: ${APP_STORE_VERSION_STATE:-not-created}"
             echo "- Text metadata update requested: ${UPDATE_ASC_TEXT_METADATA}"
+            echo "- App Information localizations omitted: ${SKIP_ASC_APP_INFO}"
             echo "- Media replacement requested: ${REPLACE_ASC_MEDIA}"
             echo "- Metadata preparation outcome: ${METADATA_PREPARE_OUTCOME:-skipped}"
             echo "- Text metadata updated and verified: ${TEXT_METADATA_UPDATED:-false}"

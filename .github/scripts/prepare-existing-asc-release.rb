@@ -15,6 +15,7 @@ OptionParser.new do |parser|
   parser.on("--marketing-version VERSION") { |value| options[:marketing_version] = value }
   parser.on("--release-notes-json JSON") { |value| options[:release_notes_json] = value }
   parser.on("--update-asc-text-metadata BOOLEAN") { |value| options[:update_asc_text_metadata] = value }
+  parser.on("--skip-asc-app-info BOOLEAN") { |value| options[:skip_asc_app_info] = value }
   parser.on("--config-output PATH") { |value| options[:config_output] = value }
   parser.on("--metadata-output PATH") { |value| options[:metadata_output] = value }
   parser.on("--key-output PATH") { |value| options[:key_output] = value }
@@ -64,6 +65,7 @@ begin
     options.fetch(:update_asc_text_metadata, "false"),
     "update_asc_text_metadata"
   )
+  skip_app_info = release.boolean(options.fetch(:skip_asc_app_info, "false"), "skip_asc_app_info")
   app = MajiaCI::IOSReleaseApps.fetch(
     options.fetch(:app_environment),
     error_class: MajiaCI::ReleaseInputError
@@ -118,6 +120,7 @@ begin
   )
   sync_whats_new = release.whats_new_changes?(metadata_with_notes)
   metadata = release.without_whats_new(metadata_with_notes)
+  metadata.delete("app_info_localizations") if skip_app_info
   external_update_text_metadata = update_text_metadata && release.text_metadata_changes?(metadata)
   if update_text_metadata && !sync_whats_new && !external_update_text_metadata
     raise MajiaCI::ReleaseInputError,
