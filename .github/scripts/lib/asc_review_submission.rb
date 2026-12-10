@@ -26,6 +26,7 @@ module MajiaCI
     ].freeze
     SUBMITTED_REVIEW_STATES = %w[WAITING_FOR_REVIEW IN_REVIEW COMPLETING COMPLETE].freeze
     REVIEW_ID_PATTERN = /\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/i
+    REVIEW_ITEM_ID_PATTERN = /\A[A-Za-z0-9_-]{1,128}\z/
     BUILD_NUMBER_PATTERN = /\A[1-9][0-9]*\z/
 
     def submit(client:, bundle_id:, marketing_version:, submitted_at: Time.now.utc,
@@ -209,10 +210,13 @@ module MajiaCI
 
     def single_version_review_item(client, submission_id, version_id)
       items = review_items(client, submission_id, full: true)
+      unless items.length == 1
+        raise ASCSubmissionError, "the requested review submission must contain exactly one item; found #{items.length}"
+      end
+
       item = items.first
-      unless items.length == 1 && item["type"] == "reviewSubmissionItems" &&
-             REVIEW_ID_PATTERN.match?(item["id"].to_s)
-        raise ASCSubmissionError, "the requested review submission must contain only the exact App Store version item"
+      unless item["type"] == "reviewSubmissionItems" && item["id"].is_a?(String) && REVIEW_ITEM_ID_PATTERN.match?(item["id"])
+        raise ASCSubmissionError, "ASC returned an invalid review submission item resource"
       end
 
       relationships = item["relationships"]
@@ -220,7 +224,7 @@ module MajiaCI
         raise ASCSubmissionError, "the review submission item has unverified relationship data"
       end
       unless relationships.dig("appStoreVersion", "data") == { "type" => "appStoreVersions", "id" => version_id }
-        raise ASCSubmissionError, "the requested review submission must contain only the exact App Store version item"
+        raise ASCSubmissionError, "the review submission item did not explicitly link to the requested App Store version"
       end
       other_linkage = relationships.any? do |name, relationship|
         name != "appStoreVersion" && !relationship["data"].nil?

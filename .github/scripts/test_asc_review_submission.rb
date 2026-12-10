@@ -50,7 +50,7 @@ class ASCReviewSubmissionTest < Minitest::Test
   APP_ID = "1234567890"
   VERSION_ID = "version-100"
   REJECTED_REVIEW_ID = "32bf7b05-f4db-4c68-8e7e-2990c1e36f61"
-  REJECTED_ITEM_ID = "d6d307d7-a33e-4b58-bebc-969bf75cbbc9"
+  REJECTED_ITEM_ID = "review-item_42"
 
   def test_creates_review_submission_item_and_submits_existing_version
     client = prepared_client
@@ -251,7 +251,7 @@ class ASCReviewSubmissionTest < Minitest::Test
       review_item("item-2", "other-version", "REJECTED")
     ])
     multi_item = assert_raises(MajiaCI::ASCSubmissionError) { resubmit(multi_item_client) }
-    assert_includes multi_item.message, "only the exact App Store version item"
+    assert_includes multi_item.message, "must contain exactly one item; found 2"
 
     mutations = (wrong_build_client.calls + multi_item_client.calls).select { |method, _path, _arg| %i[post patch].include?(method) }
     assert_empty mutations
