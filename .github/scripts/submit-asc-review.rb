@@ -10,6 +10,8 @@ options = {}
 OptionParser.new do |parser|
   parser.on("--bundle-id BUNDLE_ID") { |value| options[:bundle_id] = value }
   parser.on("--marketing-version VERSION") { |value| options[:marketing_version] = value }
+  parser.on("--resubmit-review-id ID") { |value| options[:resubmit_review_id] = value }
+  parser.on("--expected-build-number NUMBER") { |value| options[:expected_build_number] = value }
   parser.on("--output PATH") { |value| options[:output] = value }
   parser.on("--github-output PATH") { |value| options[:github_output] = value }
   parser.on("--github-summary PATH") { |value| options[:github_summary] = value }
@@ -47,7 +49,9 @@ begin
   summary = MajiaCI::ASCReviewSubmission.submit(
     client: client,
     bundle_id: options.fetch(:bundle_id),
-    marketing_version: options.fetch(:marketing_version)
+    marketing_version: options.fetch(:marketing_version),
+    resubmit_review_id: options[:resubmit_review_id],
+    expected_build_number: options[:expected_build_number]
   )
 
   write_json(options.fetch(:output), summary)

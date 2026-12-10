@@ -49,6 +49,8 @@ class ASCReviewSubmissionTest < Minitest::Test
   Submission = MajiaCI::ASCReviewSubmission
   APP_ID = "1234567890"
   VERSION_ID = "version-100"
+  REJECTED_REVIEW_ID = "32bf7b05-f4db-4c68-8e7e-2990c1e36f61"
+  REJECTED_ITEM_ID = "d6d307d7-a33e-4b58-bebc-969bf75cbbc9"
 
   def test_creates_review_submission_item_and_submits_existing_version
     client = prepared_client
@@ -195,6 +197,99 @@ class ASCReviewSubmissionTest < Minitest::Test
     refute client.calls.any? { |method, _path, _argument| %i[post patch].include?(method) }
   end
 
+  def test_resubmits_only_the_rejected_version_item_after_verifying_the_new_build
+    client = prepared_client(version_state: "REJECTED")
+    enqueue_rejected_review(client, [review_item(REJECTED_ITEM_ID, VERSION_ID, "REJECTED")])
+    item_path = "/v1/reviewSubmissionItems/#{REJECTED_ITEM_ID}"
+    review_path = "/v1/reviewSubmissions/#{REJECTED_REVIEW_ID}"
+    client.enqueue(:patch, item_path, {})
+    client.enqueue(:paginate, "#{review_path}/items", [review_item(REJECTED_ITEM_ID, VERSION_ID)])
+    enqueue_build(client)
+    client.enqueue(:patch, review_path, {})
+    client.enqueue(:get, review_path, { "data" => review_submission(REJECTED_REVIEW_ID, "WAITING_FOR_REVIEW") })
+    enqueue_build(client)
+
+    summary = resubmit(client)
+
+    assert_equal true, summary["review_submitted"]
+    assert_equal false, summary["no_op"]
+    assert_equal({ "id" => REJECTED_REVIEW_ID, "state" => "WAITING_FOR_REVIEW" }, summary["review_submission"])
+    assert_equal "resolved", summary.dig("resubmission", "item_resolution")
+    assert_equal [:get, "/v1/builds/build-42"], client.calls.last.take(2)
+    assert_equal [
+      [item_path, { "resolved" => true }],
+      [review_path, { "submitted" => true }]
+    ], client.calls.filter_map { |method, path, arg| [path, arg.dig("data", "attributes")] if method == :patch }
+    refute client.calls.any? { |method, _path, _arg| method == :post }
+  end
+
+  def test_resubmission_retry_submits_an_item_already_resolved
+    client = prepared_client(version_state: "READY_FOR_REVIEW")
+    item = review_item(REJECTED_ITEM_ID, VERSION_ID)
+    item.fetch("relationships")["appEvent"] = { "data" => nil }
+    enqueue_rejected_review(client, [item])
+    enqueue_build(client)
+    review_path = "/v1/reviewSubmissions/#{REJECTED_REVIEW_ID}"
+    client.enqueue(:patch, review_path, {})
+    client.enqueue(:get, review_path, { "data" => review_submission(REJECTED_REVIEW_ID, "WAITING_FOR_REVIEW") })
+    enqueue_build(client)
+
+    summary = resubmit(client)
+    assert_equal true, summary["review_submitted"]
+    assert_equal "already_ready", summary.dig("resubmission", "item_resolution")
+    assert_equal [review_path], client.calls.filter_map { |method, path, _arg| path if method == :patch }
+  end
+
+  def test_resubmission_rejects_the_wrong_build_or_additional_items
+    wrong_build_client = prepared_client(version_state: "REJECTED")
+    wrong_build = assert_raises(MajiaCI::ASCSubmissionError) { resubmit(wrong_build_client, expected_build_number: "43") }
+    assert_includes wrong_build.message, "unexpired build 43"
+
+    multi_item_client = prepared_client(version_state: "REJECTED")
+    enqueue_rejected_review(multi_item_client, [
+      review_item(REJECTED_ITEM_ID, VERSION_ID, "REJECTED"),
+      review_item("item-2", "other-version", "REJECTED")
+    ])
+    multi_item = assert_raises(MajiaCI::ASCSubmissionError) { resubmit(multi_item_client) }
+    assert_includes multi_item.message, "only the exact App Store version item"
+
+    mutations = (wrong_build_client.calls + multi_item_client.calls).select { |method, _path, _arg| %i[post patch].include?(method) }
+    assert_empty mutations
+  end
+
+  def test_resubmission_rejects_unverified_or_populated_relationships_before_mutating
+    cases = [
+      [{ "links" => { "self" => "/v1/reviewSubmissionItems/#{REJECTED_ITEM_ID}/relationships/appEvent" } },
+       "unverified relationship data"],
+      [{ "data" => { "type" => "appEvents", "id" => "event-1" } }, "links to other material"]
+    ]
+    cases.each do |relationship, expected_error|
+      client = prepared_client(version_state: "REJECTED")
+      item = review_item(REJECTED_ITEM_ID, VERSION_ID, "REJECTED")
+      item.fetch("relationships")["appEvent"] = relationship
+      enqueue_rejected_review(client, [item])
+
+      error = assert_raises(MajiaCI::ASCSubmissionError) { resubmit(client) }
+
+      assert_includes error.message, expected_error
+      refute client.calls.any? { |method, _path, _arg| %i[post patch].include?(method) }
+    end
+  end
+
+  def test_resubmission_does_not_submit_when_the_item_is_still_rejected
+    client = prepared_client(version_state: "REJECTED")
+    rejected_item = review_item(REJECTED_ITEM_ID, VERSION_ID, "REJECTED")
+    enqueue_rejected_review(client, [rejected_item])
+    item_path = "/v1/reviewSubmissionItems/#{REJECTED_ITEM_ID}"
+    client.enqueue(:patch, item_path, {})
+    client.enqueue(:paginate, "/v1/reviewSubmissions/#{REJECTED_REVIEW_ID}/items", [rejected_item])
+
+    error = assert_raises(MajiaCI::ASCSubmissionError) { resubmit(client) }
+
+    assert_includes error.message, "not ready for resubmission"
+    assert_equal [item_path], client.calls.filter_map { |method, path, _arg| path if method == :patch }
+  end
+
   def test_standalone_workflow_selects_app_and_version_without_signing_or_upload
     text = File.read(File.expand_path("../workflows/asc-submit-review.yml", __dir__), encoding: "UTF-8")
 
@@ -236,6 +331,21 @@ class ASCReviewSubmissionTest < Minitest::Test
 
   private
 
+  def resubmit(client, expected_build_number: "42")
+    Submission.submit(
+      client: client,
+      bundle_id: "com.example.app",
+      marketing_version: "1.0.0",
+      resubmit_review_id: REJECTED_REVIEW_ID,
+      expected_build_number: expected_build_number
+    )
+  end
+
+  def enqueue_rejected_review(client, items)
+    client.enqueue(:paginate, "/v1/apps/#{APP_ID}/reviewSubmissions", [review_submission(REJECTED_REVIEW_ID, "UNRESOLVED_ISSUES")])
+    client.enqueue(:paginate, "/v1/reviewSubmissions/#{REJECTED_REVIEW_ID}/items", items)
+  end
+
   def prepared_client(version_state: "PREPARE_FOR_SUBMISSION", build_state: "VALID")
     client = FakeASCMutationClient.new
     client.enqueue(:paginate, "/v1/apps", [app])
@@ -244,6 +354,11 @@ class ASCReviewSubmissionTest < Minitest::Test
       "/v1/apps/#{APP_ID}/appStoreVersions",
       [version("1.0.0", version_state)]
     )
+    enqueue_build(client, build_state: build_state)
+    client
+  end
+
+  def enqueue_build(client, build_state: "VALID")
     client.enqueue(
       :get,
       "/v1/appStoreVersions/#{VERSION_ID}/relationships/build",
@@ -265,7 +380,6 @@ class ASCReviewSubmissionTest < Minitest::Test
         }
       }
     )
-    client
   end
 
   def app
