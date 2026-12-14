@@ -20,7 +20,7 @@ module MajiaCI
       "KIFXPRO" => ["apps/sdpacket", "com.kifxpro.lite"],
       "PlotProof Lab" => ["apps/plotproof_lab/plotproof_lab", "com.unknow.lite"],
       "ASTFX" => ["apps/cleantrail/cleantrail", "com.astfx.lite"],
-      "LangPack" => ["apps/langpack", "com.cherryice.langpack"],
+      "LangPack" => ["apps/langpack", "com.trafx.lite"],
       "JOVFX" => ["apps/photoreport", "com.jovfx.lite"],
       "PJRFX" => ["apps/looters", "com.pgrfx.lite"],
       "EchoPage" => ["apps/Diary"],

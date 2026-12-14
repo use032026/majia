@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f8f1">
+  <meta name="description" content="Translate and review English or Simplified Chinese app strings on iOS and Android. Export a JSON file for each language or bundle them in a ZIP with TRAFX.">
+  <title>TRAFX — Language packs for your app</title>
+  <link rel="icon" href="assets/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body
+  data-title-en="TRAFX — Language packs for your app"
+  data-title-zh="TRAFX — 为你的应用制作多语言包"
+  data-description-en="Translate and review English or Simplified Chinese app strings on iOS and Android. Export a JSON file for each language or bundle them in a ZIP with TRAFX."
+  data-description-zh="在 iOS 和 Android 上用 TRAFX 翻译、校对英文或简体中文应用文案，按语言导出 JSON 文件，或打包为 ZIP。">
+  <header class="wrap masthead">
+    <a class="brand" data-local-page href="index.html">
+      <img src="assets/app-icon.png" width="42" height="42" alt="">TRAFX
+    </a>
+    <nav>
+      <a class="nav-secondary" href="#support">
+        <span data-lang="en">Support</span><span data-lang="zh">支持</span>
+      </a>
+      <a data-local-page href="privacy.html">
+        <span data-lang="en">Privacy</span><span data-lang="zh">隐私政策</span>
+      </a>
+      <div class="language" role="group" aria-label="Language / 语言">
+        <button type="button" data-language-option="en" aria-pressed="true" lang="en">EN</button>
+        <button type="button" data-language-option="zh" aria-pressed="false" lang="zh-Hans">中文</button>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <section class="wrap hero">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span data-lang="en">App localization</span><span data-lang="zh">应用本地化</span>
+          <span class="divider"></span>iOS &amp; Android
+        </p>
+        <div data-lang="en">
+          <h1>From strings to<br><em>language packs.</em></h1>
+          <p class="lead">Turn your app copy into a set of JSON files. Translate each string, check the wording and export all your languages in one ZIP.</p>
+        </div>
+        <div data-lang="zh">
+          <h1>从一组文案到<br><em>多语言包。</em></h1>
+          <p class="lead">在手机上翻译应用文案，逐条校对措辞。每种语言都能单独导出为 JSON，也能一次打包成 ZIP。</p>
+        </div>
+        <a class="action" href="#workflow">
+          <span data-lang="en">See how it works</span><span data-lang="zh">了解制作流程</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+        </a>
+      </div>
+      <div class="preview">
+        <svg class="globe" viewBox="0 0 540 540" fill="none" aria-hidden="true">
+          <g transform="rotate(-22 270 270)" stroke="#8bc8aa" stroke-width="1">
+            <circle cx="270" cy="270" r="232" fill="#dcf1e4"/>
+            <ellipse cx="270" cy="270" rx="175" ry="232"/>
+            <ellipse cx="270" cy="270" rx="95" ry="232"/>
+            <ellipse cx="270" cy="270" rx="232" ry="82"/>
+            <path d="M38 270h464M270 38v464M70 152c74 60 326 60 400 0M70 388c74-60 326-60 400 0"/>
+            <ellipse cx="270" cy="270" rx="275" ry="109" stroke="#188165" stroke-dasharray="4 7"/>
+            <circle cx="20" cy="225" r="6" fill="#188165" stroke="none"/>
+            <circle cx="505" cy="327" r="7" fill="#e3a641" stroke="none"/>
+          </g>
+          <path fill="#d69b3b" d="M92 79q2 22 23 24-21 2-23 24-2-22-23-24 21-2 23-24Zm327 338q2 15 17 17-15 2-17 17-2-15-17-17 15-2 17-17Z"/>
+          <path fill="#196d55" d="M449 109q1 11 12 12-11 1-12 12-1-11-12-12 11-1 12-12Z"/>
+        </svg>
+        <div class="device">
+          <img data-lang="en" src="assets/product-en.png" alt="TRAFX on a phone with the English interface" width="1206" height="2622">
+          <img data-lang="zh" src="assets/product-zh.png" alt="手机上的 TRAFX 中文界面" width="1206" height="2622">
+        </div>
+      </div>
+    </section>
+
+    <section class="workflow" id="workflow">
+      <div class="wrap">
+        <p class="eyebrow"><span data-lang="en">The workflow</span><span data-lang="zh">制作流程</span></p>
+        <h2 data-lang="en">One project, four steps.</h2>
+        <h2 data-lang="zh">一个项目，四步完成。</h2>
+        <ol class="steps">
+          <li>
+            <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M8 4h11l6 6v17a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm10 0v7h7M12 16h8m-8 5h5"/>
+            </svg>
+            <div data-lang="en">
+              <h3>Gather your copy</h3>
+              <p>Start with English or Simplified Chinese. Enter strings by hand or import a TXT, Markdown or DOCX document.</p>
+            </div>
+            <div data-lang="zh">
+              <h3>整理原文</h3>
+              <p>以英文或简体中文创建项目。手动输入文案，或导入 TXT、Markdown 和 DOCX 文档。</p>
+            </div>
+          </li>
+          <li>
+            <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M4 8h15m-8-4v4m5 0c0 5-5 12-12 14M7 12c1 3 4 6 8 8m1 8 6-15 6 15m-10-5h8"/>
+            </svg>
+            <div data-lang="en">
+              <h3>Choose languages</h3>
+              <p>Pick the strings, target languages and translation service. When you run a batch, TRAFX can reuse existing translations.</p>
+            </div>
+            <div data-lang="zh">
+              <h3>选择语言</h3>
+              <p>选定待翻译的文案、目标语言和翻译平台。批量翻译时，TRAFX 可以复用已有译文。</p>
+            </div>
+          </li>
+          <li>
+            <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="14" cy="14" r="10"/><path d="m21 21 7 7M9 14l3 3 6-6"/>
+            </svg>
+            <div data-lang="en">
+              <h3>Review each line</h3>
+              <p>Edit translations and check for missing text, duplicate keys and mismatched placeholders before export.</p>
+            </div>
+            <div data-lang="zh">
+              <h3>逐条校对</h3>
+              <p>修改译文，导出前检查缺漏的内容、重复的键名，以及与原文不一致的占位符。</p>
+            </div>
+          </li>
+          <li>
+            <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 4v15m-6-6 6 6 6-6M5 19v7a1 1 0 0 0 1 1h20a1 1 0 0 0 1-1v-7"/>
+            </svg>
+            <div data-lang="en">
+              <h3>Export your files</h3>
+              <p>Save one JSON file or a ZIP with all selected languages. A draft ZIP includes a report of issues left to fix.</p>
+            </div>
+            <div data-lang="zh">
+              <h3>导出语言包</h3>
+              <p>保存单个 JSON 文件，或将所选语言打包成 ZIP。导出草稿时，压缩包里会附上校验报告。</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="support" class="support">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow"><span data-lang="en">Support</span><span data-lang="zh">联系支持</span></p>
+          <h2 data-lang="en">Questions about TRAFX?</h2>
+          <h2 data-lang="zh">使用 TRAFX 时遇到问题？</h2>
+          <p data-lang="en">Tell us which step you reached. Please leave out private text and API keys.</p>
+          <p data-lang="zh">来信时请说明遇到问题的步骤，并移除私密文案和 API 密钥。</p>
+        </div>
+        <a class="email" href="mailto:BolteBlenden63@outlook.com">BolteBlenden63@outlook.com
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>TRAFX · <span data-lang="en">Independent developer</span><span data-lang="zh">独立开发者</span></span>
+    <a data-local-page href="privacy.html"><span data-lang="en">Privacy policy</span><span data-lang="zh">隐私政策</span></a>
+  </footer>
+</body>
+</html>

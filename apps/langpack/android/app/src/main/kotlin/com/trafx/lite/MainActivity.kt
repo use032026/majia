@@ -1,4 +1,4 @@
-package com.cherryice.langpack
+package com.trafx.lite
 
 import io.flutter.embedding.android.FlutterActivity
 

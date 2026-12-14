@@ -3,8 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'package:langpack/controller.dart';
 import 'package:langpack/models.dart';
@@ -13,6 +15,8 @@ import 'package:langpack/services/translation_service.dart';
 import 'package:langpack/ui/app.dart';
 import 'package:langpack/ui/ios_modals.dart';
 import 'package:langpack/ui/onboarding.dart';
+import 'package:langpack/ui/privacy_policy.dart';
+import 'package:langpack/ui/startup.dart';
 
 class _FixtureTranslation extends TranslationService {
   @override
@@ -44,6 +48,24 @@ class _FixtureTranslation extends TranslationService {
       text: source == '登录' ? 'Sign in' : 'Hello, {name}',
       provider: 'MyMemory',
     );
+  }
+}
+
+class _PrivacyLauncher extends UrlLauncherPlatform {
+  _PrivacyLauncher(this.available);
+
+  final requests = <(String, PreferredLaunchMode)>[];
+  final bool available;
+  PlatformException? error;
+
+  @override
+  Null get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    requests.add((url, options.mode));
+    if (error case final failure?) throw failure;
+    return available;
   }
 }
 
@@ -85,6 +107,27 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  testWidgets('first launch recovers when Android reports an empty window', (
+    tester,
+  ) async {
+    tester.view.physicalSize = Size.zero;
+    tester.view.devicePixelRatio = 1.75;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final controller = AppController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(LangPackStartup(controller: controller));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    tester.view.physicalSize = const Size(720, 1490);
+    await tester.pumpAndSettle();
+    await _tap(tester, find.byKey(const Key('onboarding-skip')));
+    await _tap(tester, find.text('设置'));
+    expect(find.byKey(const Key('settings-privacy-policy')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('TRAFX keeps its name when switching from Chinese to English', (
     tester,
   ) async {
@@ -182,6 +225,56 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  for (final available in [true, false]) {
+    testWidgets(
+      'privacy policy follows interface language with browser available: $available',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final previous = UrlLauncherPlatform.instance;
+        final launcher = _PrivacyLauncher(available);
+        UrlLauncherPlatform.instance = launcher;
+        addTearDown(() => UrlLauncherPlatform.instance = previous);
+        final controller = await _controller();
+        addTearDown(controller.dispose);
+        await tester.pumpWidget(LangPackApp(controller: controller));
+        await tester.pumpAndSettle();
+        await _tap(tester, find.text('设置'));
+        expect(launcher.requests, isEmpty);
+
+        for (final lang in ['zh', 'en']) {
+          if (lang == 'en') {
+            await _tap(tester, find.text('EN'));
+            if (!available) {
+              launcher.error = PlatformException(code: 'launch_failed');
+            }
+          }
+          final url = 'https://trafx1.com/privacy.html?lang=$lang';
+          await _tap(tester, find.byKey(const Key('settings-privacy-policy')));
+          expect(launcher.requests.last, (
+            url,
+            PreferredLaunchMode.externalApplication,
+          ));
+          if (available) {
+            expect(find.byType(PrivacyPolicyContent), findsNothing);
+          } else {
+            expect(find.text(url), findsOneWidget);
+            expect(
+              find.text(lang == 'en' ? 'Data on your device' : '保存在设备上的内容'),
+              findsOneWidget,
+            );
+            await tester.pageBack();
+            await tester.pumpAndSettle();
+          }
+        }
+        expect(launcher.requests, hasLength(2));
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
 
   testWidgets(
     'provider credentials are masked and session-only on a narrow settings screen',
@@ -397,6 +490,36 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  testWidgets('wide export page localizes format and naming hints', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final controller = await _controller();
+    addTearDown(controller.dispose);
+    controller.createProject('Export QA');
+    controller.addBlocks([DocumentBlock('登录')]);
+    await tester.pumpWidget(LangPackApp(controller: controller));
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Export QA'));
+    await _tap(tester, find.text('导出语言包'));
+
+    const zh = '格式：UTF-8 · JSON · 2 空格缩进\n命名：snake_case · 按 Key 排序';
+    const en =
+        'Format: UTF-8 · JSON · 2-space indentation\n'
+        'Naming: snake_case · Sorted by key';
+    expect(find.text(zh), findsOneWidget);
+    expect(find.text(en), findsNothing);
+
+    await _tap(tester, find.text('EN'));
+    expect(find.text(en), findsOneWidget);
+    expect(find.text(zh), findsNothing);
+    await controller.flush();
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('desktop text to translation, proofreading and JSON ZIP export', (
     tester,

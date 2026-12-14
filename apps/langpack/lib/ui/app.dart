@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../brand.dart';
 import '../controller.dart';
@@ -563,23 +564,25 @@ class _WorkspaceState extends State<_Workspace> {
             ),
             if (wide) ...[
               const SizedBox(width: 11),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _t('本地工作空间', 'Local workspace'),
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  const SizedBox(height: 3),
-                  const Text(
-                    '$appName STUDIO',
-                    style: TextStyle(
-                      fontSize: 8,
-                      letterSpacing: 1.2,
-                      color: _muted,
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _t('本地工作空间', 'Local workspace'),
+                      style: const TextStyle(fontSize: 12),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 3),
+                    const Text(
+                      '$appName STUDIO',
+                      style: TextStyle(
+                        fontSize: 8,
+                        letterSpacing: 1.2,
+                        color: _muted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ],
@@ -4277,9 +4280,17 @@ class _WorkspaceState extends State<_Workspace> {
                     ),
                   ),
                 const SizedBox(height: 18),
-                const Text(
-                  '格式：UTF-8 · JSON · 2 空格缩进\n命名：snake_case · 按 Key 排序',
-                  style: TextStyle(fontSize: 11, color: _muted, height: 1.9),
+                Text(
+                  _t(
+                    '格式：UTF-8 · JSON · 2 空格缩进\n命名：snake_case · 按 Key 排序',
+                    'Format: UTF-8 · JSON · 2-space indentation\n'
+                        'Naming: snake_case · Sorted by key',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: _muted,
+                    height: 1.9,
+                  ),
                 ),
               ],
             ),
@@ -4933,6 +4944,23 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         ),
       );
+
+  Future<void> _openPrivacyPolicy() async {
+    final english = _en;
+    final url = Uri.https('trafx1.com', '/privacy.html', {
+      'lang': english ? 'en' : 'zh',
+    });
+    try {
+      if (await launchUrl(url, mode: LaunchMode.externalApplication)) return;
+    } on Exception {
+      // A failed platform call and a declined launch share the same fallback.
+    }
+    if (!mounted) return;
+    await _openSettingsDetail(
+      _t('数据使用说明', 'Data use summary'),
+      (_) => PrivacyPolicyContent(english: english, policyUrl: url),
+    );
+  }
 
   String _providerStatus(String provider) {
     final credentials = c.credentialsFor(provider);
@@ -5789,11 +5817,8 @@ class _WorkspaceState extends State<_Workspace> {
                 leading: const Icon(CupertinoIcons.shield, color: _green),
                 title: Text(_t('隐私协议', 'Privacy policy')),
                 subtitle: Text(_t('数据使用与存储说明', 'How data is used and stored')),
-                trailing: const Icon(CupertinoIcons.chevron_forward, size: 16),
-                onTap: () => _openSettingsDetail(
-                  _t('隐私协议', 'Privacy policy'),
-                  (_) => PrivacyPolicyContent(english: _en),
-                ),
+                trailing: const Icon(Icons.open_in_new, size: 18),
+                onTap: _openPrivacyPolicy,
               ),
             ),
             const SizedBox(height: 18),
@@ -6120,7 +6145,7 @@ class _Panel extends StatelessWidget {
       border: Border.all(color: _line),
       borderRadius: BorderRadius.circular(14),
     ),
-    child: child,
+    child: Material(type: MaterialType.transparency, child: child),
   );
 }
 

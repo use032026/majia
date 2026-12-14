@@ -3,9 +3,14 @@ import 'package:flutter/material.dart';
 import '../brand.dart';
 
 class PrivacyPolicyContent extends StatelessWidget {
-  const PrivacyPolicyContent({super.key, required this.english});
+  const PrivacyPolicyContent({
+    super.key,
+    required this.english,
+    required this.policyUrl,
+  });
 
   final bool english;
+  final Uri policyUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +86,18 @@ class PrivacyPolicyContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          english
+              ? 'Could not open the browser. Copy the link to read the full privacy policy.'
+              : '无法打开浏览器。请复制下方链接，在浏览器中查看完整隐私协议。',
+          style: textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 8),
+        SelectableText(
+          policyUrl.toString(),
+          style: TextStyle(color: Theme.of(context).colorScheme.primary),
+        ),
+        const SizedBox(height: 24),
         Text(
           english
               ? 'This page explains how the current version of $appName handles the information used by its features.'

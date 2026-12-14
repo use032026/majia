@@ -113,6 +113,11 @@ class _LangPackOnboardingState extends State<LangPackOnboarding> {
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 800;
             final padding = wide ? 48.0 : 24.0;
+            // Android can report an empty window before the first layout.
+            final contentWidth = constraints.maxWidth - padding * 2;
+            if (contentWidth <= 0 || constraints.maxHeight <= 0) {
+              return const SizedBox.shrink();
+            }
             final illustration = Semantics(
               label: _t(
                 '功能示意，第 ${_page + 1} 步',
@@ -410,11 +415,7 @@ class _LangPackOnboardingState extends State<LangPackOnboarding> {
                                 child: Column(
                                   children: [
                                     SizedBox(
-                                      height: math.min(
-                                        300,
-                                        (constraints.maxWidth - padding * 2) *
-                                            .86,
-                                      ),
+                                      height: math.min(300, contentWidth * .86),
                                       width: double.infinity,
                                       child: FittedBox(child: illustration),
                                     ),

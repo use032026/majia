@@ -20,11 +20,11 @@
 | Flutter / Dart（Android CI） | 3.35.7 / 3.9.2 |
 | 中英文显示名 | `TRAFX` |
 | Dart 包名 | `langpack` |
-| iOS Bundle ID | `com.cherryice.langpack` |
-| Android applicationId / namespace | `com.cherryice.langpack` |
+| iOS Bundle ID | `com.trafx.lite` |
+| Android applicationId / namespace | `com.trafx.lite` |
 | 应用版本 | `1.0.0+1` |
 
-包名、版本、本地存储键、默认代理和图标沿用源快照。复制源码不会把用户设备中的项目、校对记录或凭据同步到另一台设备。
+版本、本地存储键、默认代理和图标沿用源快照。双端改用新应用标识后，系统会单独安装 TRAFX，旧应用的项目、校对记录和凭据不会自动迁移。
 
 ## 本地开发
 
@@ -57,6 +57,10 @@ iOS 构建需要 macOS、Xcode 27 或更新版本以及 CocoaPods。首次解析
 
 文档在本地解析，开始翻译后所选原文会发送至对应服务。项目、译文、导出记录和设置保存在当前设备；凭据只在独立的会话或用户明确选择的本机保存区保留。设备之间和两个仓库之间没有自动数据同步。
 
+## 隐私协议
+
+在「设置 → 隐私协议」中，应用按当前界面语言调用系统浏览器打开[中文版](https://trafx1.com/privacy.html?lang=zh)或[英文版](https://trafx1.com/privacy.html?lang=en)。若系统无法启动浏览器，应用会显示可复制的协议链接和本地数据使用说明。
+
 ## 品牌资源
 
 `assets/brand/app-icon.svg` 与 `mark.svg` 是应用内的矢量母版。移动端资源生成工具位于 [`tool/generate-brand-assets.cjs`](tool/generate-brand-assets.cjs)：
@@ -69,7 +73,7 @@ node tool/generate-brand-assets.cjs
 
 ## 正式打包接入
 
-现有 [`LangPack Mobile`](../../.github/workflows/langpack-mobile.yml) 继续负责检查、测试、Debug APK 和无签名 iOS 模拟器包。正式打包使用以下两个手动入口，保持身份 `com.cherryice.langpack`，签名材料由本应用独立配置。
+现有 [`LangPack Mobile`](../../.github/workflows/langpack-mobile.yml) 继续负责检查、测试、Debug APK 和无签名 iOS 模拟器包。正式打包使用以下两个手动入口，保持身份 `com.trafx.lite`，签名材料由本应用独立配置。
 
 ### iOS 云打包
 
@@ -78,7 +82,7 @@ node tool/generate-brand-assets.cjs
 | 类型 | 配置名 | 内容 |
 | --- | --- | --- |
 | Variable | `APPLE_TEAM_ID` | TRAFX 所属的 10 位 Apple Team ID |
-| Variable | `IOS_BUNDLE_ID` | `com.cherryice.langpack` |
+| Variable | `IOS_BUNDLE_ID` | `com.trafx.lite` |
 | Variable | `IOS_SCHEME` | `Runner` |
 | Secret | `IOS_DISTRIBUTION_P12_BASE64` | 本应用分发证书及私钥导出的 P12，单行 Base64 |
 | Secret | `IOS_DISTRIBUTION_P12_PASSWORD` | P12 密码 |

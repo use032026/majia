@@ -1,0 +1,164 @@
+schema_version: 2
+
+identity:
+  app_name: "TRAFX"
+  operator: "独立开发者"
+  version: "1.0.0+1"
+  bundle_id: "com.trafx.lite"
+  android_package: "com.trafx.lite"
+  target_package: "com.trafx.lite"
+  verified_in_simulators: true
+  package_verified_for_release: false
+
+contact:
+  support_email: "BolteBlenden63@outlook.com"
+  production_domain: "https://trafx1.com"
+  privacy_url_zh: "https://trafx1.com/privacy.html?lang=zh"
+  privacy_url_en: "https://trafx1.com/privacy.html?lang=en"
+  privacy_urls_verified: true
+
+platforms:
+  ios:
+    iphone: true
+    ipad: true
+  android:
+    phone: true
+    tablets: auto
+
+listing:
+  shared_full_description: artifacts/app-store-listing/description-en.txt
+  shared_full_description_zh: artifacts/app-store-listing/description-zh.txt
+  app_store:
+    primary_locale: en-US
+    keywords: artifacts/app-store-listing/keywords-en.txt
+    keywords_zh: artifacts/app-store-listing/keywords-zh.txt
+    subtitle_en: artifacts/app-store-listing/subtitle-en.txt
+    subtitle_zh: artifacts/app-store-listing/subtitle-zh.txt
+    icon: artifacts/app-store-listing/icon-1024.png
+  google_play:
+    primary_locale: en-US
+    short_description: artifacts/google-play-listing/short-description-en.txt
+    short_description_zh: artifacts/google-play-listing/short-description-zh.txt
+    localized_graphics: [en-US, zh-CN]
+    icon: artifacts/google-play-listing/icon-512.png
+  tone: clear, specific, trustworthy
+
+privacy:
+  effective_date: "2026-12-14"
+  confirmed:
+    - "本机偏好保存项目、译文、设置和导出记录。导入文档在设备上解析。"
+    - "线上翻译发送选中的文案及所需语言和配置。MyMemory 匿名或仅邮箱模式直连，其他请求可使用代理。"
+    - "会话中可缓存部分文本。主动保存的凭据单独写入本机偏好，无额外加密。"
+    - "应用支持删除项目、清除凭据，将 JSON 复制到剪贴板或将 JSON 和 ZIP 另存为文件。"
+  open_questions:
+    - "内置代理、翻译平台、网站托管与支持邮件的实际日志、留存、用途及删除流程。"
+    - "正式构建的权限、系统备份、隐私清单、适用年龄及商店数据披露。"
+  evidence: artifacts/release-kit/EVIDENCE.md
+  open_items: artifacts/release-kit/OPEN_ITEMS.md
+
+website:
+  default_locale: en
+  locales:
+    - en
+    - zh-Hans
+  product: website/index.html
+  privacy: website/privacy.html
+  support: "website/index.html#support"
+
+screenshots:
+  source_policy: real-runtime-only
+  app_store:
+    locale: en-US
+    locales: [en-US, zh-Hans]
+    spec: artifacts/app-store-previews/preview-spec.json
+    sizes: [[1206, 2622], [1320, 2868], [2064, 2752]]
+    scenes:
+      - id: projects
+        source: source/iphone/01-projects.png
+        source_en_ipad: source/ipad/01-projects.png
+        source_zh: source/zh-Hans/iphone/01-projects.png
+        source_zh_ipad: source/zh-Hans/ipad/01-projects.png
+        headline: "App localization"
+        headline_zh: "管理多语言项目"
+        subheadline: "Track progress across projects."
+        subheadline_zh: "查看每个项目的翻译进度"
+      - id: project
+        source: source/iphone/02-project.png
+        source_en_ipad: source/ipad/02-project.png
+        source_zh: source/zh-Hans/iphone/02-project.png
+        source_zh_ipad: source/zh-Hans/ipad/02-project.png
+        headline: "Source strings"
+        headline_zh: "整理应用文案"
+        subheadline: "Group labels and messages by key."
+        subheadline_zh: "用键名标识每条原文"
+      - id: languages
+        source: source/iphone/03-languages.png
+        source_en_ipad: source/ipad/03-languages.png
+        source_zh: source/zh-Hans/iphone/03-languages.png
+        source_zh_ipad: source/zh-Hans/ipad/03-languages.png
+        headline: "Target languages"
+        headline_zh: "批量选择语言"
+        subheadline: "Choose several languages in one batch."
+        subheadline_zh: "为同一组文案选择多种目标语言"
+      - id: review
+        source: source/iphone/04-review.png
+        source_en_ipad: source/ipad/04-review.png
+        source_zh: source/zh-Hans/iphone/04-review.png
+        source_zh_ipad: source/zh-Hans/ipad/04-review.png
+        headline: "Translation review"
+        headline_zh: "逐条校对译文"
+        subheadline: "Compare each line with its source."
+        subheadline_zh: "对照原文，编辑并确认译文"
+      - id: export
+        source: source/iphone/05-export.png
+        source_en_ipad: source/ipad/05-export.png
+        source_zh: source/zh-Hans/iphone/05-export.png
+        source_zh_ipad: source/zh-Hans/ipad/05-export.png
+        headline: "JSON export"
+        headline_zh: "导出 JSON 语言包"
+        subheadline: "Get a separate file for each language."
+        subheadline_zh: "每种语言独立成文件，键名保持一致"
+  google_play:
+    locales: [en-US, zh-CN]
+    spec: artifacts/google-play-listing/preview-spec.json
+    sizes: [[1080, 1920]]
+    feature_graphic: [1024, 500]
+    scenes:
+      - id: projects
+        source: source/en-US/01-projects.png
+        source_zh: source/zh-CN/01-projects.png
+        headline_en: "App localization"
+        headline_zh: "管理多语言项目"
+        subheadline: "Track progress across projects."
+        subheadline_zh: "查看每个项目的翻译进度"
+      - id: project
+        source: source/en-US/02-project.png
+        source_zh: source/zh-CN/02-project.png
+        headline_en: "Source strings"
+        headline_zh: "整理应用文案"
+        subheadline: "Group labels and messages by key."
+        subheadline_zh: "用键名标识每条原文"
+      - id: languages
+        source: source/en-US/03-languages.png
+        source_zh: source/zh-CN/03-languages.png
+        headline_en: "Target languages"
+        headline_zh: "批量选择语言"
+        subheadline: "Choose several languages in one batch."
+        subheadline_zh: "为同一组文案选择多种目标语言"
+      - id: review
+        source: source/en-US/04-review.png
+        source_zh: source/zh-CN/04-review.png
+        headline_en: "Translation review"
+        headline_zh: "逐条校对译文"
+        subheadline: "Compare each line with its source."
+        subheadline_zh: "对照原文，编辑并确认译文"
+      - id: export
+        source: source/en-US/05-export.png
+        source_zh: source/zh-CN/05-export.png
+        headline_en: "JSON export"
+        headline_zh: "导出 JSON 语言包"
+        subheadline: "Get a separate file for each language."
+        subheadline_zh: "每种语言独立成文件，键名保持一致"
+
+paths:
+  app_root: "."
