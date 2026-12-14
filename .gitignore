@@ -2,3 +2,8 @@
 /apps/**/artifacts/android-release-*-run*-*/
 /apps/**/artifacts/.verify-*/
 /.github/scripts/android_release/__pycache__/
+
+# Signed iOS releases, verification evidence and private extraction workspaces.
+/apps/**/artifacts/ios-release-*-run*-*/
+/apps/**/artifacts/.ios-verify-*/
+/.github/scripts/ios_release/__pycache__/

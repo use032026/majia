@@ -30,6 +30,8 @@
 
 ## iOS 云构建与发布
 
+在仓库根目录运行 `./ios-release apps/应用目录 --upload` 只读检查签名、GitHub 环境和 ASC 构建号。首次接入并上传使用 `--bootstrap --upload`，已接入应用使用 `--build --upload`。不传 `--upload` 时仅打签名包。详见 [iOS 签名云构建与验收](docs/ios-packaging.md) 和 [Codex 技能](.codex/skills/majia-ios-release/SKILL.md)。
+
 以下工作流均从 GitHub Actions 手动触发，仅允许 `main` 分支作为发布来源。它们使用受保护的 GitHub Environment 完成签名构建并保留 IPA；是否上传 App Store Connect、创建商店版本、提交审核或修改元数据由各工作流提供的运行时开关决定。
 
 Apple 自 2027 年 4 月起要求新上传的 iOS / iPadOS 应用使用 27 或更高版本的 SDK 构建，最低部署版本为 iOS 15。仓库里的 iOS 云构建使用 ARM64 `xcode-27` runner、Xcode 27.2 和 Flutter 3.47.7，打包前会检查实际选中的 iOS SDK 版本。[Apple 提交要求](https://developer.apple.com/app-store/submitting/)

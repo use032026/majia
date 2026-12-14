@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Run the repository iOS release assistant without installing a package."""
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+root = Path(__file__).resolve().parent
+sys.path.insert(0, str(root / ".github/scripts"))
+from ios_release.cli import main
+
+sys.exit(main(root))

@@ -1,0 +1,4 @@
+interface:
+  display_name: "iOS 签名云构建与 ASC 上传"
+  short_description: "为 majia 新应用配置独立签名，执行 iOS 云构建、IPA 验证和 ASC 上传"
+  default_prompt: "用 $majia-ios-release 检查这个应用的 iOS 签名、云构建和 ASC 上传条件。"
