@@ -7,8 +7,8 @@
   "update": "Select a reviewed exact mini_web commit, reapply the listed adaptations, regenerate the file checksums and validate both platforms.",
   "files": {
     "LICENSE": "422e0de8e3275febf5c41a5ccf891f68f16bc40e1b5dca26e50913b307ef794e",
-    "ios/Classes/StminiFlutterPlugin.swift": "1f183309aae29faf372f1eb947047d0bc5425f940ac88ef406e39332181d03b8",
-    "ios/Classes/Web/OnlineWebViewController.swift": "060db476458d1abbb8d3cfad42e229324030b5161de8706c5db67687342e215f",
+    "ios/Classes/StminiFlutterPlugin.swift": "a395e3bbcc99105e6b4e1c4b2ffd29e2294ed663854fedbe0f717daf4777d0b1",
+    "ios/Classes/Web/OnlineWebViewController.swift": "95b20a58fdc6212b7e194eab6fd7777263ee1863538b8e6266e86a8554a736af",
     "ios/Classes/Web/STOnlineWebCore.swift": "0ea6f8d0146a597d656ae7fd1a12faa67d8f84da7326f55aef738fc5a1f35c10",
     "ios/stmini_flutter.podspec": "739f18d5bcf3628f39064208b098e50fa159e41d875c2ded9292bdfe65a802dc",
     "lib/src/runtime_mode.dart": "5f6ad4576503f02b1bd3f4769ac2e6a93e066a27aeacaa094c1b41154e85be23",
@@ -21,14 +21,14 @@
     "android/src/main/kotlin/com/fsst/stmini_flutter/StminiFlutterPlugin.kt": "83eb92796e72b5f088867027dd11f761938ac20e8ff670dd23f7c538a32d6200",
     "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebActivity.kt": "fdc473b4d9ba2de32de23ba7f804d30c06b26efea854fef3a3dce2b63dff0940",
     "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebConfiguration.kt": "1dea63c85e0f05e21068c5af4780e83d3fcca778591536333173b107f077e51a",
-    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebCore.kt": "c5073580c7be7b3d14bc64f878cef35e03a4cfdddd00d11ef0eb2afde0a00943",
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebCore.kt": "5f1d68ff3c15b99af5ad3eaa6c0a6f71264f55bc0f4541bb56dcb8687c6c33e7",
     "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebEvents.kt": "7c1c3ff9e89ffa14ab7479abe51f444344f3f55b35643702e62f471fad92d91b",
     "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebHostBridge.kt": "3c7e30f96d4be87769dbac129ee3b25790efc4078c73c18890f8a5f2bdc78c71",
     "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebOrigin.kt": "3ef84cba3b6dbfecda3976cb6cf90de1387a9a13e8cd21360a4439a9d128885f",
     "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebSessionBridge.kt": "213110b9b9dcef99a65d39a450fe32d87d3fd6ab2871cebac7cf433d674f9165",
     "android/src/main/res/values/styles.xml": "9c0589e87f7aa5a2769bf231f7e1a338c78983c0e682a903b84cc263fff64b57",
     "android/src/test/README.md": "fbbf93d68f11f39b30cd8ad865e0b4f4934acb9a1ece35218f300f0227b0cf02",
-    "android/src/test/kotlin/com/fsst/stmini_flutter/web/OnlineWebCoreTest.kt": "e94d7da67473bd4ae55886c3412b0155ac6250d53168fdb0f861f55326a74922",
+    "android/src/test/kotlin/com/fsst/stmini_flutter/web/OnlineWebCoreTest.kt": "fc4d171e2e34412f47584f1e5c58ecb9f0a94c0b0fc51ce957b114223482303f",
     "android/src/test/kotlin/com/fsst/stmini_flutter/web/OnlineWebSessionBridgeTest.kt": "357e5a98e9eb78ec85b98610e4774ea4561b2fc93dcd6662f017a3bfb4a74eda"
   },
   "adaptations": {
@@ -43,14 +43,14 @@
       "actualSha256": "0ea6f8d0146a597d656ae7fd1a12faa67d8f84da7326f55aef738fc5a1f35c10"
     },
     "ios/Classes/StminiFlutterPlugin.swift": {
-      "reason": "Keep the credential-free session-change acknowledgement valid across the session update while continuing to invalidate other pending replies.",
+      "reason": "Keep the credential-free session-change acknowledgement valid across the session update while continuing to invalidate other pending replies. Install the host frame script only for child presentations on trusted HTTPS origins.",
       "sourceSha256": "1e525169413dd7052dbda9ff0a6901eea7229a00738f3f51a6a78ca161b1bf22",
-      "actualSha256": "1f183309aae29faf372f1eb947047d0bc5425f940ac88ef406e39332181d03b8"
+      "actualSha256": "a395e3bbcc99105e6b4e1c4b2ffd29e2294ed663854fedbe0f717daf4777d0b1"
     },
     "ios/Classes/Web/OnlineWebViewController.swift": {
-      "reason": "Pass the Bridge method to the reply ownership check while preserving WebKit document and navigation checks.",
+      "reason": "Pass the Bridge method to the reply ownership check while preserving WebKit document and navigation checks. Run the scoped host script at document start before embedded pages select their bridge.",
       "sourceSha256": "941dbc04147e56c6b775a04aac6cb6466c244c50c861e3a3db9a74fec8668b2d",
-      "actualSha256": "060db476458d1abbb8d3cfad42e229324030b5161de8706c5db67687342e215f"
+      "actualSha256": "95b20a58fdc6212b7e194eab6fd7777263ee1863538b8e6266e86a8554a736af"
     },
     "android/build.gradle": {
       "reason": "Match the PTDFX Android Gradle, Kotlin, and SDK toolchain and validate with compatible AndroidX and Robolectric dependencies.",
@@ -83,14 +83,19 @@
       "actualSha256": "357e5a98e9eb78ec85b98610e4774ea4561b2fc93dcd6662f017a3bfb4a74eda"
     },
     "android/src/test/kotlin/com/fsst/stmini_flutter/web/OnlineWebCoreTest.kt": {
-      "reason": "Cover Android Web stack closure, restored Activity rejection, and session reply ownership.",
+      "reason": "Cover Android Web stack closure, restored Activity rejection, and session reply ownership. Verify the frame script requires an exact trusted origin and document start support.",
       "sourceSha256": "4eb2265d7d40214ea3b3f91c4c6624c92f085505172b5ea2d6b3b1063377bd67",
-      "actualSha256": "e94d7da67473bd4ae55886c3412b0155ac6250d53168fdb0f861f55326a74922"
+      "actualSha256": "fc4d171e2e34412f47584f1e5c58ecb9f0a94c0b0fc51ce957b114223482303f"
     },
     "android/src/main/res/values/styles.xml": {
       "reason": "Keep system bar icons legible on the light Web activity window.",
       "sourceSha256": "148816505e139968b5618f5b9e5ee7596a72cc07aa21b63cec9c5e65d57af900",
       "actualSha256": "9c0589e87f7aa5a2769bf231f7e1a338c78983c0e682a903b84cc263fff64b57"
+    },
+    "android/src/main/kotlin/com/fsst/stmini_flutter/web/OnlineWebCore.kt": {
+      "reason": "Register the host frame script after the message listener and restrict it to the exact trusted HTTPS origin.",
+      "sourceSha256": "c5073580c7be7b3d14bc64f878cef35e03a4cfdddd00d11ef0eb2afde0a00943",
+      "actualSha256": "5f1d68ff3c15b99af5ad3eaa6c0a6f71264f55bc0f4541bb56dcb8687c6c33e7"
     }
   }
 }

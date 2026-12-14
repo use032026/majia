@@ -212,6 +212,9 @@ public final class StminiFlutterPlugin: NSObject, FlutterPlugin, FlutterStreamHa
   private func makeWebPage(_ request: OnlineWebRequest, isRoot: Bool = false) -> OnlineWebPageViewController {
     let configuration = bridgeContext["webLoading"] as? [String: Any]
     let rootOnly = configuration?["initialPageOnly"] as? Bool ?? true
+    let security = bridgeContext["webSecurity"] as? [String: Any]
+    let origins = security?["bridgeOrigins"] as? [String] ?? []
+    let trusted = STOnlineWebCore.normalizedHTTPSOrigin(request.url).map(origins.contains) ?? false
     return OnlineWebPageViewController(
       url: request.url,
       title: request.title,
@@ -219,6 +222,7 @@ public final class StminiFlutterPlugin: NSObject, FlutterPlugin, FlutterStreamHa
       allowInsecureHttpNavigation: request.allowInsecureHttpNavigation,
       showsLaunchScreen: isRoot,
       loadingConfiguration: isRoot || !rootOnly ? configuration : nil,
+      frameScript: trusted && !isRoot ? bridgeContext["sameOriginFrameScript"] as? String : nil,
       captureBridgeOwnership: { [weak self] method in
         self?.captureOnlineWebBridgeOwnership(for: method) ?? { false }
       },

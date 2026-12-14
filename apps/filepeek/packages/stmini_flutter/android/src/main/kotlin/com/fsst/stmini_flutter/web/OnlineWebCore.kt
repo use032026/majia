@@ -208,11 +208,25 @@ internal class OnlineWebCore(private val webView: WebView) {
                 }
             )
             bridgeListenerInstalled = true
+            installFrameScript(registration.gate.currentOrigin())
             true
         }.getOrElse {
             clearExactOriginBridge()
             registration.onUnavailable()
             false
+        }
+    }
+
+    // Only host initialization can supply the script. WebMessageListener must
+    // be installed first so the frame can opt out before loading its own JS.
+    private fun installFrameScript(origin: String?) {
+        val context = OnlineWebConfiguration.context()
+        val script = context["sameOriginFrameScript"] as? String ?: return
+        val security = context["webSecurity"] as? Map<*, *> ?: return
+        val origins = security["bridgeOrigins"] as? List<*> ?: return
+        if (origin == null || !origin.startsWith("https://") || origin !in origins) return
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            runCatching { WebViewCompat.addDocumentStartJavaScript(webView, script, setOf(origin)) }
         }
     }
 

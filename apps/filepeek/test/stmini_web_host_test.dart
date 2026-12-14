@@ -28,6 +28,38 @@ void main() {
     messenger.setMockMethodCallHandler(channel, null);
   });
 
+  Future<Map<String, dynamic>> openWeb(
+    String link, {
+    String source = origin,
+    String? title,
+    String? navigationBar,
+  }) => host.handleBridge(
+    WebBridgeRequest(
+      method: 'open',
+      origin: source,
+      params: {
+        'router': '/web',
+        'link': link,
+        if (title != null) 'title': title,
+        if (navigationBar != null) 'isNeedNavigationBar': navigationBar,
+      },
+    ),
+  );
+
+  void expectCustomerPage(String expected) {
+    expect(calls.single.method, 'openWeb');
+    final child = Uri.parse(calls.single.arguments['url'] as String);
+    expect(child.origin, origin);
+    expect(child.path, '/polymer/h5app/');
+    expect(child.hasQuery, isFalse);
+    final route = Uri.parse(child.fragment);
+    expect(route.path, '/webview');
+    expect(route.queryParametersAll, {
+      'url': [expected],
+      '__mini_route_child': ['1'],
+    });
+  }
+
   test(
     'opens the Future Invest H5 with exact session and storage origin',
     () async {
@@ -41,6 +73,7 @@ void main() {
       ]);
       final context = calls.first.arguments['bridgeContext'] as Map;
       expect(context['packageName'], 'com.futureinvest.mt51');
+      expect(context['sameOriginFrameScript'], contains(origin));
       expect(context['webSecurity'], {
         'allowInsecureHTTP': false,
         'bridgeOrigins': [origin],
@@ -76,6 +109,72 @@ void main() {
       base64Url.decode(base64Url.normalize(query['__mini_open_route']!)),
     );
     expect(jsonDecode(payload), {'router': '/mine/login', 'isBack': '1'});
+  });
+
+  test(
+    'wraps direct and rotating IP customer pages on the home origin',
+    () async {
+      const common = '$origin/polymer/common/';
+      const proxyPath = '/h5.futureinvest/polymer/common/';
+      for (final entry in const {
+        '$common#/alipay': '$common#/alipay',
+        'https://192.0.2.8$proxyPath#/identity': '$common#/identity',
+        'https://198.51.100.9:443$proxyPath#/alipay': '$common#/alipay',
+        '$origin/polymer/common#/bank/': '$common#/bank/',
+      }.entries) {
+        calls.clear();
+        expect((await openWeb(entry.key))['code'], '1', reason: entry.key);
+        expectCustomerPage(entry.value);
+        expect(calls.single.arguments['showNavigationBar'], isFalse);
+      }
+    },
+  );
+
+  test(
+    'preserves nested URLs, route parameters and native navigation',
+    () async {
+      const suffix =
+          '?theme=dark&lang=zh-Hans#/identity?step=2'
+          '&next=https%3A%2F%2Fexample.test%2F%3Fa%3D1%26b%3D2%23finish'
+          '&tag=a+b&tag=c%2Bd&__mini_route_child=0';
+      final result = await openWeb(
+        'https://203.0.113.17/h5.futureinvest/polymer/common/$suffix',
+        title: '实名认证',
+        navigationBar: 'true',
+      );
+      expect(result['code'], '1');
+      expectCustomerPage('$origin/polymer/common/$suffix');
+      expect(calls.single.arguments['title'], '实名认证');
+      expect(calls.single.arguments['showNavigationBar'], isTrue);
+    },
+  );
+
+  test('leaves unrelated HTTPS links outside the customer wrapper', () async {
+    for (final link in const [
+      'https://h5.futureinvest.id.example.test/polymer/common/#/alipay',
+      'https://other.example.test/h5.futureinvest/polymer/common/#/identity',
+      'https://192.0.2.8:8443/h5.futureinvest/polymer/common/#/bank',
+      'https://192.0.2.8/polymer/common/#/alipay',
+      'https://192.0.2.999/h5.futureinvest/polymer/common/#/alipay',
+      '$origin:8443/polymer/common/#/identity',
+      'https://192.0.2.8/h5.futureinvest/polymer/common/other/#/bank',
+      '$origin/polymer/common/#/identity/other',
+      '$origin/polymer/common/#/other?next=/alipay',
+      'https://help.example.test/?url=$origin/polymer/common/#/identity',
+    ]) {
+      calls.clear();
+      expect((await openWeb(link))['code'], '1', reason: link);
+      expect(calls.single.arguments, {'url': link, 'showNavigationBar': false});
+    }
+  });
+
+  test('rejects untrusted callers and unsafe customer links', () async {
+    const proxy = 'https://192.0.2.8';
+    const page = '/h5.futureinvest/polymer/common/#/alipay';
+    expect((await openWeb('$proxy$page', source: proxy))['code'], '0');
+    expect((await openWeb('http://192.0.2.8$page'))['code'], '0');
+    expect((await openWeb('https://user@192.0.2.8$page'))['code'], '0');
+    expect(calls, isEmpty);
   });
 
   test(

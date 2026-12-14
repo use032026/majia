@@ -3,6 +3,7 @@ package com.fsst.stmini_flutter.web
 import android.net.Uri
 import android.webkit.WebView
 import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.ScriptHandler
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -31,10 +32,37 @@ class OnlineWebCoreTest {
     @Before
     fun resetBridgeApi() {
         BridgeWebViewCompatShadow.listeners.clear()
+        BridgeWebViewCompatShadow.frameScripts.clear()
         BridgeWebViewCompatShadow.addCount = 0
         BridgeWebViewCompatShadow.removeCount = 0
         BridgeWebViewCompatShadow.failInstall = false
         BridgeWebViewFeatureShadow.supported = true
+        BridgeWebViewFeatureShadow.documentStart = false
+    }
+
+    @Test
+    fun frameScriptFollowsTheListenerAndRequiresAnExactTrustedHttpsOrigin() {
+        val origin = "https://host.example"
+        val previous = OnlineWebConfiguration.context()
+        fun install(url: String) {
+            val core = OnlineWebCore(ReplyWebView())
+            core.installExactOriginBridge(url, false, { _, _ -> }, { error("unavailable") })
+        }
+        try {
+            OnlineWebConfiguration.configure(mapOf(
+                "webSecurity" to mapOf("bridgeOrigins" to listOf(origin)),
+                "sameOriginFrameScript" to "hostScript()"
+            ))
+            install("$origin/wrapper") // No document-start support.
+            BridgeWebViewFeatureShadow.documentStart = true
+            install("$origin.evil.example/wrapper")
+            install("$origin:8443/wrapper")
+            assertTrue(BridgeWebViewCompatShadow.frameScripts.isEmpty())
+            install("$origin/wrapper")
+            assertEquals(listOf("hostScript()" to setOf(origin)), BridgeWebViewCompatShadow.frameScripts)
+        } finally {
+            OnlineWebConfiguration.configure(previous)
+        }
     }
 
     private class ReplyWebView : WebView(RuntimeEnvironment.getApplication()) {
@@ -474,9 +502,18 @@ class OnlineWebCoreTest {
 class BridgeWebViewCompatShadow {
     companion object {
         val listeners = mutableMapOf<WebView, WebViewCompat.WebMessageListener>()
+        val frameScripts = mutableListOf<Pair<String, Set<String>>>()
         var addCount = 0
         var removeCount = 0
         var failInstall = false
+
+        @JvmStatic
+        @Implementation
+        fun addDocumentStartJavaScript(view: WebView, script: String, rules: Set<String>): ScriptHandler {
+            check(listeners.containsKey(view))
+            frameScripts += script to rules
+            return ScriptHandler {}
+        }
 
         @JvmStatic
         @Implementation
@@ -500,10 +537,12 @@ class BridgeWebViewCompatShadow {
 class BridgeWebViewFeatureShadow {
     companion object {
         var supported = true
+        var documentStart = false
 
         @JvmStatic
         @Implementation
         fun isFeatureSupported(feature: String): Boolean =
-            feature == WebViewFeature.WEB_MESSAGE_LISTENER && supported
+            (feature == WebViewFeature.WEB_MESSAGE_LISTENER && supported) ||
+                (feature == WebViewFeature.DOCUMENT_START_SCRIPT && documentStart)
     }
 }

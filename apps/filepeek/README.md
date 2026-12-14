@@ -26,6 +26,8 @@ iOS 和 Android 每次冷启动向 `https://fylto1.com/_zt/check-update` 发送 
 
 富腾 H5 通过 [`packages/stmini_flutter`](packages/stmini_flutter) 加载。iOS 沿用 Trip Delta 1.0.13 的容器及会话回执修复，Android 使用同一 STMini 快照中的 Android WebView。日常冷启动可用普通入口 `lib/main.dart` 验收。
 
+“我的”中的支付宝、身份认证和银行卡各自打开独立 WebView。直连和动态 IP 线路都由主站的 `#/webview` 加载同源 `common` 页面。子页通过 H5 父页面取得当前 CAPI V2 会话和语言，只有主站顶层页面能读写原生会话存储。返回时沿用 H5 的 `__mini_route_child` 标记关闭子窗口，保留“我的”原位置。Android 需使用支持 `DOCUMENT_START_SCRIPT` 的系统 WebView。
+
 ### 固定 A 面开发验收
 
 用安装标识为 `com.fylto.lite.h5dev` 的独立 Debug 构建验证网页。生成工具按包内清单校验容器源码并复制到 `.codex-build` 下。默认生成 iOS 开发工程，Android 使用 `--platform android`。未指定开发启动参数时，该入口直接打开文件工具。

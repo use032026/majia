@@ -171,6 +171,7 @@ final class OnlineWebPageViewController: UIViewController, WKNavigationDelegate,
     allowInsecureHttpNavigation: Bool,
     showsLaunchScreen: Bool,
     loadingConfiguration: [String: Any]? = nil,
+    frameScript: String? = nil,
     captureBridgeOwnership: @escaping (String) -> (() -> Bool) = { _ in { true } },
     bridgeRequest: @escaping BridgeRequest,
     didClose: @escaping () -> Void
@@ -185,6 +186,10 @@ final class OnlineWebPageViewController: UIViewController, WKNavigationDelegate,
     loading = STOnlineWebLoadingController(configuration: loadingConfiguration,
       readyOrigin: STOnlineWebCore.normalizedBridgeOrigin(url, allowInsecureHTTP: allowInsecureHttpNavigation))
     super.init(nibName: nil, bundle: nil)
+    if let frameScript {
+      userContentController.addUserScript(WKUserScript(
+        source: frameScript, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+    }
     if showNavigationBar { navigationItem.title = title }
   }
 
