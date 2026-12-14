@@ -1,0 +1,4 @@
+interface:
+  display_name: "Android 签名云打包"
+  short_description: "为 majia 新应用接入 Android 签名并通过 GitHub Actions 构建、验收 AAB"
+  default_prompt: "用 $majia-android-release 检查当前应用的 Android 签名和云打包条件。"

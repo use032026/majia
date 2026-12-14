@@ -1,0 +1,4 @@
+# Local Android release bundles and their verification records.
+/apps/**/artifacts/android-release-*-run*-*/
+/apps/**/artifacts/.verify-*/
+/.github/scripts/android_release/__pycache__/
