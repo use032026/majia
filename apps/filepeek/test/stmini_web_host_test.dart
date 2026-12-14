@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:filerecheck/stmini_web_host.dart';
 import 'package:flutter/services.dart';
@@ -86,6 +87,29 @@ void main() {
         'url': '$origin/polymer/h5app/#/',
         'showNavigationBar': false,
       });
+    },
+  );
+
+  test(
+    'keeps the WebKit bridge hidden after frame handler collection',
+    () async {
+      await host.openHome();
+      final context = calls.first.arguments['bridgeContext'] as Map;
+      await openWeb('$origin/polymer/common/#/identity');
+      try {
+        final result = await Process.run('node', [
+          '--expose-gc',
+          'test/webkit_frame.cjs',
+          context['sameOriginFrameScript'] as String,
+          calls.last.arguments['url'] as String,
+        ]);
+        expect(result.exitCode, 0, reason: result.stderr.toString());
+      } on ProcessException catch (error) {
+        if (error.errorCode != 2) rethrow;
+        markTestSkipped(
+          'Node.js is required to run the injected WebKit script',
+        );
+      }
     },
   );
 

@@ -45,6 +45,9 @@ class FyltoH5WebHost {
   const handlers = window.webkit?.messageHandlers;
   if (handlers?.CMSScriptMessageChannel) {
     Object.defineProperty(handlers, 'CMSScriptMessageChannel', {value: undefined});
+    // WebKit can recreate its JS wrappers after garbage collection. Keep
+    // the masked handler namespace alive for this frame's entire lifetime.
+    Object.defineProperty(window, Symbol('STMini frame handlers'), {value: handlers});
   }
 })();
 ''';
