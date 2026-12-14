@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../brand.dart';
 import '../controller.dart';
 import '../models.dart';
 import '../services/translation_service.dart' show defaultBackupServiceOrigin;
@@ -29,7 +30,7 @@ class LangPackApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: '译包 LangPack',
+    title: appName,
     theme: ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
@@ -549,12 +550,15 @@ class _WorkspaceState extends State<_Workspace> {
               ? MainAxisAlignment.start
               : MainAxisAlignment.center,
           children: [
-            const CircleAvatar(
+            CircleAvatar(
               radius: 17,
-              backgroundColor: Color(0xFFE7EFE0),
+              backgroundColor: const Color(0xFFE7EFE0),
               child: Text(
-                'L',
-                style: TextStyle(color: _green, fontWeight: FontWeight.w700),
+                appName[0],
+                style: const TextStyle(
+                  color: _green,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             if (wide) ...[
@@ -568,7 +572,7 @@ class _WorkspaceState extends State<_Workspace> {
                   ),
                   const SizedBox(height: 3),
                   const Text(
-                    'LANGPACK STUDIO',
+                    '$appName STUDIO',
                     style: TextStyle(
                       fontSize: 8,
                       letterSpacing: 1.2,
@@ -5760,7 +5764,10 @@ class _WorkspaceState extends State<_Workspace> {
                 leading: const Icon(CupertinoIcons.book, color: _green),
                 title: Text(_t('使用引导', 'Getting started')),
                 subtitle: Text(
-                  _t('从文案到语言包，三步了解译包', 'From source text to language packs'),
+                  _t(
+                    '从文案到语言包，三步了解 $appName',
+                    'From source text to language packs',
+                  ),
                 ),
                 trailing: const Icon(CupertinoIcons.chevron_forward, size: 16),
                 onTap: () => Navigator.of(context).push<void>(
@@ -5978,7 +5985,7 @@ class _Brand extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '译包 LangPack',
+                  appName,
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,

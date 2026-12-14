@@ -54,7 +54,7 @@ jobs:
         run: |
           ruby .github/scripts/prepare-environment-ios-release.rb \
             --app-key langpack \
-            --app-name "LangPack" \
+            --app-name "TRAFX" \
             --project-directory apps/langpack \
             --container-path apps/langpack/ios/Runner.xcworkspace \
             --targets-json '[{"suffix":"","target":"Runner","profile_alias":"app"}]' \
@@ -77,7 +77,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$IOS_DISTRIBUTION_P12_BASE64" ] || [ -z "$IOS_DISTRIBUTION_P12_PASSWORD" ]; then
-            echo "::error::Configure LangPack distribution P12 and password in langpack-production."
+            echo "::error::Configure TRAFX distribution P12 and password in langpack-production."
             exit 1
           fi
           umask 077
@@ -95,7 +95,7 @@ jobs:
           echo "::add-mask::${normalized_p12}"
           echo "p12_base64=${normalized_p12}" >> "$GITHUB_OUTPUT"
 
-      - name: Build, retain, and optionally upload LangPack
+      - name: Build, retain, and optionally upload TRAFX
         id: release
         uses: CherryIce/ios-multi-app-cloud-build-system/.github/actions/build-upload@b2a2e38df4eac58c35d1bf8b5dc7cc987be467d9
         with:
@@ -127,7 +127,7 @@ jobs:
           ASC_PROCESSING_STATE: ${{ steps.release.outputs.asc_processing_state }}
         run: |
           {
-            echo "## LangPack iOS release"
+            echo "## TRAFX iOS release"
             echo "- Source SHA: ${SOURCE_SHA:-not-built}"
             echo "- Marketing version: ${REQUESTED_VERSION}"
             echo "- Build number: ${RESOLVED_BUILD_NUMBER:-not-built}"

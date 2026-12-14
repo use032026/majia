@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../brand.dart';
+
 const brandGreen = Color(0xFF197E64);
 const brandInk = Color(0xFF243E34);
 const brandCanvas = Color(0xFFF5F8F4);
@@ -39,7 +41,7 @@ class LangPackSplash extends StatelessWidget {
             BrandIcon(size: 96),
             SizedBox(height: 24),
             Text(
-              'LangPack',
+              appName,
               style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w700,
@@ -328,7 +330,7 @@ class _LangPackOnboardingState extends State<LangPackOnboarding> {
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    'LangPack',
+                                    appName,
                                     textScaler: TextScaler.noScaling,
                                     style: TextStyle(
                                       fontSize: 18,
@@ -861,7 +863,7 @@ class OnboardingIllustration extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _label(
-                    'langpack.zip',
+                    '$appName.zip',
                     size: 14,
                     color: brandInk,
                     weight: FontWeight.w600,

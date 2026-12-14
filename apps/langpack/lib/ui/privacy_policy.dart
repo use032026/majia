@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../brand.dart';
+
 class PrivacyPolicyContent extends StatelessWidget {
   const PrivacyPolicyContent({super.key, required this.english});
 
@@ -11,7 +13,7 @@ class PrivacyPolicyContent extends StatelessWidget {
         ? const [
             (
               'Data on your device',
-              'Projects, source strings, translations, review results, task summaries, export history, and preferences are saved on the device or browser you use. LangPack currently has no account system or cloud sync, so this data is not automatically shared across devices.',
+              'Projects, source strings, translations, review results, task summaries, export history, and preferences are saved on the device or browser you use. $appName currently has no account system or cloud sync, so this data is not automatically shared across devices.',
             ),
             (
               'Imported documents',
@@ -38,13 +40,13 @@ class PrivacyPolicyContent extends StatelessWidget {
             ),
             (
               'Managing your data',
-              'You can delete projects and clear provider credentials in the app. Removing the app or clearing its local data or browser site data may remove your saved records. Export any language packs you need to keep. Files already exported to your device are managed by you and are not removed when you delete a project in LangPack.',
+              'You can delete projects and clear provider credentials in the app. Removing the app or clearing its local data or browser site data may remove your saved records. Export any language packs you need to keep. Files already exported to your device are managed by you and are not removed when you delete a project in $appName.',
             ),
           ]
         : const [
             (
               '保存在设备上的内容',
-              '项目、原文、译文、校对结果、任务摘要、导出记录和偏好设置保存在当前设备或浏览器中。LangPack 当前没有账户系统和云同步，这些数据不会自动在不同设备间共享。',
+              '项目、原文、译文、校对结果、任务摘要、导出记录和偏好设置保存在当前设备或浏览器中。$appName 当前没有账户系统和云同步，这些数据不会自动在不同设备间共享。',
             ),
             (
               '导入的文档',
@@ -71,7 +73,7 @@ class PrivacyPolicyContent extends StatelessWidget {
             ),
             (
               '管理和删除数据',
-              '你可以在应用中删除项目、清除平台凭据。卸载应用、清除应用本地数据或浏览器站点数据，可能会移除已保存的记录。请提前导出需要保留的语言包。已导出到设备的文件由你自行管理，删除 LangPack 内的项目不会删除这些文件。',
+              '你可以在应用中删除项目、清除平台凭据。卸载应用、清除应用本地数据或浏览器站点数据，可能会移除已保存的记录。请提前导出需要保留的语言包。已导出到设备的文件由你自行管理，删除 $appName 内的项目不会删除这些文件。',
             ),
           ];
     final textTheme = Theme.of(context).textTheme;
@@ -81,8 +83,8 @@ class PrivacyPolicyContent extends StatelessWidget {
       children: [
         Text(
           english
-              ? 'This page explains how the current version of LangPack handles the information used by its features.'
-              : '本页说明 LangPack 当前版本在使用各项功能时如何处理相关信息。',
+              ? 'This page explains how the current version of $appName handles the information used by its features.'
+              : '本页说明 $appName 当前版本在使用各项功能时如何处理相关信息。',
           style: textTheme.bodyLarge?.copyWith(fontSize: 15, height: 1.6),
         ),
         for (final section in sections) ...[

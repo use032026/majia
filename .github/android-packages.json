@@ -56,7 +56,7 @@
       "application_id": "com.isdfx.lite"
     },
     "langpack": {
-      "display_name": "LangPack",
+      "display_name": "TRAFX",
       "path": "apps/langpack",
       "secret_prefix": "LANGPACK",
       "application_id": "com.cherryice.langpack"

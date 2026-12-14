@@ -12,6 +12,7 @@ import 'package:langpack/services/export_service.dart';
 import 'package:langpack/services/translation_service.dart';
 import 'package:langpack/ui/app.dart';
 import 'package:langpack/ui/ios_modals.dart';
+import 'package:langpack/ui/onboarding.dart';
 
 class _FixtureTranslation extends TranslationService {
   @override
@@ -84,6 +85,26 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  testWidgets('TRAFX keeps its name when switching from Chinese to English', (
+    tester,
+  ) async {
+    final controller = await _controller();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      LangPackApp(
+        controller: controller,
+        startup: LangPackOnboarding(onComplete: () {}),
+      ),
+    );
+    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title, 'TRAFX');
+    expect(find.text('跳过'), findsOneWidget);
+    expect(find.text('TRAFX'), findsOneWidget);
+
+    await _tap(tester, find.byKey(const ValueKey('onboarding-locale')));
+    expect(find.text('Skip'), findsOneWidget);
+    expect(find.text('TRAFX'), findsOneWidget);
+  });
+
   testWidgets('English target summary inflects source string count', (
     tester,
   ) async {

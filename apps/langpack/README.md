@@ -1,4 +1,4 @@
-# 译包 LangPack · iOS / Android
+# TRAFX · iOS / Android
 
 独立的 Flutter 移动端工程，位于 `majia/apps/langpack/`，遵循每个马甲包一个目录的约定。支持中文和英文界面、文案输入、TXT / Markdown / DOCX 导入、目标语言多选、翻译任务、人工校对与 JSON / ZIP 导出，包含 App 图标、品牌启动画面和三步首次使用引导。
 
@@ -18,12 +18,13 @@
 | --- | --- |
 | Flutter / Dart（iOS 构建） | 3.47.7 / 3.13.5 |
 | Flutter / Dart（Android CI） | 3.35.7 / 3.9.2 |
+| 中英文显示名 | `TRAFX` |
 | Dart 包名 | `langpack` |
 | iOS Bundle ID | `com.cherryice.langpack` |
 | Android applicationId / namespace | `com.cherryice.langpack` |
 | 应用版本 | `1.0.0+1` |
 
-身份、版本、本地存储键、默认代理和现有图标 / 启动画面 / 引导页沿用源快照。复制源码不会把用户设备中的项目、校对记录或凭据同步到另一台设备。
+包名、版本、本地存储键、默认代理和图标沿用源快照。复制源码不会把用户设备中的项目、校对记录或凭据同步到另一台设备。
 
 ## 本地开发
 
@@ -72,11 +73,11 @@ node tool/generate-brand-assets.cjs
 
 ### iOS 云打包
 
-在仓库 **Settings → Environments** 创建 `langpack-production`，将部署分支限制为 `main`。以下配置全部放在这个 Environment 中；证书、描述文件和 ASC 密钥使用 LangPack 自己的材料，不复制其他马甲包的配置，也不在 Repository 层设置同名 iOS 凭据。
+在仓库 **Settings → Environments** 创建 `langpack-production`，将部署分支限制为 `main`。以下配置全部放在这个 Environment 中；证书、描述文件和 ASC 密钥使用 TRAFX 自己的材料，不复制其他马甲包的配置，也不在 Repository 层设置同名 iOS 凭据。
 
 | 类型 | 配置名 | 内容 |
 | --- | --- | --- |
-| Variable | `APPLE_TEAM_ID` | LangPack 所属的 10 位 Apple Team ID |
+| Variable | `APPLE_TEAM_ID` | TRAFX 所属的 10 位 Apple Team ID |
 | Variable | `IOS_BUNDLE_ID` | `com.cherryice.langpack` |
 | Variable | `IOS_SCHEME` | `Runner` |
 | Secret | `IOS_DISTRIBUTION_P12_BASE64` | 本应用分发证书及私钥导出的 P12，单行 Base64 |
@@ -95,7 +96,7 @@ node tool/generate-brand-assets.cjs
 
 | Secret | 内容 |
 | --- | --- |
-| `LANGPACK_ANDROID_KEYSTORE_BASE64` | LangPack 独立 JKS / PKCS#12 文件的单行 Base64 |
+| `LANGPACK_ANDROID_KEYSTORE_BASE64` | TRAFX 独立 JKS / PKCS#12 文件的单行 Base64 |
 | `LANGPACK_ANDROID_KEYSTORE_PASSWORD` | Keystore 密码 |
 | `LANGPACK_ANDROID_KEY_ALIAS` | 本应用 key alias |
 | `LANGPACK_ANDROID_KEY_PASSWORD` | 对应 key 密码 |

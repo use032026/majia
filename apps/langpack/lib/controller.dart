@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'brand.dart';
 import 'models.dart';
 import 'services/document_service.dart';
 import 'services/export_service.dart';
@@ -1029,9 +1030,7 @@ class AppController extends ChangeNotifier {
 
   String _fileName(String name) {
     final safe = name.replaceAll(RegExp(r'[^\w\u4e00-\u9fff-]'), '_');
-    return safe.isEmpty
-        ? 'langpack'
-        : safe.substring(0, safe.length.clamp(0, 60));
+    return safe.isEmpty ? appName : safe.substring(0, safe.length.clamp(0, 60));
   }
 
   String _friendlyError(Object failure) =>
