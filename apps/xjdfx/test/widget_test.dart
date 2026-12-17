@@ -1,0 +1,308 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart' show CupertinoActionSheet;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:xjdfx/editor.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
+import 'package:xjdfx/home.dart';
+import 'package:xjdfx/main.dart';
+import 'package:xjdfx/model.dart';
+import 'package:xjdfx/settings.dart';
+import 'package:xjdfx/store.dart';
+import 'package:xjdfx/ui.dart';
+import 'package:xjdfx/welcome.dart';
+
+void main() {
+  late Directory root;
+  late Store store;
+  setUp(() {
+    root = Directory.systemTemp.createTempSync('xjdfx_ui_');
+    store = Store.open(root);
+  });
+  tearDown(() {
+    store.close();
+    root.deleteSync(recursive: true);
+  });
+
+  Future<void> finish(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }
+
+  Future<void> launch(WidgetTester tester, {bool reopen = false}) async {
+    if (reopen) {
+      await finish(tester);
+      store.close();
+      store = Store.open(root);
+    }
+    await tester.pumpWidget(Workshop(store: store));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> press(WidgetTester tester, String label) async {
+    final target = find.text(label).last;
+    if (target.hitTestable().evaluate().isEmpty) {
+      await Scrollable.ensureVisible(tester.element(target), alignment: .48);
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> settings(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+  }
+
+  Future<void> scrollTo(WidgetTester tester, String label) async {
+    await tester.scrollUntilVisible(
+      find.text(label),
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(SettingsPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Locked scanner route does not mount a camera', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: AppPrivacy(locked: true, child: ScannerPage())),
+    );
+    expect(find.byType(MobileScanner, skipOffstage: false), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets(
+    'Disabling the lock after device authentication clears the overlay',
+    (tester) async {
+      store.configure({'onboarded': true, 'lock': true});
+      await launch(tester);
+      expect(find.text('Unlock XJDFX'), findsOneWidget);
+      store.configure({'lock': false});
+      await tester.pumpAndSettle();
+      expect(find.byType(Home), findsOneWidget);
+      expect(find.text('Unlock XJDFX'), findsNothing);
+      await finish(tester);
+    },
+  );
+
+  testWidgets(
+    'First-run write failure stays on the introduction and can retry',
+    (tester) async {
+      await launch(tester);
+      // Simulate a failed settings write on this test's isolated database.
+      final db = sqlite3.open('${root.path}/xjdfx.sqlite');
+      try {
+        db.execute("""
+          CREATE TRIGGER fail_onboarding BEFORE INSERT ON meta
+          WHEN NEW.key = 'settings'
+          BEGIN SELECT RAISE(ABORT, 'write failed'); END;
+        """);
+        await press(tester, 'Get started');
+        expect(find.byType(Welcome), findsOneWidget);
+        expect(find.textContaining('Could not save'), findsOneWidget);
+        expect(store.settings, isEmpty);
+        db.execute('DROP TRIGGER fail_onboarding');
+      } finally {
+        db.dispose();
+      }
+      await press(tester, 'Get started');
+      expect(store.settings.flag('onboarded'), isTrue);
+      expect(find.byType(Home), findsOneWidget);
+      await finish(tester);
+    },
+  );
+
+  testWidgets('Skip survives restart, replay can be backed out and completed', (
+    tester,
+  ) async {
+    await launch(tester);
+    expect(store.settings, isEmpty);
+    expect(find.byType(Welcome), findsOneWidget);
+    await press(tester, 'Skip');
+    expect(store.settings.flag('onboarded'), isTrue);
+    await launch(tester, reopen: true);
+    expect(find.byType(Home), findsOneWidget);
+    expect(store.find(), isEmpty);
+    await settings(tester);
+    await scrollTo(tester, 'View introduction');
+    await press(tester, 'View introduction');
+    expect(find.byType(Welcome), findsOneWidget);
+    expect(find.text('Skip'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+    await press(tester, 'View introduction');
+    await press(tester, 'Done');
+    expect(store.settings.flag('onboarded'), isTrue);
+    expect(find.byType(SettingsPage), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets(
+    'Completion on a compact dark display follows Chinese locale and large text',
+    (tester) async {
+      final platform = tester.platformDispatcher;
+      platform.localesTestValue = const [
+        Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hant',
+          countryCode: 'TW',
+        ),
+      ];
+      platform.platformBrightnessTestValue = Brightness.dark;
+      platform.textScaleFactorTestValue = 1.6;
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 568);
+      addTearDown(platform.clearLocalesTestValue);
+      addTearDown(platform.clearTextScaleFactorTestValue);
+      addTearDown(platform.clearPlatformBrightnessTestValue);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await launch(tester);
+      final c = tester.element(find.byType(Welcome));
+      expect(Localizations.localeOf(c).scriptCode, 'Hans');
+      expect(Theme.of(c).brightness, Brightness.dark);
+      expect(MediaQuery.textScalerOf(c).scale(10), 16);
+      expect(find.text('进入工作台').hitTestable(), findsOneWidget);
+      await press(tester, '进入工作台');
+      await launch(tester, reopen: true);
+      expect(find.byKey(const Key('new-ticket')).hitTestable(), findsOneWidget);
+      expect(store.settings, {'onboarded': true});
+      await finish(tester);
+    },
+  );
+
+  testWidgets(
+    'Unsupported languages fall back to English, overrides persist and can return to system',
+    (tester) async {
+      final platform = tester.platformDispatcher;
+      platform.localesTestValue = const [Locale('de', 'DE')];
+      platform.platformBrightnessTestValue = Brightness.light;
+      addTearDown(platform.clearLocalesTestValue);
+      addTearDown(platform.clearPlatformBrightnessTestValue);
+      await launch(tester);
+      expect(find.text('Get started'), findsOneWidget);
+      await press(tester, 'Get started');
+      await settings(tester);
+      await scrollTo(tester, 'Appearance');
+      await press(tester, 'Appearance');
+      await tester.tapAt(const Offset(8, 8));
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoActionSheet), findsNothing);
+      expect(store.settings.containsKey('theme'), isFalse);
+      await press(tester, 'Appearance');
+      await press(tester, 'Dark');
+      await press(tester, 'Language');
+      await press(tester, '简体中文');
+      expect(store.settings.s('theme'), 'dark');
+      expect(store.settings.s('language'), 'zh');
+      await launch(tester, reopen: true);
+      expect(find.text('新建接机单'), findsOneWidget);
+      expect(
+        Theme.of(tester.element(find.byType(Home))).brightness,
+        Brightness.dark,
+      );
+      await settings(tester);
+      await scrollTo(tester, '外观');
+      await press(tester, '外观');
+      await press(tester, '跟随系统');
+      await press(tester, '语言');
+      await press(tester, '跟随系统');
+      expect(store.settings, {'onboarded': true});
+      expect(
+        Theme.of(tester.element(find.byType(Home))).brightness,
+        Brightness.light,
+      );
+      expect(find.text('Language'), findsOneWidget);
+      platform.platformBrightnessTestValue = Brightness.dark;
+      platform.localesTestValue = const [Locale('zh', 'CN')];
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.byType(Home))).brightness,
+        Brightness.dark,
+      );
+      expect(find.text('语言'), findsOneWidget);
+      expect(store.settings, {'onboarded': true});
+      await finish(tester);
+    },
+  );
+
+  testWidgets(
+    'Keyboard and prefix dialog cancel cleanly and reopen without stale input',
+    (tester) async {
+      store.configure({'onboarded': true});
+      await launch(tester);
+      await settings(tester);
+      await press(tester, 'Ticket prefix');
+      await tester.enterText(find.byType(TextFormField), 'unsaved');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 230);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      await press(tester, 'Cancel');
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(store.settings.containsKey('prefix'), isFalse);
+      await press(tester, 'Ticket prefix');
+      expect(find.text('unsaved'), findsNothing);
+      await tester.enterText(find.byType(TextFormField), 'FIX-');
+      await press(tester, 'Save');
+      expect(store.settings.s('prefix'), 'FIX-');
+      await finish(tester);
+    },
+  );
+
+  testWidgets(
+    'Delayed authentication from before background cannot unlock a new session',
+    (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final first = Completer<bool>();
+      var calls = 0;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method != 'unlock') return false;
+        calls++;
+        if (calls == 1) return first.future;
+        return calls >= 3;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      store.configure({'onboarded': true, 'lock': true});
+      await launch(tester);
+      expect(find.byType(Home), findsNothing);
+      await press(tester, 'Unlock XJDFX');
+      expect(calls, 1);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      first.complete(true);
+      await tester.pumpAndSettle();
+      expect(find.byType(Home), findsNothing);
+      await press(tester, 'Unlock XJDFX');
+      expect(calls, 2);
+      expect(find.byType(Home), findsNothing);
+      await press(tester, 'Unlock XJDFX');
+      expect(find.byType(Home), findsOneWidget);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.byType(Home), findsNothing);
+      expect(find.text('Unlock XJDFX'), findsOneWidget);
+      await finish(tester);
+    },
+  );
+}

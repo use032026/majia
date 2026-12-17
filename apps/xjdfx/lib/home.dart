@@ -1,0 +1,725 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import 'model.dart';
+import 'store.dart';
+import 'ui.dart';
+import 'detail.dart';
+import 'editor.dart';
+import 'settings.dart';
+import 'welcome.dart';
+part 'directory.dart';
+
+class Home extends StatefulWidget {
+  const Home({super.key, required this.store});
+  final Store store;
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  int index = 0, revision = 0;
+  int? filter;
+  bool search = false;
+  Timer? clock;
+  Store get store => widget.store;
+  @override
+  void initState() {
+    super.initState();
+    clock = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (index == 0) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    clock?.cancel();
+    super.dispose();
+  }
+
+  void records([int? status, bool focus = false]) => setState(() {
+    index = 1;
+    filter = status;
+    search = focus;
+    revision++;
+  });
+  String l(String z, String e) => tr(context, z, e);
+  Future<void> create({bool resume = false}) async {
+    final row = await editTicket(context, store, resume: resume);
+    if (row != null && mounted)
+      await push(context, DetailPage(store: store, id: row.s('id')));
+  }
+
+  @override
+  Widget build(BuildContext c) => ListenableBuilder(
+    listenable: store,
+    builder: (c, _) {
+      final showAction = index != 2;
+      return Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: centered(switch (index) {
+            0 => desk(),
+            1 => _Records(
+              key: ValueKey(revision),
+              store: store,
+              initial: filter,
+              focus: search,
+            ),
+            _ => SettingsPage(store: store),
+          }),
+        ),
+        bottomNavigationBar: Material(
+          color: Theme.of(c).colorScheme.surface,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showAction)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 714),
+                    child: primary(
+                      l('新建接机单', 'New ticket'),
+                      () => create(),
+                      icon: Icons.add_rounded,
+                      key: const Key('new-ticket'),
+                    ),
+                  ),
+                ),
+              NavigationBar(
+                selectedIndex: index,
+                onDestinationSelected: (value) {
+                  if (value == 1) {
+                    records();
+                  } else {
+                    setState(() => index = value);
+                  }
+                },
+                destinations: [
+                  NavigationDestination(
+                    icon: const Icon(Icons.space_dashboard_outlined),
+                    selectedIcon: const Icon(Icons.space_dashboard_rounded),
+                    label: l('工作台', 'Desk'),
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.folder_open_rounded),
+                    selectedIcon: const Icon(Icons.folder_rounded),
+                    label: l('记录', 'Records'),
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.settings_outlined),
+                    selectedIcon: const Icon(Icons.settings_rounded),
+                    label: l('设置', 'Settings'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+  Widget desk() {
+    final colors = Theme.of(context).colorScheme;
+    final shop = store.settings.s('shop');
+    final counts = store.counts();
+    final recent = store.find(archived: false, limit: 8);
+    final draft = store.draft;
+    final late = store.find(late: true, sort: 'due', limit: 3);
+    final empty = recent.isEmpty;
+    return ListView(
+      key: const PageStorageKey('desk'),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    DateFormat(
+                      l('M月d日  EEEE', 'EEEE, MMM d'),
+                      l('zh', 'en'),
+                    ).format(DateTime.now()),
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    shop.isEmpty ? 'XJDFX' : shop,
+                    style: const TextStyle(
+                      fontSize: 31,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -.8,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton.filledTonal(
+              tooltip: l('搜索工单', 'Search tickets'),
+              style: IconButton.styleFrom(
+                backgroundColor: colors.surface,
+                foregroundColor: colors.onSurface,
+                minimumSize: const Size.square(48),
+              ),
+              onPressed: () => records(null, true),
+              icon: const Icon(Icons.search_rounded, size: 26),
+            ),
+          ],
+        ),
+        if (draft != null) ...[
+          const SizedBox(height: 14),
+          panel(context, [
+            ListTile(
+              leading: Icon(Icons.edit_note_rounded, color: colors.primary),
+              title: Text(l('继续填写草稿', 'Continue draft')),
+              subtitle: Text(
+                [
+                  deviceName(context, draft),
+                  draft.s('problem'),
+                ].where((s) => s.isNotEmpty).join(' · '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => create(resume: true),
+            ),
+          ], padding: 0),
+        ],
+        if (empty) ...[
+          SizedBox(height: MediaQuery.sizeOf(context).height * .07),
+          const TicketArt(size: 196),
+          const SizedBox(height: 14),
+          Text(
+            draft != null
+                ? l('草稿已保存在本机', 'Draft saved on this device')
+                : l('还没有工单', 'No active tickets'),
+            style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w700),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            draft != null
+                ? l('点击上方草稿继续接机。', 'Tap your draft to continue intake.')
+                : l(
+                    '选好设备类型，写下故障现象\n就能创建第一张接机单。',
+                    'Choose a device and describe the issue\nto start your first ticket.',
+                  ),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              height: 1.6,
+              color: colors.onSurfaceVariant,
+              fontSize: 15,
+            ),
+          ),
+        ] else ...[
+          const SizedBox(height: 16),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: const LinearGradient(
+                colors: [Color(0xff315ff3), Color(0xff193fc4)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l('待处理工单', 'Open tickets'),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () => records(-1),
+                        icon: const Icon(Icons.schedule_rounded, size: 18),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xffffde9f),
+                        ),
+                        label: Text('${l("逾期", "Overdue")} ${counts[-1]}'),
+                      ),
+                    ],
+                  ),
+                  const Divider(color: Color(0x33ffffff)),
+                  const SizedBox(height: 12),
+                  LayoutBuilder(
+                    builder: (c, b) {
+                      final cols =
+                          b.maxWidth < 360 ||
+                              MediaQuery.textScalerOf(c).scale(14) > 17
+                          ? 2
+                          : 4;
+                      return Wrap(
+                        runSpacing: 12,
+                        children: [
+                          for (final i in [2, 3, 4, 5])
+                            SizedBox(
+                              width: b.maxWidth / cols,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => records(i),
+                                child: Semantics(
+                                  button: true,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${counts[i]}',
+                                        style: const TextStyle(
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.bold,
+                                          height: 1.2,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      Text(
+                                        statusName(c, i),
+                                        style: const TextStyle(
+                                          color: Color(0xffedf2ff),
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (late.isNotEmpty) ...[
+            heading(l('优先跟进', 'Needs attention')),
+            for (final t in late) _ticket(context, store, t),
+          ],
+          Row(
+            children: [
+              Expanded(child: heading(l('最近更新', 'Recent updates'))),
+              TextButton(onPressed: records, child: Text(l('查看全部', 'See all'))),
+            ],
+          ),
+          for (final t in recent) _ticket(context, store, t),
+        ],
+      ],
+    );
+  }
+}
+
+Widget _ticket(BuildContext c, Store store, RowData t) {
+  final colors = Theme.of(c).colorScheme;
+  final late = overdue(t);
+  final owner = [
+    t.s('customer'),
+    displayPhone(store, t),
+  ].where((x) => x.isNotEmpty).join(' · ');
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Material(
+      borderRadius: BorderRadius.circular(18),
+      color: colors.surface,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => push(c, DetailPage(store: store, id: t.s('id'))),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    '#${t.s("number")}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      letterSpacing: .4,
+                      fontWeight: FontWeight.w600,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  badge(c, t),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                deviceName(c, t),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                t.s('problem'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: colors.onSurfaceVariant),
+              ),
+              if (owner.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(owner, style: const TextStyle(fontSize: 14)),
+              ],
+              const SizedBox(height: 10),
+              const Divider(),
+              const SizedBox(height: 10),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                runSpacing: 4,
+                children: [
+                  Text(
+                    t.flag('archived')
+                        ? tr(c, '已归档', 'Archived')
+                        : late
+                        ? '${tr(c, "已逾期", "Overdue")} · ${dateLabel(t.s("expectedAt"), time: true)}'
+                        : dateLabel(t.s('updatedAt'), time: true),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: late ? colors.error : colors.onSurfaceVariant,
+                    ),
+                  ),
+                  Text(
+                    money(total(t)),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _Records extends StatefulWidget {
+  const _Records({
+    super.key,
+    required this.store,
+    this.initial,
+    this.focus = false,
+  });
+  final Store store;
+  final int? initial;
+  final bool focus;
+  @override
+  State<_Records> createState() => _RecordsState();
+}
+
+class _RecordsState extends State<_Records> {
+  final input = TextEditingController();
+  Store get store => widget.store;
+  int tab = 0, limit = 50;
+  late int? status = widget.initial == -1 ? null : widget.initial;
+  late bool lateOnly = widget.initial == -1;
+  bool archived = false;
+  String? type;
+  DateTime? start, end;
+  String sort = 'updated';
+  String l(String z, String e) => tr(context, z, e);
+  @override
+  void dispose() {
+    input.dispose();
+    super.dispose();
+  }
+
+  bool get filtering =>
+      status != null ||
+      lateOnly ||
+      archived ||
+      type != null ||
+      start != null ||
+      end != null ||
+      sort != 'updated';
+  void reset() {
+    setState(() {
+      input.clear();
+      limit = 50;
+      status = null;
+      lateOnly = false;
+      archived = false;
+      type = null;
+      start = null;
+      end = null;
+      sort = 'updated';
+    });
+  }
+
+  Widget chip(String label, VoidCallback fn, bool active) => Padding(
+    padding: const EdgeInsets.only(right: 6),
+    child: ActionChip(
+      label: Text(label),
+      avatar: Icon(
+        Icons.expand_more,
+        size: 17,
+        color: active ? Theme.of(context).colorScheme.primary : null,
+      ),
+      onPressed: fn,
+      backgroundColor: active
+          ? Theme.of(context).colorScheme.primary.withValues(alpha: .13)
+          : Theme.of(context).colorScheme.surface,
+    ),
+  );
+  Widget filters() {
+    final sorts = {
+      'updated': l('最近更新', 'Updated'),
+      'newest': l('最新接机', 'Newest'),
+      'oldest': l('最早接机', 'Oldest'),
+      'due': l('预计完成', 'Due date'),
+    };
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          if (filtering)
+            IconButton(
+              tooltip: l('重置', 'Reset'),
+              onPressed: reset,
+              icon: const Icon(Icons.filter_alt_off_outlined),
+            ),
+          chip(
+            status == null ? l('状态', 'Status') : statusName(context, status!),
+            () async {
+              final v = await choose(context, l('状态', 'Status'), {
+                'all': l('全部', 'All'),
+                for (var i = 0; i < 8; i++) '$i': statusName(context, i),
+              });
+              if (mounted && v != null)
+                setState(() => status = int.tryParse(v));
+            },
+            status != null,
+          ),
+          chip(
+            type == null ? l('设备', 'Device') : typeName(context, type!),
+            () async {
+              final v = await choose(context, l('设备类型', 'Device type'), {
+                '': l('全部', 'All'),
+                for (final k in [
+                  'phone',
+                  'tablet',
+                  'computer',
+                  'other',
+                  ...templates(store, 'type'),
+                ])
+                  k: typeName(context, k),
+              });
+              if (mounted && v != null)
+                setState(() => type = v.isEmpty ? null : v);
+            },
+            type != null,
+          ),
+          chip(
+            start == null
+                ? l('接机日期', 'Date')
+                : '${dateLabel(start!.toIso8601String())} – ${dateLabel(end!.toIso8601String())}',
+            () async {
+              final a = await pickDate(
+                context,
+                initial: start ?? DateTime.now(),
+              );
+              if (!mounted || a == null) return;
+              final b = await pickDate(context, initial: end ?? a);
+              if (mounted && b != null)
+                setState(() {
+                  start = a.isBefore(b) ? a : b;
+                  end = a.isBefore(b) ? b : a;
+                });
+            },
+            start != null,
+          ),
+          chip(sorts[sort]!, () async {
+            final v = await choose(context, l('排序', 'Sort'), sorts);
+            if (v != null && mounted) setState(() => sort = v);
+          }, sort != 'updated'),
+          FilterChip(
+            label: Text(l('仅逾期', 'Overdue')),
+            selected: lateOnly,
+            onSelected: (v) => setState(() {
+              lateOnly = v;
+              archived = false;
+            }),
+          ),
+          const SizedBox(width: 6),
+          FilterChip(
+            label: Text(l('已归档', 'Archived')),
+            selected: archived,
+            onSelected: (v) => setState(() {
+              archived = v;
+              lateOnly = false;
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext c) {
+    final titles = [l('工单', 'Tickets'), l('客户', 'Clients'), l('设备', 'Devices')];
+    final kind = tab == 1 ? 'customer' : 'device';
+    final q = input.text.trim().toLowerCase();
+    final rows = tab == 0
+        ? store.find(
+            search: q,
+            status: status,
+            deviceType: type,
+            start: start,
+            end: end,
+            late: lateOnly,
+            archived: archived ? true : null,
+            sort: sort,
+            limit: limit + 1,
+          )
+        : store.directory(kind, search: q, limit: limit + 1);
+    return CustomScrollView(
+      key: ValueKey(tab),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(17, 16, 17, 12),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l('记录', 'Records'),
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (tab != 0)
+                      IconButton(
+                        tooltip: l('新增资料', 'Add record'),
+                        onPressed: () =>
+                            push(c, _ContactForm(store: store, kind: kind)),
+                        icon: const Icon(Icons.add_circle_outline),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SegmentedButton<int>(
+                  segments: [
+                    for (int i = 0; i < 3; i++)
+                      ButtonSegment(value: i, label: Text(titles[i])),
+                  ],
+                  selected: {tab},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (value) => setState(() {
+                    tab = value.first;
+                    limit = 50;
+                    input.clear();
+                  }),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: input,
+                  autofocus: widget.focus && tab == 0,
+                  decoration: InputDecoration(
+                    fillColor: Theme.of(c).colorScheme.surface,
+                    hintText: tab == 0
+                        ? l('工单号、客户、设备或电话', 'Ticket, client, device or phone')
+                        : l('搜索资料', 'Search records'),
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: q.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: l('清除', 'Clear'),
+                            onPressed: reset,
+                            icon: const Icon(Icons.clear),
+                          ),
+                  ),
+                  onChanged: (_) => setState(() => limit = 50),
+                ),
+                if (tab == 0) ...[const SizedBox(height: 6), filters()],
+                if (rows.isEmpty) ...[
+                  const SizedBox(height: 36),
+                  const Icon(Icons.manage_search, size: 48),
+                  const SizedBox(height: 12),
+                  Text(
+                    l('没有匹配的记录', 'No matching records'),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (q.isNotEmpty || filtering)
+                    TextButton(
+                      onPressed: reset,
+                      child: Text(l('清除搜索和筛选', 'Clear search and filters')),
+                    )
+                  else if (tab != 0)
+                    TextButton(
+                      onPressed: () =>
+                          push(c, _ContactForm(store: store, kind: kind)),
+                      child: Text(l('新增资料', 'Add record')),
+                    ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(17, 0, 17, 20),
+          sliver: SliverList.builder(
+            itemCount: rows.length > limit ? limit + 1 : rows.length,
+            itemBuilder: (c, i) {
+              if (i == limit)
+                return TextButton(
+                  onPressed: () => setState(() => limit += 50),
+                  child: Text(l('加载更多', 'Load more')),
+                );
+              final row = rows[i];
+              return tab == 0
+                  ? _ticket(c, store, row)
+                  : Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: panel(c, [
+                        ListTile(
+                          leading: Icon(
+                            tab == 1
+                                ? Icons.person_outline_rounded
+                                : Icons.devices_outlined,
+                          ),
+                          title: Text(_contactLabel(c, store, row, kind)),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => push(
+                            c,
+                            _ContactHistory(
+                              store: store,
+                              kind: kind,
+                              id: row.s('id'),
+                            ),
+                          ),
+                        ),
+                      ], padding: 0),
+                    );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
