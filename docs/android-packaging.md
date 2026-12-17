@@ -27,6 +27,7 @@
 ### 验收与恢复
 
 - 仅接受目标工作流、应用及 main 分支的成功签名 AAB 任务。新触发的任务额外核对提交 SHA。按 GitHub 提供的归档 SHA-256 校验分段下载，使用 bundletool、jarsigner、本地证书和逐文件摘要检查包名、版本、正式签名与文件完整性。
+- 下载 AAB 的 ZIP 归档前，脚本用 `gh api --help` 检测本机是否支持 `--allow-escape-sequences`。支持时只对归档分段启用该选项，避免 GitHub CLI 将二进制内容误判为终端控制字符。脚本直接接收这些字节，不输出到终端。旧版 CLI 沿用原参数。若此前因此中断，使用原运行编号和版本执行 `--resume` 即可重新下载验收。
 - 通过后在 `apps/<项目>/artifacts/android-release-<版本>-<构建号>-run<运行ID>-<尝试号>/` 保存 AAB、`verification.json` 和 `SHA256SUMS.txt`。报告记录签名工具警告。验证不包含真机安装或商店处理。
 - 退出码 0 表示检查就绪或任务成功，2 表示检查存在待办或参数无效，1 表示执行失败。遇到网络中断或未收到运行链接时先核对 GitHub Actions，再用同一运行 ID 和预期版本继续。脚本不会自行重试触发、强推或覆盖交付物。写入凭据中断可在核实本地签名后重跑首次接入，补齐尚缺的项。
 - 离线测试命令为 `python3 -B -m unittest discover -s .github/scripts/android_release -t .github/scripts`。测试使用临时 Git 仓库和合成凭据，模拟所有远端写操作。

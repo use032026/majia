@@ -10,6 +10,7 @@ import re
 import subprocess
 import time
 import zipfile
+from functools import cached_property
 from pathlib import Path
 
 WORKFLOW = "android-package.yml"
@@ -123,16 +124,23 @@ class Actions:
             raise ValueError(f"找不到唯一有效的产物 {name}")
         return run, matches[0]
 
+    @cached_property
+    def _archive_flags(self):
+        # gh can reject escape bytes even on a pipe. Only opt in for captured ZIPs.
+        flag = "--allow-escape-sequences"
+        return (flag,) if flag.encode() in gh("api", "--help").split() else ()
+
     def download(self, artifact, output: Path):
         size, digest = artifact["size_in_bytes"], artifact.get("digest") or ""
         if not (0 < size <= 512 * 1024**2 and re.fullmatch("sha256:[0-9a-f]{64}", digest)):
             raise ValueError("归档缺少可核验的 SHA-256 或超出大小限制")
         endpoint = f"actions/artifacts/{int(artifact['id'])}/zip"
+        flags = self._archive_flags
         chunk = 4 * 1024**2
 
         def section(start):
             end = min(size, start + chunk) - 1
-            data = self.get(endpoint, "-H", f"Range: bytes={start}-{end}", timeout=240)
+            data = self.get(endpoint, *flags, "-H", f"Range: bytes={start}-{end}", timeout=240)
             if len(data) != end - start + 1:
                 raise ValueError("归档分段大小不正确，请用 --resume 重试")
             return data

@@ -87,7 +87,55 @@ class ActionsTests(unittest.TestCase):
         self.assertEqual(self.actions.wait(42, "demo", "abc"), (run, artifact))
         self.actions.api.assert_any_call("actions/runs/42/attempts/2/jobs")
 
-    def test_download_checks_digest_and_single_aab(self):
+    def test_download_binary_ranges_without_changing_json_requests(self):
+        flag = "--allow-escape-sequences"
+        endpoint = "repos/sample/repo/actions/artifacts/99/zip"
+        chunk = 4 * 1024**2
+        payload = b"x" * chunk + b"\x00\xff\x1b[31m"
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as zipped:
+            zipped.writestr("app-release.aab", payload)
+        raw = stream.getvalue()
+        item = dict(id=99, size_in_bytes=len(raw), digest="sha256:" + hashlib.sha256(raw).hexdigest())
+
+        def respond(*args, timeout=60):
+            if args == ("api", "--help"):
+                return b"  --allow-escape-sequences   Allow printing terminal escape sequences"
+            if args == ("api", "repos/sample/repo/branches/main"):
+                return b'{"commit":{"sha":"abc"}}'
+            self.assertEqual(args[:2], ("api", endpoint))
+            header = args[args.index("-H") + 1]
+            start, end = map(int, header.removeprefix("Range: bytes=").split("-"))
+            data = raw[start:end + 1]
+            if b"\x1b[" in data and flag not in args:
+                raise ValueError("the response contains terminal escape sequences")
+            return data
+
+        self.gh.side_effect = respond
+        with tempfile.TemporaryDirectory() as temp, patch.object(cloud.time, "sleep"):
+            output = Path(temp) / "verified.aab"
+            self.actions.download(item, output)
+            self.assertEqual(output.read_bytes(), payload)
+        self.assertEqual(self.actions.main_sha(), "abc")
+        self.assertCountEqual(self.gh.call_args_list, [
+            call("api", "--help"),
+            call("api", endpoint, flag, "-H", f"Range: bytes=0-{chunk - 1}", timeout=240),
+            call("api", endpoint, flag, "-H", f"Range: bytes={chunk}-{len(raw) - 1}", timeout=240),
+            call("api", "repos/sample/repo/branches/main", timeout=45),
+        ])
+
+    def test_truncated_range_never_writes_aab(self):
+        self.gh.side_effect = [b"--allow-escape-sequences", b"ab"]
+        item = dict(id=99, size_in_bytes=3, digest="sha256:" + hashlib.sha256(b"abc").hexdigest())
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "verified.aab"
+            with self.assertRaisesRegex(ValueError, "分段大小"):
+                self.actions.download(item, output)
+            self.assertFalse(output.exists())
+
+    def test_legacy_gh_checks_digest_and_single_aab(self):
+        self.gh.return_value = b"Usage: gh api"
+
         def archive(*names):
             stream = io.BytesIO()
             with zipfile.ZipFile(stream, "w") as zipped:
@@ -108,3 +156,6 @@ class ActionsTests(unittest.TestCase):
             self.assertFalse(output.exists())
             self.actions.download(valid, output)
             self.assertEqual(output.read_bytes(), b"payload")
+            self.actions.get.assert_called_with("actions/artifacts/99/zip", "-H",
+                                                f"Range: bytes=0-{valid['size_in_bytes'] - 1}", timeout=240)
+            self.gh.assert_called_once_with("api", "--help")
