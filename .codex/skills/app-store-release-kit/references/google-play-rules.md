@@ -18,7 +18,8 @@ Official sources:
 - Feature graphic: required, exactly 1,024 x 500, JPEG or 24-bit PNG without alpha.
 - Screenshots: at least two across supported device types and at most eight per device
   type. Use JPEG or 24-bit PNG without alpha. Each dimension must be between 320 and
-  3,840 pixels, and the longest side must not exceed twice the shortest side.
+  3,840 pixels. For standard phone and tablet screenshots, the longest side must
+  not exceed 2.3 times the shortest side.
 - For apps, Google recommends at least four high-resolution screenshots: at least
   1,080 pixels, using 9:16 portrait or 16:9 landscape.
 

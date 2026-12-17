@@ -338,6 +338,11 @@ def recommended_play_shape(size: tuple[int, int]) -> bool:
     return min(size) >= 1080 and (width * 16 == height * 9 or width * 9 == height * 16)
 
 
+def accepted_play_shape(size: tuple[int, int]) -> bool:
+    shortest, longest = sorted(size)
+    return 320 <= shortest <= longest <= 3840 and longest * 10 <= shortest * 23
+
+
 def validate_google_play_assets(root: Path, findings: list[Finding]) -> None:
     final_root = root / "artifacts/google-play-listing/final"
     paths = image_files(final_root)
@@ -367,8 +372,7 @@ def validate_google_play_assets(root: Path, findings: list[Finding]) -> None:
                 groups.setdefault(play_group(path, final_root), []).append((path, size))
                 if has_alpha(image) or image.mode != "RGB":
                     add(findings, "ERROR", "play_screenshots.mode", f"Screenshot must be 24-bit RGB without alpha; mode={image.mode}", path)
-                shortest, longest = min(size), max(size)
-                if shortest < 320 or longest > 3840 or longest > shortest * 2:
+                if not accepted_play_shape(size):
                     add(findings, "ERROR", "play_screenshots.dimensions", f"Invalid Google Play screenshot dimensions: {size[0]}x{size[1]}", path)
         except Exception as error:
             add(findings, "ERROR", "play_screenshots.read", f"Cannot read screenshot: {error}", path)

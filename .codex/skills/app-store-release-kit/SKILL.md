@@ -1,6 +1,6 @@
 ---
 name: app-store-release-kit
-description: Generate or refresh one app's App Store and Google Play screenshots, shared English listing copy, bilingual Chinese-English static website, and bilingual HTML privacy policy from repository evidence. Use for repeatable release-material work in an apps directory; do not use for uploading, publishing, or submitting without an explicit request.
+description: Assemble an app's iOS and Android review materials on the Desktop by project name or path. Use for 整理审核材料、桌面提审资料, or for generating and refreshing App Store and Google Play screenshots, listing copy, a bilingual website, and privacy policy from repository evidence.
 ---
 
 # App Store Release Kit
@@ -8,6 +8,10 @@ description: Generate or refresh one app's App Store and Google Play screenshots
 Build a reviewable iOS and Android release-material package for exactly one target
 app. Treat the target app's implementation as the source of truth; sibling apps
 provide layout examples only.
+
+For a request to organize desktop review materials for a named project, use the
+[desktop review workflow](references/desktop-review.md). For requests to create
+or refresh the underlying store assets and website, continue below.
 
 ## Boundaries
 
