@@ -318,6 +318,45 @@ void main() {
   );
 
   testWidgets(
+    'A system interruption preserves input but backgrounding locks the app',
+    (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        channel,
+        (call) async => call.method == 'unlock',
+      );
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      store.configure({'onboarded': true, 'lock': true});
+      await launch(tester);
+      await press(tester, 'Unlock XJDFX');
+      await settings(tester);
+      await press(tester, 'Shop profile');
+      await tester.enterText(find.byType(TextFormField).first, 'Repair desk');
+
+      final transition = tester.binding.handleAppLifecycleStateChanged;
+      transition(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(find.text('Repair desk'), findsOneWidget);
+      transition(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text('Repair desk'), findsOneWidget);
+      expect(find.text('Unlock XJDFX'), findsNothing);
+
+      transition(AppLifecycleState.inactive);
+      transition(AppLifecycleState.hidden);
+      transition(AppLifecycleState.paused);
+      transition(AppLifecycleState.hidden);
+      transition(AppLifecycleState.inactive);
+      transition(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text('Unlock XJDFX'), findsOneWidget);
+      expect(find.byType(ShopPage), findsNothing);
+      expect(find.text('Repair desk'), findsNothing);
+      await finish(tester);
+    },
+  );
+
+  testWidgets(
     'Delayed authentication from before background cannot unlock a new session',
     (tester) async {
       final messenger = tester.binding.defaultBinaryMessenger;
