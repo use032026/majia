@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'privacy_policy.dart';
 import 'store.dart';
 import 'ui.dart';
 import 'settings.dart';
@@ -304,7 +305,16 @@ class Welcome extends StatelessWidget {
       ),
       bottomNavigationBar: actionBar(
         c,
-        primary(replay ? l('完成', 'Done') : l('进入工作台', 'Get started'), enter),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            primary(
+              replay ? l('完成', 'Done') : l('进入工作台', 'Get started'),
+              enter,
+            ),
+            const PrivacyPolicyButton(),
+          ],
+        ),
       ),
     );
   }

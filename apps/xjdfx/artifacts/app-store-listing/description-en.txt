@@ -1,0 +1,19 @@
+When a customer asks whether a device is ready, the answer is in the repair ticket. XJDFX keeps the reported fault, inspection notes, parts, payments and pickup details together on your device.
+
+Start at the counter
+Choose the device type and describe the problem. Add a customer name, scan a serial number or note the accessories that came in with the device. If another job interrupts you, pick up the saved draft later.
+
+See what needs attention
+Check which repairs are awaiting approval, waiting for parts or ready for pickup. Open a ticket to change its status, add a work note or set a local reminder. Take photos at different stages and mark the area that needs attention.
+
+Explain the estimate
+List parts, supplies and labor. Record a deposit and see the remaining balance as you add payments or adjust the final amount. XJDFX records payments without processing them.
+
+Prepare for pickup
+Preview the intake form, estimate or handover document. Choose which customer details, device identifiers and photos to include. Internal notes and costs stay off those documents. Save a PDF or a long image, share it or print a copy.
+
+Find past work
+Search by ticket, customer or device when a repair comes back. Check the history and warranty notes, or archive a completed job.
+
+Keep your records on your device
+No account is required. The app offers an optional device lock, English and Simplified Chinese, and light and dark themes. Records do not sync automatically. Before changing devices, save a full ZIP backup in a secure location. Backup files are unencrypted.

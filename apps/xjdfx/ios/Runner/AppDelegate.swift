@@ -67,6 +67,15 @@ import SQLite3
         var options = URLResourceValues()
         options.isExcludedFromBackup = true
         do { try url.setResourceValues(options); result(true) } catch { result(false) }
+      case "openPrivacyPolicy":
+        guard let link = args["url"] as? String,
+              link == "https://xdjfx1.com/privacy.html?lang=zh" ||
+              link == "https://xdjfx1.com/privacy.html?lang=en",
+              let url = URL(string: link) else {
+          result(false)
+          return
+        }
+        UIApplication.shared.open(url, options: [:], completionHandler: finish)
       default: result(FlutterMethodNotImplemented)
       }
     }

@@ -1,0 +1,1 @@
+technician,workshop,service,estimate,parts,labor,deposit,warranty,device,maintenance,receipt,offline

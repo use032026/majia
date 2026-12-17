@@ -1,0 +1,20 @@
+""
+00:00 +0: (setUpAll)
+00:02 +1: Repair tickets in en
+XJDFX-PREVIEW en-desk
+XJDFX-PREVIEW en-detail
+XJDFX-PREVIEW en-costs
+XJDFX-PREVIEW en-quote
+XJDFX-PREVIEW en-export
+XJDFX-PREVIEW en-records
+XJDFX-PREVIEW en-settings
+XJDFX-FINISH en
+00:20 +2: Repair tickets in zh
+XJDFX-PREVIEW zh-desk
+XJDFX-PREVIEW zh-detail
+XJDFX-PREVIEW zh-costs
+XJDFX-PREVIEW zh-quote
+XJDFX-PREVIEW zh-export
+XJDFX-PREVIEW zh-records
+XJDFX-PREVIEW zh-settings
+XJDFX-FINISH zh

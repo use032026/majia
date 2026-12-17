@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Track repairs from intake to pickup. Record charges and deposits, prepare estimates and find past repairs on your device.">
+  <title>XJDFX · Repair tickets for independent technicians</title>
+  <link rel="icon" href="assets/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-title-en="XJDFX · Repair tickets for independent technicians" data-title-zh="XJDFX · 个人维修师的本机工单"
+      data-description-en="Track repairs from intake to pickup. Record charges and deposits, prepare estimates and find past repairs on your device." data-description-zh="从接机到交付，在本机跟进维修进度、登记费用和订金、生成报价单并回查维修记录。">
+<header class="site-header">
+  <a class="brand" href="index.html" data-local-page><img src="assets/app-icon.png" width="42" height="42" alt="">XJDFX</a>
+  <nav><a href="#workflow"><span data-lang="en">Workflow</span><span data-lang="zh" lang="zh-Hans">维修流程</span></a><a href="privacy.html" data-local-page><span data-lang="en">Privacy</span><span data-lang="zh" lang="zh-Hans">隐私政策</span></a><a href="mailto:RossottoTarley512@outlook.com"><span data-lang="en">Support</span><span data-lang="zh" lang="zh-Hans">联系支持</span></a></nav>
+  <div class="language-switch" role="group" aria-label="Language / 语言">
+    <button type="button" data-language-option="en" lang="en">EN</button>
+    <button type="button" data-language-option="zh" lang="zh-Hans">中文</button>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="intro">
+      <p class="eyebrow"><span data-lang="en">For repair technicians</span><span data-lang="zh" lang="zh-Hans">为个人维修师设计</span></p>
+      <h1><span data-lang="en">From intake<br>to <em>pickup.</em></span><span data-lang="zh" lang="zh-Hans">从接机<br>到<em>交付。</em></span></h1>
+      <p class="lede"><span data-lang="en">Keep the fault, the fix and the balance on one repair ticket. See which devices need parts and which are ready to go.</span><span data-lang="zh" lang="zh-Hans">故障、维修方案和待收金额，都记在同一张工单上。打开工作台，就知道哪些设备还在等配件，哪些可以通知客户取机。</span></p>
+      <a class="button" href="#workflow"><span data-lang="en">Explore a repair</span><span data-lang="zh" lang="zh-Hans">查看维修流程</span><span aria-hidden="true">↓</span></a>
+      <p class="platform">iPhone &nbsp; / &nbsp; iPad &nbsp; / &nbsp; Android</p>
+    </div>
+    <div class="blueprint">
+      <div class="grid" aria-hidden="true"></div>
+      <img data-lang="en" width="1206" height="2622" src="assets/en-desk.png" alt="XJDFX desk with four active jobs by repair stage">
+      <img data-lang="zh" width="1206" height="2622" src="assets/zh-desk.png" alt="XJDFX 工作台，按维修阶段列出四张待处理工单">
+    </div>
+  </section>
+  <section class="walkthrough" id="workflow">
+    <div class="explain">
+      <p class="eyebrow"><span data-lang="en">A battery replacement</span><span data-lang="zh" lang="zh-Hans">一次电池更换</span></p>
+      <h2><span data-lang="en">One ticket, step by step.</span><span data-lang="zh" lang="zh-Hans">一张工单，跟进全程。</span></h2>
+      <button type="button" data-scene="detail" aria-expanded="true" aria-controls="step-detail">
+        <span class="num">01</span><span data-lang="en">Record the issue</span><span data-lang="zh" lang="zh-Hans">记录故障</span><span aria-hidden="true" class="toggle"></span>
+      </button>
+      <p id="step-detail" class="step"><span data-lang="en">Start with “Battery drains quickly.” Add the device and a due date. Attach photos or set a reminder to follow up.</span><span data-lang="zh" lang="zh-Hans">先记下“电池耗电过快”，再补充设备资料和预计完成时间。可以附上照片，或设置跟进提醒。</span></p>
+      <button type="button" data-scene="costs" aria-expanded="false" aria-controls="step-costs">
+        <span class="num">02</span><span data-lang="en">Check the balance</span><span data-lang="zh" lang="zh-Hans">核对金额</span><span aria-hidden="true" class="toggle"></span>
+      </button>
+      <p id="step-costs" class="step" hidden><span data-lang="en">A ¥160 battery and ¥60 for installation come to ¥220. After a ¥50 deposit, the ticket shows ¥170 due. XJDFX records payments without processing them.</span><span data-lang="zh" lang="zh-Hans">电池 160 元，安装工时 60 元，合计 220 元。扣除已收的 50 元订金，工单显示待收 170 元。应用只记录金额，不代收款。</span></p>
+      <button type="button" data-scene="quote" aria-expanded="false" aria-controls="step-quote">
+        <span class="num">03</span><span data-lang="en">Share the estimate</span><span data-lang="zh" lang="zh-Hans">发送报价单</span><span aria-hidden="true" class="toggle"></span>
+      </button>
+      <p id="step-quote" class="step" hidden><span data-lang="en">Preview the customer copy. Select the details to include, then save a PDF, share an image or print the estimate. Internal costs stay off the document.</span><span data-lang="zh" lang="zh-Hans">先预览客户将看到的报价单，选择要包含的资料，再保存 PDF、分享长图或打印。内部成本不会出现在单据上。</span></p>
+    </div>
+    <div class="demo">
+      <div data-screen="detail">
+        <img data-lang="en" src="assets/en-detail.png" width="1206" height="2622" alt="XJDFX · Record the issue">
+        <img data-lang="zh" src="assets/zh-detail.png" width="1206" height="2622" alt="XJDFX · 记录故障">
+      </div>
+      <div data-screen="costs" hidden>
+        <img data-lang="en" src="assets/en-costs.png" width="1206" height="2622" alt="XJDFX · Check the balance">
+        <img data-lang="zh" src="assets/zh-costs.png" width="1206" height="2622" alt="XJDFX · 核对金额">
+      </div>
+      <div data-screen="quote" hidden>
+        <img data-lang="en" src="assets/en-quote.png" width="1206" height="2622" alt="XJDFX · Share the estimate">
+        <img data-lang="zh" src="assets/zh-quote.png" width="1206" height="2622" alt="XJDFX · 发送报价单">
+      </div>
+    </div>
+  </section>
+  <section class="care">
+    <h2><span data-lang="en">Your records stay on your device.</span><span data-lang="zh" lang="zh-Hans">维修资料保存在本机。</span></h2>
+    <div>
+      <p><span data-lang="en">No account is required. Search by ticket, customer or device. You can mask phone numbers and use your device’s authentication to lock the app.</span><span data-lang="zh" lang="zh-Hans">无需注册，可按工单、客户或设备回查。你可以隐藏部分电话号码，也可以开启应用锁，通过系统验证后再打开应用。</span></p>
+      <p><span data-lang="en">Before switching devices, save a full ZIP backup somewhere secure. It is unencrypted and can include original photos and private notes.</span><span data-lang="zh" lang="zh-Hans">换机前，请把完整 ZIP 备份存到安全位置。备份未经加密，可能包含照片原图和内部备注。</span></p>
+      <a href="privacy.html" data-local-page><span data-lang="en">Read the privacy policy</span><span data-lang="zh" lang="zh-Hans">阅读隐私政策</span> →</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div>XJDFX · <span data-lang="en">Independent developer</span><span data-lang="zh" lang="zh-Hans">独立开发者</span></div>
+  <a href="privacy.html" data-local-page><span data-lang="en">Privacy policy</span><span data-lang="zh" lang="zh-Hans">隐私政策</span></a>
+  <a href="mailto:RossottoTarley512@outlook.com">RossottoTarley512@outlook.com</a>
+</footer>
+</body>
+</html>

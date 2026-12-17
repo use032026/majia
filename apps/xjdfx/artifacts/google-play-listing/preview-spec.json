@@ -1,0 +1,188 @@
+{
+  "schema_version": 2,
+  "store": "google_play",
+  "app_name": "XJDFX",
+  "qa_dir": "qa",
+  "defaults": {
+    "background_top": "#2256DF",
+    "background_bottom": "#112987",
+    "text_color": "#FFFFFF",
+    "muted_text_color": "#E2EFFF"
+  },
+  "items": [
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-desk.png",
+      "output": "final/en-US/phone/01-desk.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Open repairs",
+      "subheadline": "See which jobs need attention.",
+      "background_top": "#204FE2",
+      "background_bottom": "#102A89"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-records.png",
+      "output": "final/en-US/phone/02-records.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Repair history",
+      "subheadline": "Find jobs by ticket, customer or device.",
+      "background_top": "#143E84",
+      "background_bottom": "#076577"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-costs.png",
+      "output": "final/en-US/phone/03-costs.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Balance due",
+      "subheadline": "Track parts, labor and deposits.",
+      "background_top": "#075762",
+      "background_bottom": "#08345B"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-quote.png",
+      "output": "final/en-US/phone/04-quote.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Clear estimates",
+      "subheadline": "Choose what your customer sees.",
+      "background_top": "#244AD2",
+      "background_bottom": "#162D80"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-settings.png",
+      "output": "final/en-US/phone/05-settings.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Privacy controls",
+      "subheadline": "Mask numbers or lock the app.",
+      "background_top": "#172B51",
+      "background_bottom": "#080F24"
+    },
+    {
+      "kind": "feature_graphic",
+      "locale": "en-US",
+      "output": "final/feature-graphic-en.png",
+      "size": [
+        1024,
+        500
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Repair tickets",
+      "muted_text_color": "#A8FFE7"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-CN",
+      "source": "source/zh-desk.png",
+      "output": "final/zh-CN/phone/01-desk.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "查看待办工单",
+      "subheadline": "等配件、待确认、待取机，进度一目了然。",
+      "background_top": "#204FE2",
+      "background_bottom": "#102A89"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-CN",
+      "source": "source/zh-records.png",
+      "output": "final/zh-CN/phone/02-records.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "回查维修记录",
+      "subheadline": "按工单、客户或设备查找。",
+      "background_top": "#143E84",
+      "background_bottom": "#076577"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-CN",
+      "source": "source/zh-costs.png",
+      "output": "final/zh-CN/phone/03-costs.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "核对待收金额",
+      "subheadline": "配件、人工和订金，分项记录。",
+      "background_top": "#075762",
+      "background_bottom": "#08345B"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-CN",
+      "source": "source/zh-quote.png",
+      "output": "final/zh-CN/phone/04-quote.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "预览报价单",
+      "subheadline": "发送前，选好要显示的客户资料。",
+      "background_top": "#244AD2",
+      "background_bottom": "#162D80"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-CN",
+      "source": "source/zh-settings.png",
+      "output": "final/zh-CN/phone/05-settings.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "保护客户资料",
+      "subheadline": "隐藏部分电话号码，按需开启应用锁。",
+      "background_top": "#172B51",
+      "background_bottom": "#080F24"
+    },
+    {
+      "kind": "feature_graphic",
+      "locale": "zh-CN",
+      "output": "final/feature-graphic-zh.png",
+      "size": [
+        1024,
+        500
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "维修工单",
+      "muted_text_color": "#A8FFE7"
+    }
+  ]
+}

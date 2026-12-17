@@ -1,0 +1,465 @@
+{
+  "schema_version": 2,
+  "store": "app_store",
+  "app_name": "XJDFX",
+  "qa_dir": "qa",
+  "defaults": {
+    "background_top": "#2256DF",
+    "background_bottom": "#112987",
+    "text_color": "#FFFFFF",
+    "muted_text_color": "#E2EFFF"
+  },
+  "items": [
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone/en-desk.png",
+      "output": "final/en-US/iphone/01-desk.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Open repairs",
+      "subheadline": "See which jobs need attention.",
+      "background_top": "#204FE2",
+      "background_bottom": "#102A89"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone/en-detail.png",
+      "output": "final/en-US/iphone/02-detail.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Job details",
+      "subheadline": "Check the fault and set a reminder.",
+      "background_top": "#143E84",
+      "background_bottom": "#076577"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone/en-costs.png",
+      "output": "final/en-US/iphone/03-costs.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Balance due",
+      "subheadline": "Track parts, labor and deposits.",
+      "background_top": "#075762",
+      "background_bottom": "#08345B"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone/en-quote.png",
+      "output": "final/en-US/iphone/04-quote.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Clear estimates",
+      "subheadline": "Choose what your customer sees.",
+      "background_top": "#244AD2",
+      "background_bottom": "#162D80"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone/en-settings.png",
+      "output": "final/en-US/iphone/05-settings.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Privacy controls",
+      "subheadline": "Mask numbers or lock the app.",
+      "background_top": "#172B51",
+      "background_bottom": "#080F24"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone-large/en-desk.png",
+      "output": "final/en-US/iphone-large/01-desk.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Open repairs",
+      "subheadline": "See which jobs need attention.",
+      "background_top": "#204FE2",
+      "background_bottom": "#102A89"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone-large/en-detail.png",
+      "output": "final/en-US/iphone-large/02-detail.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Job details",
+      "subheadline": "Check the fault and set a reminder.",
+      "background_top": "#143E84",
+      "background_bottom": "#076577"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone-large/en-costs.png",
+      "output": "final/en-US/iphone-large/03-costs.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Balance due",
+      "subheadline": "Track parts, labor and deposits.",
+      "background_top": "#075762",
+      "background_bottom": "#08345B"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone-large/en-quote.png",
+      "output": "final/en-US/iphone-large/04-quote.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Clear estimates",
+      "subheadline": "Choose what your customer sees.",
+      "background_top": "#244AD2",
+      "background_bottom": "#162D80"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/iphone-large/en-settings.png",
+      "output": "final/en-US/iphone-large/05-settings.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Privacy controls",
+      "subheadline": "Mask numbers or lock the app.",
+      "background_top": "#172B51",
+      "background_bottom": "#080F24"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/ipad/en-desk.png",
+      "output": "final/en-US/ipad/01-desk.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Open repairs",
+      "subheadline": "See which jobs need attention.",
+      "background_top": "#204FE2",
+      "background_bottom": "#102A89"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/ipad/en-detail.png",
+      "output": "final/en-US/ipad/02-detail.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Job details",
+      "subheadline": "Check the fault and set a reminder.",
+      "background_top": "#143E84",
+      "background_bottom": "#076577"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/ipad/en-costs.png",
+      "output": "final/en-US/ipad/03-costs.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Balance due",
+      "subheadline": "Track parts, labor and deposits.",
+      "background_top": "#075762",
+      "background_bottom": "#08345B"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/ipad/en-quote.png",
+      "output": "final/en-US/ipad/04-quote.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Clear estimates",
+      "subheadline": "Choose what your customer sees.",
+      "background_top": "#244AD2",
+      "background_bottom": "#162D80"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/ipad/en-settings.png",
+      "output": "final/en-US/ipad/05-settings.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+      "headline": "Privacy controls",
+      "subheadline": "Mask numbers or lock the app.",
+      "background_top": "#172B51",
+      "background_bottom": "#080F24"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/iphone/zh-desk.png",
+      "output": "final/zh-Hans/iphone/01-desk.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "查看待办工单",
+      "subheadline": "等配件、待确认、待取机，进度一目了然。",
+      "background_top": "#204FE2",
+      "background_bottom": "#102A89"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/iphone/zh-detail.png",
+      "output": "final/zh-Hans/iphone/02-detail.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "跟进维修进度",
+      "subheadline": "查看故障描述，设置下次跟进提醒。",
+      "background_top": "#143E84",
+      "background_bottom": "#076577"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/iphone/zh-costs.png",
+      "output": "final/zh-Hans/iphone/03-costs.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "核对待收金额",
+      "subheadline": "配件、人工和订金，分项记录。",
+      "background_top": "#075762",
+      "background_bottom": "#08345B"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/iphone/zh-quote.png",
+      "output": "final/zh-Hans/iphone/04-quote.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "预览报价单",
+      "subheadline": "发送前，选好要显示的客户资料。",
+      "background_top": "#244AD2",
+      "background_bottom": "#162D80"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/iphone/zh-settings.png",
+      "output": "final/zh-Hans/iphone/05-settings.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "保护客户资料",
+      "subheadline": "隐藏部分电话号码，按需开启应用锁。",
+      "background_top": "#172B51",
+      "background_bottom": "#080F24"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/iphone-large/zh-desk.png",
+      "output": "final/zh-Hans/iphone-large/01-desk.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "查看待办工单",
+      "subheadline": "等配件、待确认、待取机，进度一目了然。",
+      "background_top": "#204FE2",
+      "background_bottom": "#102A89"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/iphone-large/zh-detail.png",
+      "output": "final/zh-Hans/iphone-large/02-detail.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "跟进维修进度",
+      "subheadline": "查看故障描述，设置下次跟进提醒。",
+      "background_top": "#143E84",
+      "background_bottom": "#076577"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/iphone-large/zh-costs.png",
+      "output": "final/zh-Hans/iphone-large/03-costs.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "核对待收金额",
+      "subheadline": "配件、人工和订金，分项记录。",
+      "background_top": "#075762",
+      "background_bottom": "#08345B"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/iphone-large/zh-quote.png",
+      "output": "final/zh-Hans/iphone-large/04-quote.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "预览报价单",
+      "subheadline": "发送前，选好要显示的客户资料。",
+      "background_top": "#244AD2",
+      "background_bottom": "#162D80"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/iphone-large/zh-settings.png",
+      "output": "final/zh-Hans/iphone-large/05-settings.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "保护客户资料",
+      "subheadline": "隐藏部分电话号码，按需开启应用锁。",
+      "background_top": "#172B51",
+      "background_bottom": "#080F24"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/ipad/zh-desk.png",
+      "output": "final/zh-Hans/ipad/01-desk.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "查看待办工单",
+      "subheadline": "等配件、待确认、待取机，进度一目了然。",
+      "background_top": "#204FE2",
+      "background_bottom": "#102A89"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/ipad/zh-detail.png",
+      "output": "final/zh-Hans/ipad/02-detail.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "跟进维修进度",
+      "subheadline": "查看故障描述，设置下次跟进提醒。",
+      "background_top": "#143E84",
+      "background_bottom": "#076577"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/ipad/zh-costs.png",
+      "output": "final/zh-Hans/ipad/03-costs.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "核对待收金额",
+      "subheadline": "配件、人工和订金，分项记录。",
+      "background_top": "#075762",
+      "background_bottom": "#08345B"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/ipad/zh-quote.png",
+      "output": "final/zh-Hans/ipad/04-quote.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "预览报价单",
+      "subheadline": "发送前，选好要显示的客户资料。",
+      "background_top": "#244AD2",
+      "background_bottom": "#162D80"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/ipad/zh-settings.png",
+      "output": "final/zh-Hans/ipad/05-settings.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "保护客户资料",
+      "subheadline": "隐藏部分电话号码，按需开启应用锁。",
+      "background_top": "#172B51",
+      "background_bottom": "#080F24"
+    }
+  ],
+  "icon": "../../website/assets/app-icon.png"
+}

@@ -1,0 +1,117 @@
+{
+  "android": {
+    "manifests": [
+      {
+        "application_label": null,
+        "package": null,
+        "path": "/Users/starburst/majia/apps/xjdfx/android/app/src/debug/AndroidManifest.xml",
+        "permissions": [
+          "android.permission.INTERNET"
+        ]
+      },
+      {
+        "application_label": "XJDFX",
+        "package": null,
+        "path": "/Users/starburst/majia/apps/xjdfx/android/app/src/main/AndroidManifest.xml",
+        "permissions": [
+          "android.permission.CAMERA",
+          "android.permission.POST_NOTIFICATIONS",
+          "android.permission.RECEIVE_BOOT_COMPLETED",
+          "android.permission.USE_BIOMETRIC",
+          "android.permission.USE_FINGERPRINT"
+        ]
+      },
+      {
+        "application_label": null,
+        "package": null,
+        "path": "/Users/starburst/majia/apps/xjdfx/android/app/src/profile/AndroidManifest.xml",
+        "permissions": [
+          "android.permission.INTERNET"
+        ]
+      },
+      {
+        "application_label": null,
+        "package": null,
+        "path": "/Users/starburst/majia/apps/xjdfx/android/app/src/release/AndroidManifest.xml",
+        "permissions": [
+          "android.permission.ACCESS_NETWORK_STATE",
+          "android.permission.INTERNET",
+          "com.google.android.gms.permission.AD_ID"
+        ]
+      }
+    ]
+  },
+  "app_root": "/Users/starburst/majia/apps/xjdfx",
+  "dependency_signals": {
+    "camera_or_photos": [
+      "image_picker"
+    ],
+    "local_storage": [
+      "archive"
+    ]
+  },
+  "generated_at": "2026-12-17T05:56:53.943846+00:00",
+  "ios": {
+    "bundle_identifiers": [
+      "com.xdjfx.lite",
+      "com.xdjfx.lite.RunnerTests"
+    ],
+    "info_plists": [
+      {
+        "display_name": "XJDFX",
+        "path": "/Users/starburst/majia/apps/xjdfx/ios/Runner/Info.plist",
+        "usage_descriptions": {
+          "NSCameraUsageDescription": "拍摄维修照片或扫描设备编号。Capture repair photos or scan a device code.",
+          "NSFaceIDUsageDescription": "解锁本机维修资料。Unlock local repair records.",
+          "NSPhotoLibraryUsageDescription": "选择工单照片。Select photos for a repair ticket."
+        }
+      }
+    ],
+    "privacy_manifests": [],
+    "targeted_device_families": [
+      "1,2"
+    ]
+  },
+  "network_host_evidence": [
+    {
+      "host": "xdjfx1.com",
+      "path": "android/app/src/main/kotlin/com/xdjfx/lite/MainActivity.kt"
+    },
+    {
+      "host": "xdjfx1.com",
+      "path": "ios/Runner/AppDelegate.swift"
+    },
+    {
+      "host": "xdjfx1.com",
+      "path": "lib/privacy_policy.dart"
+    }
+  ],
+  "network_hosts_observed": [
+    "xdjfx1.com"
+  ],
+  "pubspec": {
+    "dependencies": [
+      "archive",
+      "crypto",
+      "cupertino_icons",
+      "file_picker",
+      "flutter_localizations",
+      "image",
+      "image_picker",
+      "intl",
+      "mobile_scanner",
+      "path_provider",
+      "pdf",
+      "printing",
+      "share_plus",
+      "sqlite3",
+      "uuid"
+    ],
+    "description": "Offline repair tickets for independent repair technicians.",
+    "name": "xjdfx",
+    "path": "/Users/starburst/majia/apps/xjdfx/pubspec.yaml",
+    "version": "1.0.0+1"
+  },
+  "schema_version": 1,
+  "warning": "These are source signals, not verified privacy or product conclusions."
+}

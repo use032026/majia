@@ -1,0 +1,50 @@
+XJDFX · Full-resolution image and text checks
+PASS iphone | 14 distinct capture files | 1206x2622 | en + zh
+PASS iphone-large | 14 distinct capture files | 1320x2868 | en + zh
+PASS ipad | 14 distinct capture files | 2064x2752 | en + zh
+PASS phone | 14 distinct capture files | 1080x1920 | en + zh
+PASS artifacts/app-store-previews/final/en-US/iphone/01-desk.png | 1206x2622 RGB | source match source/iphone/en-desk.png
+PASS artifacts/app-store-previews/final/en-US/iphone/02-detail.png | 1206x2622 RGB | source match source/iphone/en-detail.png
+PASS artifacts/app-store-previews/final/en-US/iphone/03-costs.png | 1206x2622 RGB | source match source/iphone/en-costs.png
+PASS artifacts/app-store-previews/final/en-US/iphone/04-quote.png | 1206x2622 RGB | source match source/iphone/en-quote.png
+PASS artifacts/app-store-previews/final/en-US/iphone/05-settings.png | 1206x2622 RGB | source match source/iphone/en-settings.png
+PASS artifacts/app-store-previews/final/en-US/iphone-large/01-desk.png | 1320x2868 RGB | source match source/iphone-large/en-desk.png
+PASS artifacts/app-store-previews/final/en-US/iphone-large/02-detail.png | 1320x2868 RGB | source match source/iphone-large/en-detail.png
+PASS artifacts/app-store-previews/final/en-US/iphone-large/03-costs.png | 1320x2868 RGB | source match source/iphone-large/en-costs.png
+PASS artifacts/app-store-previews/final/en-US/iphone-large/04-quote.png | 1320x2868 RGB | source match source/iphone-large/en-quote.png
+PASS artifacts/app-store-previews/final/en-US/iphone-large/05-settings.png | 1320x2868 RGB | source match source/iphone-large/en-settings.png
+PASS artifacts/app-store-previews/final/en-US/ipad/01-desk.png | 2064x2752 RGB | source match source/ipad/en-desk.png
+PASS artifacts/app-store-previews/final/en-US/ipad/02-detail.png | 2064x2752 RGB | source match source/ipad/en-detail.png
+PASS artifacts/app-store-previews/final/en-US/ipad/03-costs.png | 2064x2752 RGB | source match source/ipad/en-costs.png
+PASS artifacts/app-store-previews/final/en-US/ipad/04-quote.png | 2064x2752 RGB | source match source/ipad/en-quote.png
+PASS artifacts/app-store-previews/final/en-US/ipad/05-settings.png | 2064x2752 RGB | source match source/ipad/en-settings.png
+PASS artifacts/app-store-previews/final/zh-Hans/iphone/01-desk.png | 1206x2622 RGB | source match source/iphone/zh-desk.png
+PASS artifacts/app-store-previews/final/zh-Hans/iphone/02-detail.png | 1206x2622 RGB | source match source/iphone/zh-detail.png
+PASS artifacts/app-store-previews/final/zh-Hans/iphone/03-costs.png | 1206x2622 RGB | source match source/iphone/zh-costs.png
+PASS artifacts/app-store-previews/final/zh-Hans/iphone/04-quote.png | 1206x2622 RGB | source match source/iphone/zh-quote.png
+PASS artifacts/app-store-previews/final/zh-Hans/iphone/05-settings.png | 1206x2622 RGB | source match source/iphone/zh-settings.png
+PASS artifacts/app-store-previews/final/zh-Hans/iphone-large/01-desk.png | 1320x2868 RGB | source match source/iphone-large/zh-desk.png
+PASS artifacts/app-store-previews/final/zh-Hans/iphone-large/02-detail.png | 1320x2868 RGB | source match source/iphone-large/zh-detail.png
+PASS artifacts/app-store-previews/final/zh-Hans/iphone-large/03-costs.png | 1320x2868 RGB | source match source/iphone-large/zh-costs.png
+PASS artifacts/app-store-previews/final/zh-Hans/iphone-large/04-quote.png | 1320x2868 RGB | source match source/iphone-large/zh-quote.png
+PASS artifacts/app-store-previews/final/zh-Hans/iphone-large/05-settings.png | 1320x2868 RGB | source match source/iphone-large/zh-settings.png
+PASS artifacts/app-store-previews/final/zh-Hans/ipad/01-desk.png | 2064x2752 RGB | source match source/ipad/zh-desk.png
+PASS artifacts/app-store-previews/final/zh-Hans/ipad/02-detail.png | 2064x2752 RGB | source match source/ipad/zh-detail.png
+PASS artifacts/app-store-previews/final/zh-Hans/ipad/03-costs.png | 2064x2752 RGB | source match source/ipad/zh-costs.png
+PASS artifacts/app-store-previews/final/zh-Hans/ipad/04-quote.png | 2064x2752 RGB | source match source/ipad/zh-quote.png
+PASS artifacts/app-store-previews/final/zh-Hans/ipad/05-settings.png | 2064x2752 RGB | source match source/ipad/zh-settings.png
+PASS artifacts/google-play-listing/final/en-US/phone/01-desk.png | 1080x1920 RGB | source match source/en-desk.png
+PASS artifacts/google-play-listing/final/en-US/phone/02-records.png | 1080x1920 RGB | source match source/en-records.png
+PASS artifacts/google-play-listing/final/en-US/phone/03-costs.png | 1080x1920 RGB | source match source/en-costs.png
+PASS artifacts/google-play-listing/final/en-US/phone/04-quote.png | 1080x1920 RGB | source match source/en-quote.png
+PASS artifacts/google-play-listing/final/en-US/phone/05-settings.png | 1080x1920 RGB | source match source/en-settings.png
+PASS artifacts/google-play-listing/final/feature-graphic-en.png | 1024x500 RGB | no UI source
+PASS artifacts/google-play-listing/final/zh-CN/phone/01-desk.png | 1080x1920 RGB | source match source/zh-desk.png
+PASS artifacts/google-play-listing/final/zh-CN/phone/02-records.png | 1080x1920 RGB | source match source/zh-records.png
+PASS artifacts/google-play-listing/final/zh-CN/phone/03-costs.png | 1080x1920 RGB | source match source/zh-costs.png
+PASS artifacts/google-play-listing/final/zh-CN/phone/04-quote.png | 1080x1920 RGB | source match source/zh-quote.png
+PASS artifacts/google-play-listing/final/zh-CN/phone/05-settings.png | 1080x1920 RGB | source match source/zh-settings.png
+PASS artifacts/google-play-listing/final/feature-graphic-zh.png | 1024x500 RGB | no UI source
+PASS Play icon | 512x512 RGBA | 91168 bytes. Website icon and previews match originals.
+PASS en | description 1567 chars | keywords 100 bytes | short 65 chars
+PASS zh-Hans | description 505 chars | keywords 91 bytes | short 30 chars

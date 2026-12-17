@@ -1,0 +1,72 @@
+schema_version: 2
+
+identity:
+  app_name: "XJDFX"
+  operator: "独立开发者"
+  operator_en: "Independent developer"
+  bundle_id: "com.xdjfx.lite"
+  android_package: "com.xdjfx.lite"
+  version: "1.0.0+1"
+
+contact:
+  support_email: "RossottoTarley512@outlook.com"
+  production_domain: "https://xdjfx1.com"
+
+platforms:
+  ios:
+    iphone: true
+    ipad: true
+  android:
+    phone: true
+    tablets: auto
+
+listing:
+  shared_full_description: artifacts/app-store-listing/description-en.txt
+  shared_full_description_zh: artifacts/app-store-listing/description-zh-Hans.txt
+  localized_fields: artifacts/app-store-listing/listing-fields.json
+  app_store:
+    primary_locale: en-US
+    localized_graphics: [en-US, zh-Hans]
+  google_play:
+    primary_locale: en-US
+    localized_graphics: [en-US, zh-CN]
+    icon: artifacts/google-play-listing/icon-512.png
+  tone: clear, specific, trustworthy
+
+privacy:
+  effective_date: "2026-12-17"
+  policy_urls:
+    en: "https://xdjfx1.com/privacy.html?lang=en"
+    zh-Hans: "https://xdjfx1.com/privacy.html?lang=zh"
+  confirmed:
+    - "No account required. The local database stores tickets, customer and device details."
+    - "Optional camera, photo selection, file access, app lock and local reminders."
+    - "Manual exports, printing and unencrypted ZIP backups. No automatic ticket sync."
+    - "Recently deleted entries expire after 30 days on database open or import."
+    - "The introduction and settings open the policy in the system browser on request. The URL includes only the language selection."
+  open_questions:
+    - "Check the final distribution dependencies, permission declarations and data disclosures before submission."
+    - "Confirm hosting practices and recheck public page availability before submission."
+
+website:
+  default_locale: en
+  locales:
+    - en
+    - zh-Hans
+
+screenshots:
+  source_policy: real-runtime-only
+  capture_entry: artifacts/release-kit/capture_test.dart
+  app_store:
+    locale: en-US
+    locales: [en-US, zh-Hans]
+    spec: artifacts/app-store-previews/preview-spec.json
+    devices: [iphone, iphone-large, ipad]
+    scenes: [desk, detail, costs, quote, settings]
+  google_play:
+    locales: [en-US, zh-CN]
+    spec: artifacts/google-play-listing/preview-spec.json
+    scenes: [desk, records, costs, quote, settings]
+
+paths:
+  app_root: "apps/xjdfx"

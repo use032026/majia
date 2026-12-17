@@ -6,7 +6,7 @@ device=sys.argv[1]
 ev=Path('docs/release/evidence') / (sys.argv[2] if len(sys.argv)>2 else '')
 ev.mkdir(parents=True,exist_ok=True)
 app=Path('.codex-build/DerivedData/Build/Products/Debug-iphonesimulator/Runner.app')
-identifier='local.bench.xjdfx'
+identifier='com.xdjfx.lite'
 def sim(verb,*args):
     return subprocess.run(['xcrun','simctl',verb,device,*args],check=True,stdout=subprocess.DEVNULL,stderr=None)
 sim('install',app)

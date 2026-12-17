@@ -1,0 +1,15 @@
+{
+  "en-US": {
+    "name": "XJDFX",
+    "apple_subtitle": "Repair tickets and job history",
+    "apple_promotional_text": "Keep each repair’s photos, work notes and balance together. Preview the customer’s estimate or handover document before sharing it.",
+    "play_title": "XJDFX"
+  },
+  "zh-Hans": {
+    "name": "XJDFX",
+    "apple_subtitle": "从接机到交付，跟进每一笔维修",
+    "apple_promotional_text": "把照片、维修记录和待收金额放在同一张工单里。发给客户前，先预览报价单或交付单，选好要包含的资料。",
+    "play_locale": "zh-CN",
+    "play_title": "XJDFX"
+  }
+}

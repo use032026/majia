@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'media/files.dart';
 import 'media/recovered_photo.dart';
 import 'model.dart';
+import 'privacy_policy.dart';
 import 'store.dart';
 import 'ui.dart';
 import 'welcome.dart';
@@ -227,12 +228,18 @@ class SettingsPage extends StatelessWidget {
                           'Camera access supports scanning and photos. System pickers select photos and files. Notifications run locally. The OS handles authentication. Background previews are obscured. Exports are manual. Protect exported copies and unencrypted backups.',
                         ),
                       ),
+                      const PrivacyPolicyButton(),
                     ],
                   ),
                 ),
               ),
             ),
             subtitle: 'XJDFX 1.0.0 (1)',
+          ),
+          entry(
+            Icons.open_in_new_rounded,
+            l('隐私政策', 'Privacy policy'),
+            () => openPrivacyPolicy(c),
           ),
         ]),
       ],

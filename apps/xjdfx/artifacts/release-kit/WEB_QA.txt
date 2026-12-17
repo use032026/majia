@@ -1,0 +1,27 @@
+XJDFX website | Local browser checks
+2026-12-17T05:54:06.350Z
+Chrome/159.0.8154.107 | loopback HTTP | new isolated profile
+PASS index | browser en | click zh | stored choice on other page | query override | click to privacy
+PASS privacy | browser en | click zh | stored choice on other page | query override | click to index
+PASS index | browser zh | click en | stored choice on other page | query override | click to privacy
+PASS privacy | browser zh | click en | stored choice on other page | query override | click to index
+PASS 1440x900 | index | en | XJDFX · Repair tickets for independent technicians | images loaded 9 | 0px overflow
+  Scenes en-detail.png, en-costs.png, en-quote.png
+PASS 1440x900 | index | zh-Hans | XJDFX · 个人维修师的本机工单 | images loaded 9 | 0px overflow
+  Scenes zh-detail.png, zh-costs.png, zh-quote.png
+PASS 1440x900 | privacy | en | Privacy policy · XJDFX | images loaded 1 | 0px overflow
+PASS 1440x900 | privacy | zh-Hans | 隐私政策 · XJDFX | images loaded 1 | 0px overflow
+PASS 390x844 | index | en | XJDFX · Repair tickets for independent technicians | images loaded 9 | 0px overflow
+  Scenes en-detail.png, en-costs.png, en-quote.png
+PASS 390x844 | index | zh-Hans | XJDFX · 个人维修师的本机工单 | images loaded 9 | 0px overflow
+  Scenes zh-detail.png, zh-costs.png, zh-quote.png
+PASS 390x844 | privacy | en | Privacy policy · XJDFX | images loaded 1 | 0px overflow
+PASS 390x844 | privacy | zh-Hans | 隐私政策 · XJDFX | images loaded 1 | 0px overflow
+PASS 320x640 | index | en | XJDFX · Repair tickets for independent technicians | images loaded 9 | 0px overflow
+  Scenes en-detail.png, en-costs.png, en-quote.png
+PASS 320x640 | index | zh-Hans | XJDFX · 个人维修师的本机工单 | images loaded 9 | 0px overflow
+  Scenes zh-detail.png, zh-costs.png, zh-quote.png
+PASS 320x640 | privacy | en | Privacy policy · XJDFX | images loaded 1 | 0px overflow
+PASS 320x640 | privacy | zh-Hans | 隐私政策 · XJDFX | images loaded 1 | 0px overflow
+PASS | language, local links, metadata, images, scenes, viewport fit
+Local Chrome emulation only. Public hosting, email delivery and physical devices were not tested.

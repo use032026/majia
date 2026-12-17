@@ -12,7 +12,7 @@ if not re.fullmatch(r"emulator-\d+", device):
     raise SystemExit("Use a dedicated emulator, e.g. emulator-5554")
 ev = Path("docs/release/evidence/android")
 ev.mkdir(parents=True, exist_ok=True)
-package = "local.bench.xjdfx"
+package = "com.xdjfx.lite"
 
 
 def adb(*args):

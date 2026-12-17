@@ -73,6 +73,62 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('Policy links follow the current app language on every screen', (
+    tester,
+  ) async {
+    final platform = tester.platformDispatcher;
+    platform.localesTestValue = const [Locale('zh', 'CN')];
+    addTearDown(platform.clearLocalesTestValue);
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final requests = <Object?>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method != 'openPrivacyPolicy') return false;
+      requests.add(call.arguments);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await launch(tester);
+    expect(requests, isEmpty);
+    await press(tester, '隐私政策');
+    expect(store.settings, isEmpty);
+    await press(tester, '跳过');
+    await settings(tester);
+    await scrollTo(tester, '语言');
+    await press(tester, '语言');
+    await press(tester, 'English');
+    await scrollTo(tester, 'Privacy policy');
+    await press(tester, 'Privacy policy');
+    await press(tester, 'Free use & privacy');
+    await press(tester, 'Privacy policy');
+    expect(requests, [
+      {'url': 'https://xdjfx1.com/privacy.html?lang=zh'},
+      {'url': 'https://xdjfx1.com/privacy.html?lang=en'},
+      {'url': 'https://xdjfx1.com/privacy.html?lang=en'},
+    ]);
+    await finish(tester);
+  });
+
+  testWidgets(
+    'A missing browser leaves a selectable link and onboarding intact',
+    (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('de')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async => false);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await launch(tester);
+      await press(tester, 'Privacy policy');
+      expect(
+        tester.widget<SelectableText>(find.byType(SelectableText)).data,
+        'https://xdjfx1.com/privacy.html?lang=en',
+      );
+      await press(tester, 'Close');
+      expect(find.byType(Welcome), findsOneWidget);
+      expect(store.settings, isEmpty);
+      await finish(tester);
+    },
+  );
+
   testWidgets('Locked scanner route does not mount a camera', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: AppPrivacy(locked: true, child: ScannerPage())),

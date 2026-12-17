@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "local.bench.xjdfx"
+    namespace = "com.xdjfx.lite"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "local.bench.xjdfx"
+        applicationId = "com.xdjfx.lite"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

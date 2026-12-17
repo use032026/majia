@@ -1,0 +1,45 @@
+Android emulator XJDFX_Capture_API35 / Android 15 / Physical size: 1080x1920 / Physical density: 400
+Isolated Debug integration runtime on a temporary Android 15 (API 35) AVD.
+Flutter 3.47.7 / Dart 3.13.5. Android System UI demo mode. No physical device.
+The PNG files are raw adb exec-out screencap -p captures. Hashes below are SHA-256.
+Source: 6d02f4778d4d403dccb55b1dbd10a37623bcfd9a
+Capture entry SHA-256: 1aac89a8d3e109160d5cef67085712118d13dbadaa8095125eb9db91bf103fd9
+Command: flutter --no-version-check test --no-pub -d emulator-5588 -r expanded integration_test/repair_test.dart
+Start: 2026-12-17T10:21:43.120980+08:00
+Running Gradle task 'assembleDebug'...
+Running Gradle task 'assembleDebug'...                            276.9s
+00:02 +0: Repair tickets in en
+XJDFX-PREVIEW en-desk
+en-desk.png  f15a143610fc07df73b16fa41a6112749de33f0bbe0b45f8f0fec275b452afe2
+XJDFX-PREVIEW en-detail
+en-detail.png  1d2aaf34aef2158d86a8e2ae72e87fbc4e442e8bdbd582df246a982192279eb7
+XJDFX-PREVIEW en-costs
+en-costs.png  d8e9d16dd487df6014e182600f09daeef5bb25ecd73f66ce4c43311e8935460b
+XJDFX-PREVIEW en-quote
+en-quote.png  5e756af046ccad5110d8eee175ae02bc7b19c473b1a399ed812cbbadd9651ebd
+XJDFX-PREVIEW en-export
+en-export.png  d4d2eda3467628f1d60a777202262307606f2bece8e92c4d6731c3838e3ea586
+XJDFX-PREVIEW en-records
+en-records.png  5d448c13b83d688f76b864735b9435a9bd17641ebeceeba5e613474e76b9e08a
+XJDFX-PREVIEW en-settings
+en-settings.png  b9c088116d62290dc3607ba868446b0f5a619e3088af0639996146cb29c2d758
+XJDFX-FINISH en
+00:17 +1: Repair tickets in zh
+XJDFX-PREVIEW zh-desk
+zh-desk.png  755c8eb6270a3967a8babe1a43b89ffc282c689a0209676c9b2178fb5e1c03cb
+XJDFX-PREVIEW zh-detail
+zh-detail.png  4a71cffa0bd909efbf540c91a0f2bfdeb643883f3cb2d4a6530ab168fa0067ed
+XJDFX-PREVIEW zh-costs
+zh-costs.png  a6a274a631ebc2285a5d1c448f7ef82d392c34612264acbd5aeb01fc7fdc5ff1
+XJDFX-PREVIEW zh-quote
+zh-quote.png  00d96681c852c6dc15ef440ac1a161316be3717d5af43ab95ff7cd1ab7719fd4
+XJDFX-PREVIEW zh-export
+zh-export.png  30358f2562a4de6fc8ae5486301f7db456ae903056d73476b293c96580cbff62
+XJDFX-PREVIEW zh-records
+zh-records.png  b5caf1a07f632c5cdc84a83df9b01eeca2722dec586feaa4c9f49c6711b765c4
+XJDFX-PREVIEW zh-settings
+zh-settings.png  6bc110ac53fb2d51d273401e30c60ec48263014abe5ab65e820d782f6727d72f
+XJDFX-FINISH zh
+00:29 +2: All tests passed!
+Test exit 0, 14 screenshots collected via adb exec-out screencap -p.
+End: 2026-12-17T10:27:02.627908+08:00

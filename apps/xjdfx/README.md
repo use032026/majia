@@ -2,7 +2,9 @@
 
 个人维修师的本地工单应用。无需注册，免费使用。支持 Android 手机和 iPhone 竖屏，iPad 采用居中自适应布局。支持中文、英文和系统深浅色。
 
-版本 1.0.0（1）。从仓库根目录进入 `apps/xjdfx/` 后执行以下命令。应用使用本地开发标识 `local.bench.xjdfx`，密钥和安装包不纳入版本控制。
+版本 1.0.0（1）。从仓库根目录进入 `apps/xjdfx/` 后执行以下命令。iOS Bundle ID 和 Android 应用 ID 均为 `com.xdjfx.lite`。Flutter 包名保留 `xjdfx`。密钥和安装包不纳入版本控制。
+
+如果设备上有使用旧开发标识的版本，请先在旧版中导出 ZIP，再在新应用中恢复。两个标识对应独立的本机数据目录，原有工单不会自动迁移。
 
 ## Android 版
 
@@ -32,7 +34,7 @@ fvm flutter devices
 fvm flutter run -d "$IOS_SIMULATOR_ID" -t lib/main.dart
 ```
 
-本机开发标识为 local.bench.xjdfx。未指定签名团队。模拟器版仅用于 Apple Silicon Mac 的 iOS Simulator，不能在实体 iPhone 安装。独立模拟器构建可将 Flutter 3.47.7 加入 PATH 后运行 `tool/sim-build.sh <模拟器ID>`。请使用 ios/Runner.xcworkspace 打开 iOS 工程。
+工程未指定签名团队。模拟器版仅用于 Apple Silicon Mac 的 iOS Simulator，不能在实体 iPhone 安装。独立模拟器构建可将 Flutter 3.47.7 加入 PATH 后运行 `tool/sim-build.sh <模拟器ID>`。请使用 ios/Runner.xcworkspace 打开 iOS 工程。
 
 ## 使用
 1. 点「新建接机单」，选择设备类型并点选或填写故障。其他资料可稍后补录。设备里的编号栏可以扫码。
@@ -41,6 +43,7 @@ fvm flutter run -d "$IOS_SIMULATOR_ID" -t lib/main.dart
 4. 在记录页按工单、客户、设备回查。已交付或取消的工单可归档。最近删除保留 30 天，在启动和导入时清理过期数据。
 5. 在设置中保存完整 ZIP 备份。备份包含原图、附件、内部备注及最近删除的记录，未加密，请保存在受控位置。恢复先校验内容，合并按工单 ID 或编号跳过冲突，覆盖沿用本机应用锁。单据和 CSV 无法用于恢复。
 6. 设置可重看引导，亦可调整店铺、模板、语言、字号、外观、应用锁与提醒。默认隐藏部分联系方式。客户或设备档案删除后，工单会保留历史快照。
+7. 在引导页或「设置 → 关于 XJDFX」点「隐私政策」，系统浏览器会按应用当前语言打开[中文版](https://xdjfx1.com/privacy.html?lang=zh)或[英文版](https://xdjfx1.com/privacy.html?lang=en)。若无法启动浏览器，可复制弹窗中的链接。「免费与隐私说明」仍可离线阅读。
 
 ## 复验
 

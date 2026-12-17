@@ -1,0 +1,120 @@
+[
+  {
+    "en": [
+      "What you record",
+      "XJDFX helps independent repair technicians manage jobs without creating an account. To identify a repair and look up its history, you can record a customer’s name and phone number, device model, serial number or IMEI, accessories, reported issue, diagnosis, repair plan and warranty terms.",
+      "Tickets can include private notes, prices, deposits, payment methods and balances. XJDFX logs these amounts and does not process payments. Please enter only details you have permission to use. Leave out passwords, device passcodes, card numbers and payment credentials."
+    ],
+    "zh": [
+      "你录入的维修资料",
+      "XJDFX 供个人维修师管理工单，无需注册账号。为识别设备和回查维修历史，你可以记录客户称呼和电话、设备型号、序列号或 IMEI、随附配件、故障现象、检测结论、维修方案和保修条款。",
+      "工单还可包含内部备注、报价、订金、收款方式和余额。XJDFX 仅记录金额，不处理支付。请只录入你有权使用的必要资料，避免填写账号密码、设备解锁密码、银行卡号或支付凭证。"
+    ]
+  },
+  {
+    "en": [
+      "Storage on your device",
+      "XJDFX stores records, drafts, ticket numbers, dated activity history, templates and preferences in a local database. It saves photos and attachments in the app’s files. Editing a ticket can save a draft before you finish.",
+      "The app requests that iOS exclude the repair data folder from system backups. Android is configured to exclude app data from cloud backups and device transfers. If you need your records after switching devices or uninstalling the app, save a backup first."
+    ],
+    "zh": [
+      "本机存储",
+      "XJDFX 将档案、草稿、工单编号、带时间的操作记录、模板和偏好设置保存在本机数据库中，照片和附件存放在应用文件夹内。编辑工单时，尚未完成的内容也可能自动保存为草稿。",
+      "应用会请求 iOS 将维修资料目录排除在系统备份之外。Android 版配置为从云备份和设备迁移中排除应用数据。如需在换机或卸载后保留资料，请提前自行备份。"
+    ]
+  },
+  {
+    "en": [
+      "Camera, photos and files",
+      "You can use the camera to photograph a repair or scan a device code into the serial number or IMEI field. You can also enter the code by hand. The system pickers let you select photos, attachments and backup files. You can manage camera and photo access in system settings.",
+      "When you add a photo, the app saves a copy and a thumbnail. It can keep the original alongside your annotations. If Android recovers an interrupted photo selection, you can review the photo and destination before adding it, defer the decision or discard the photo."
+    ],
+    "zh": [
+      "相机、照片和文件",
+      "你可以用相机拍摄维修照片，或扫描设备条码填入序列号或 IMEI 栏，也可手动输入编号。照片、附件和备份文件由你通过系统选择器选取。你可以在系统设置中管理相机和照片权限。",
+      "添加照片时，应用会保存照片副本和缩略图。标记照片后，应用还会保留原图。如果 Android 找回了中途中断的选图结果，你可以先核对照片和目标工单，再选择添加、稍后处理或放弃。"
+    ]
+  },
+  {
+    "en": [
+      "App lock and reminders",
+      "When you turn on App lock, your device verifies your identity at launch and when you return from the background. XJDFX receives the result of the system check. Your device handles your passcode and biometric data.",
+      "If you enable notifications and set a follow-up time, XJDFX schedules a local reminder using a ticket ID and time. The alert uses a generic message without customer details. Android can reschedule reminders after a restart. You can turn them off in Settings."
+    ],
+    "zh": [
+      "应用锁和提醒",
+      "开启「应用锁」后，设备会在应用启动和从后台返回时验证你的身份。设备系统负责处理密码和生物识别信息，XJDFX 接收验证结果。",
+      "如果你允许通知并设置跟进时间，XJDFX 会根据工单标识和时间安排本地提醒。通知使用通用文案，不显示客户资料。Android 可在设备重启后重新安排提醒。你可以在「设置」中关闭本地提醒。"
+    ]
+  },
+  {
+    "en": [
+      "Network use and diagnostics",
+      "XJDFX handles ticket creation, search and document preparation on your device. The app does not automatically upload customer records to a server or sync them across devices. It displays no ads and has no built-in workflow for sending repair records to analytics, advertising or cloud AI services.",
+      "Your operating system may handle diagnostics under its own settings. A photo library, file provider, sharing app or print service you choose may use a network and handle files under its own terms."
+    ],
+    "zh": [
+      "网络使用和诊断",
+      "XJDFX 在本机完成建单、搜索和单据生成。应用不会自动将客户资料上传到服务器或跨设备同步。应用不展示广告，也未内置向统计分析、广告或云端人工智能服务发送维修记录的功能。",
+      "操作系统可能根据系统设置处理诊断信息。你选择的相册、文件服务、分享应用或打印服务可能使用网络，并按各自的条款处理文件。"
+    ]
+  },
+  {
+    "en": [
+      "Documents, exports and sharing",
+      "You can save or share intake forms, estimates and handover documents as PDFs or images, or send them to a print service. Shop details you enter appear on these documents. The preview includes the customer’s name by default. You can change whether to include the name, phone number, device identifiers and selected photos.",
+      "A CSV export includes full phone numbers, device identifiers, repair details and amounts when recorded, even if a screen masks part of a number. Review the contents and destination before exporting. File selection and sharing may create temporary copies. The app attempts to remove its temporary files during use or on a later launch."
+    ],
+    "zh": [
+      "单据、导出和分享",
+      "你可以将接机单、报价单和交付单保存或分享为 PDF 或图片，也可交给打印服务。已填写的店铺资料会显示在单据上。预览默认包含客户称呼，你可以调整是否包含称呼、电话、设备编号和选中的照片。",
+      "即使界面隐藏了部分号码，CSV 仍会导出已填写的完整电话、设备编号、维修详情和金额。导出前请核对内容和接收位置。选择或分享文件时可能产生临时副本，应用会在使用过程中或后续启动时尝试清理自己的临时文件。"
+    ]
+  },
+  {
+    "en": [
+      "Backups and recovery",
+      "A full ZIP backup is unencrypted. It can contain customer and device records, tickets, drafts, private notes, original photos, attachments, settings and items in Recently deleted. Anyone who can open the file may be able to read these details. Store the ZIP somewhere only authorized people can access.",
+      "To restore records, choose a trusted XJDFX backup. The app checks its contents locally and lets you merge or replace records. Replacement keeps the current device’s app lock setting. Earlier backups may bring back information you have since deleted."
+    ],
+    "zh": [
+      "备份和恢复",
+      "完整 ZIP 备份未经加密，可能包含客户与设备档案、工单、草稿、内部备注、原图、附件、设置和「最近删除」中的资料。能打开文件的人可能读到这些内容。请将 ZIP 保存在仅获授权人员可访问的位置。",
+      "恢复时，请选择来源可信的 XJDFX 备份。应用在本机校验内容后，可由你选择合并导入或覆盖当前资料。覆盖时会保留本机的应用锁设置。恢复旧备份可能重新带回你后来删除的资料。"
+    ]
+  },
+  {
+    "en": [
+      "Retention and deletion",
+      "You can review, edit and delete records on the device. Archived tickets stay in your records. Deleting a customer or device profile leaves the details already saved on individual tickets. Check those tickets separately if you need to remove that information.",
+      "Deleted tickets, clients and devices go to Recently deleted in Settings. You can restore or permanently erase them there. The app clears items deleted at least 30 days ago when it next opens the database or imports a backup.",
+      "Erase all data in Settings removes local records, drafts, media, deleted items and preferences. Files you saved elsewhere, shared copies, backups and printouts remain under your or the recipient’s control. Manage those copies separately."
+    ],
+    "zh": [
+      "保留和删除",
+      "你可以在本机查看、修改或删除资料。归档工单仍会保留。删除客户或设备档案后，已有工单会保留当时记录的资料。如需移除这些信息，请逐一检查相关工单。",
+      "删除的工单、客户和设备档案会移至「设置」中的「最近删除」，你可以在那里恢复或永久删除。删除满 30 天后，应用会在下次打开数据库或导入备份时清理这些资料。",
+      "「设置」中的「删除全部数据」会清除本机档案、工单、草稿、媒体文件、最近删除的资料及偏好设置。保存在其他位置的文件、已分享的副本、备份和打印件仍由你或接收方管理，需另行处理。"
+    ]
+  },
+  {
+    "en": [
+      "Children’s privacy",
+      "XJDFX is a work tool for repair technicians. Avoid including children’s personal details or images in tickets, photos or attachments. If a record concerns a child, a parent or guardian can ask the technician who holds the record to review or remove it."
+    ],
+    "zh": [
+      "儿童隐私",
+      "XJDFX 是维修师使用的工作工具。请避免在工单、照片或附件中包含儿童的个人信息或影像。如维修记录涉及儿童，家长或监护人可以请保管记录的维修师核查或删除相关资料。"
+    ]
+  },
+  {
+    "en": [
+      "Policy changes",
+      "If this policy changes, the revised text and its effective date will appear on this page. Check the date when reviewing how a new version handles your information."
+    ],
+    "zh": [
+      "政策更新",
+      "本政策如有变更，修订内容和生效日期会显示在本页。了解新版本如何处理你的资料时，请留意页面上的日期。"
+    ]
+  }
+]
