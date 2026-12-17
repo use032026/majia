@@ -59,7 +59,7 @@ def check_metadata(meta, run, version, build, upload):
 
 
 def log_digest(cloud, run):
-    raw = cloud.get(f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/logs", timeout=150)
+    raw = cloud.download_logs(run)
     with zipfile.ZipFile(io.BytesIO(raw)) as logs:
         if sum(f.file_size for f in logs.infolist()) > 256 * 1024**2:
             raise RuntimeError("云端日志过大，无法核对导出摘要")

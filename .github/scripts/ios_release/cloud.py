@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import cached_property
 import hashlib
 import json
 import os
@@ -211,17 +212,28 @@ class Cloud:
             raise RuntimeError(f"未找到唯一有效的 {name}，请核对 Actions 记录")
         return matches[0]
 
+    @cached_property
+    def _archive_flags(self):
+        # gh can reject escape bytes even on a pipe. Only opt in for captured ZIPs.
+        flag = "--allow-escape-sequences"
+        return (flag,) if flag.encode() in gh("api", "--help").split() else ()
+
+    def download_logs(self, run):
+        path = f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/logs"
+        return self.get(path, *self._archive_flags, timeout=150)
+
     def download(self, item, output):
         """Verify the GitHub archive digest before opening any ZIP member."""
         size = item["size_in_bytes"]
         if not (0 < size <= 2 * 1024**3 and re.fullmatch("sha256:[0-9a-f]{64}", item.get("digest") or "")):
             raise RuntimeError("归档大小异常或无 SHA-256")
         path = f"actions/artifacts/{int(item['id'])}/zip"
+        flags = self._archive_flags
         chunk = 2 * 1024**2
 
         def section(start):
             end = min(size, start + chunk) - 1
-            data = self.get(path, "-H", f"Range: bytes={start}-{end}", timeout=180)
+            data = self.get(path, *flags, "-H", f"Range: bytes={start}-{end}", timeout=180)
             if len(data) != end - start + 1:
                 raise RuntimeError("下载分段大小不符")
             return data

@@ -1,13 +1,16 @@
 """No network or system credentials are used."""
 import hashlib
+import io
 from pathlib import Path
 import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+import zipfile
 
 from ios_release.cloud import Cloud, Environment, GitHubError, POLICY, REPO, RUN_URL, SECRETS, gh
+from ios_release.delivery import log_digest
 
 
 class CloudTests(unittest.TestCase):
@@ -112,9 +115,74 @@ class CloudTests(unittest.TestCase):
             with patch.object(self.cloud, "api", return_value=dict(run, **change)), self.assertRaises(RuntimeError):
                 self.cloud.wait("new.yml", 50, "abc")
 
-    def test_archive_digest(self):
+    def test_binary_artifact_ranges_and_log_zip(self):
+        flag = "--allow-escape-sequences"
+        chunk = 2 * 1024**2
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as z:
+            z.writestr("release.txt", b"Exported IPA SHA-256: " + b"a" * 64)
+            z.writestr("padding", b"x" * chunk)
+            z.comment = b"\x00\xff\x1b[31m"
+        body = archive.getvalue()
+        item = {"id": 5, "size_in_bytes": len(body), "digest": "sha256:" + hashlib.sha256(body).hexdigest()}
+
+        def invoke(argv, **kwargs):
+            self.assertTrue(kwargs["capture_output"])
+            self.assertEqual(argv[:2], ["gh", "api"])
+            if argv[2:] == ["--help"]:
+                return subprocess.CompletedProcess(argv, 0, b"  --allow-escape-sequences   Allow printing ...", b"")
+            data = body
+            if "-H" in argv:
+                self.assertIn(f"repos/{REPO}/actions/artifacts/5/zip", argv)
+                header = argv[argv.index("-H") + 1]
+                start, end = map(int, header.removeprefix("Range: bytes=").split("-"))
+                data = body[start:end + 1]
+            else:
+                self.assertIn(f"repos/{REPO}/actions/runs/9/attempts/2/logs", argv)
+            if b"\x1b[" in data and flag not in argv:
+                return subprocess.CompletedProcess(argv, 1, b"", b"the response contains terminal escape sequences")
+            return subprocess.CompletedProcess(argv, 0, data, b"")
+
+        with tempfile.TemporaryDirectory() as tmp, patch("ios_release.cloud.subprocess.run", side_effect=invoke) as run, \
+                patch("ios_release.cloud.time.sleep"):
+            path = Path(tmp) / "archive.zip"
+            self.cloud.download(item, path)
+            self.assertEqual(path.read_bytes(), body)
+            self.assertEqual(log_digest(self.cloud, {"id": 9, "run_attempt": 2}), "a" * 64)
+            commands = [call.args[0] for call in run.call_args_list]
+            self.assertEqual(commands.count(["gh", "api", "--help"]), 1)
+            self.assertEqual(sum(flag in cmd for cmd in commands), 3)
+            self.assertCountEqual([cmd[cmd.index("-H") + 1] for cmd in commands if "-H" in cmd],
+                                  [f"Range: bytes=0-{chunk - 1}", f"Range: bytes={chunk}-{len(body) - 1}"])
+
+    def test_legacy_gh_download_uses_no_unsupported_flags(self):
+        data = b"\xff\x00\x1b[31m"
+        item = {"id": 7, "size_in_bytes": len(data), "digest": "sha256:" + hashlib.sha256(data).hexdigest()}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch("ios_release.cloud.gh", side_effect=[b"Usage: gh api", data, data]) as call:
+            path = Path(tmp) / "legacy.zip"
+            self.cloud.download(item, path)
+            self.assertEqual(path.read_bytes(), data)
+            call.assert_called_with("api", f"repos/{REPO}/actions/artifacts/7/zip",
+                                    "-H", f"Range: bytes=0-{len(data) - 1}", timeout=180)
+            self.assertEqual(self.cloud.download_logs({"id": 9, "run_attempt": 2}), data)
+            call.assert_called_with("api", f"repos/{REPO}/actions/runs/9/attempts/2/logs", timeout=150)
+
+    def test_json_and_writes_keep_default_output_protection(self):
+        response = subprocess.CompletedProcess([], 0, b"{}", b"")
+        with patch("ios_release.cloud.subprocess.run", return_value=response) as run:
+            self.assertEqual(self.cloud.api("branches/main"), {})
+            self.cloud.change("POST", "environments/test/variables", {"name": "foo", "value": "bar"})
+            self.assertEqual(run.call_count, 2)
+            for call in run.call_args_list:
+                self.assertNotIn("--allow-escape-sequences", call.args[0])
+
+    def test_archive_size_and_digest(self):
         item = {"id": 5, "size_in_bytes": 3, "digest": "sha256:" + hashlib.sha256(b"abc").hexdigest()}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(self.cloud, "get", side_effect=[b"abc", b"xyz"]):
+        responses = [b"--allow-escape-sequences", b"abc", b"xyz", b"ab"]
+        with tempfile.TemporaryDirectory() as tmp, patch("ios_release.cloud.gh", side_effect=responses):
             self.cloud.download(item, Path(tmp) / "ok")
             with self.assertRaisesRegex(RuntimeError, "SHA-256"):
                 self.cloud.download(item, Path(tmp) / "bad")
+            with self.assertRaisesRegex(RuntimeError, "分段大小"):
+                self.cloud.download(item, Path(tmp) / "short")

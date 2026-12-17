@@ -55,6 +55,8 @@ keys/asc/AuthKey_<ASC_KEY_ID>.p8
 
 ## 续查和验收
 
+下载 Actions 产物和运行日志的 ZIP 时，脚本会检查本机 `gh api --help`。支持 `--allow-escape-sequences` 的版本仅在这两类下载中启用该选项，避免把 ZIP 字节误判为终端控制字符。二进制内容由脚本直接接收，不输出到终端。旧版 CLI 沿用原参数。若此前因该问题中断，用原运行编号执行 `--resume` 即可重新下载验收，无需重新构建或上传。
+
 触发请求结果不确定时先查看 Actions 已有运行，按 URL 末尾的数字执行 `--resume`。请求只发送一次。已接收、处理中或已存在构建时不重复上传。修复后只有原号全部为 `FAILED` 且没有预发布构建时才可用 `--retry-failed` 配合上传。核对新旧上传 ID，避免将上一次的状态当作当前结果。
 
 成功后在应用的 `artifacts/ios-release-版本-构建号-run运行ID-尝试号/` 保存 IPA、可用的 dSYMs.zip、云端检查记录、`SHA256SUMS.txt` 和 `verification.json`。上传模式还保留 `asc-status.json`。验收比对 GitHub 归档摘要、云端 IPA 哈希、严格代码签名、描述文件、架构、包名、版本和符号 UUID。上传需明确看到 `COMPLETE` 与 `VALID`，不代表 TestFlight 已分发、真机运行或 App Review 已通过。
