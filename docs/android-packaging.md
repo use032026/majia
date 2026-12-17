@@ -63,6 +63,7 @@
 | Steady21 | `STEADY21` |
 | RhinoSmart | `TRIPCOST` |
 | Trip Delta | `TRIPDELTA` |
+| XJDFX | `XJDFX` |
 
 以 Jufu 为例，需要创建：
 

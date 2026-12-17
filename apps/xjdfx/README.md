@@ -8,7 +8,9 @@
 
 ## Android 版
 
-支持 Android 7.0 及以上版本。下面的 Release 命令使用本机调试密钥，供本地测试。若旧安装的签名不同，卸载前请先在应用设置中导出备份。
+支持 Android 7.0 及以上版本。在仓库根目录运行 `./android-release apps/xjdfx --build --version 1.0.0+1` 可从远端 main 构建并验收签名 AAB。云构建读取本项目的 `.fvmrc`，通过四项 `XJDFX_ANDROID_*` 仓库 Secrets 写入临时签名配置，产物保存在本地 `artifacts/android-release-*/`。详见 [Android 打包说明](../../docs/android-packaging.md)。该流程不会上传 Google Play。
+
+以下 APK 命令仅在没有 `android/key.properties` 时使用本机调试密钥。若旧安装的签名不同，卸载前请先在应用设置中导出备份。
 
 从源码运行可使用 Flutter 3.47.7、Android SDK 36、JDK 21 和随项目提供的 Gradle Wrapper。首次解析插件需要正常访问 Gradle、Google Maven、Maven Central 和 Flutter 下载源。在工程根目录执行以下命令。
 

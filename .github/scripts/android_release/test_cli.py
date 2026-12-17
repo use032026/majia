@@ -146,6 +146,25 @@ class ReleaseTests(unittest.TestCase):
         self.cloud.dispatch.assert_not_called()
         cli.create_signing.assert_not_called()
 
+    def test_tracked_play_preview_does_not_exempt_outgoing_files_or_credentials(self):
+        directory = APP + "/artifacts/google-play-listing/"
+        preview = directory + "preview-spec.json"
+        self.put(preview, '{"items":[]}')
+        self.git("add", "--", preview)
+        self.assertEqual(self.invoke("--bootstrap"), 1)
+        self.git("commit", "-qm", "listing metadata")
+        self.assertEqual(self.invoke("--bootstrap"), 1)
+        self.remote = self.git("rev-parse", "HEAD")
+        app = inspect_project(self.root, APP)
+        self.assertEqual(repository.inspect_git(self.root, app, self.remote).issues, [])
+        self.put(directory + "credentials.json", "{}")
+        self.git("add", "--", directory)
+        self.git("commit", "-qm", "unsafe credentials")
+        self.remote = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.invoke("--bootstrap"), 1)
+        self.cloud.configure.assert_not_called()
+        self.cloud.dispatch.assert_not_called()
+
     def test_wrong_push_remote_never_reaches_secrets(self):
         self.git("remote", "set-url", "--push", "origin", "https://github.com/another/repo.git")
         self.assertEqual(self.invoke("--bootstrap"), 1)

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -22,11 +24,26 @@ android {
         versionName = flutter.versionName
     }
 
+    val signingPropertiesFile = rootProject.file("key.properties")
+    val releaseSigning = if (signingPropertiesFile.isFile) {
+        val properties = Properties().apply {
+            signingPropertiesFile.inputStream().use { load(it) }
+        }
+        signingConfigs.create("release") {
+            keyAlias = properties.getProperty("keyAlias")
+            keyPassword = properties.getProperty("keyPassword")
+            storeFile = file(properties.getProperty("storeFile"))
+            storePassword = properties.getProperty("storePassword")
+        }
+    } else null
+
     buildTypes {
         release {
-            // Local, offline APK only. A production build needs its own signing setup.
-            if (providers.gradleProperty("xjdfxLocalApk").orNull == "true") {
-                signingConfig = signingConfigs.getByName("debug")
+            // Keep debug signing opt-in for local APKs without release credentials.
+            signingConfig = releaseSigning ?: if (providers.gradleProperty("xjdfxLocalApk").orNull == "true") {
+                signingConfigs.getByName("debug")
+            } else {
+                null
             }
         }
     }

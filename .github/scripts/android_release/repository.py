@@ -74,7 +74,10 @@ def inspect_git(root, app, remote):
         issues.append("有未暂存文件，请先核对并仅暂存待发布的改动 " + ", ".join(sorted(pending)[:5]))
     staged = set(filter(relevant, files("diff", "--cached", "--no-renames", "--name-only", "-z", "--", app.path)))
     tracked = set(filter(relevant, files("ls-files", "-z", "--", app.path)))
-    if any(PRIVATE.search(f) for f in tracked | staged):
+    # The release kit tracks screenshot layout metadata under a google-play-* directory.
+    # Only exempt the existing spec. Staged files and outgoing commits still use all checks.
+    preview_spec = f"{app.path}/artifacts/google-play-listing/preview-spec.json"
+    if any(PRIVATE.search(f) for f in (tracked - {preview_spec}) | staged):
         issues.append("应用 Git 文件中含签名、环境或本机配置，请先移除敏感文件")
     if any(f.startswith(f"{app.path}/{d}/") for f in staged for d in ("artifacts", ".codex-build", "build")):
         issues.append("禁止自动提交构建输出")

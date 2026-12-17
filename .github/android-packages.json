@@ -102,6 +102,12 @@
       "path": "apps/trip_delta",
       "secret_prefix": "TRIPDELTA",
       "application_id": "com.tripdelta.lite"
+    },
+    "xjdfx": {
+      "display_name": "XJDFX",
+      "path": "apps/xjdfx",
+      "secret_prefix": "XJDFX",
+      "application_id": "com.xdjfx.lite"
     }
   }
 }
