@@ -1,154 +1,103 @@
 (() => {
   "use strict";
 
+  // Keep the existing key so returning visitors retain their selection.
   const languageKey = "echopage-site-language";
-  const supportedLanguages = new Set(["zh", "en"]);
-  const page = document.body.dataset.page || "home";
+  const options = document.querySelectorAll("[data-language-option]");
+  const supported = new Set(["en", "zh"]);
 
-  const pageMetadata = {
-    home: {
-      zh: {
-        title: "DIAFX — 把日记写成一场跨时间的对话",
-        description:
-          "DIAFX 是一款离线优先的双语反思日记：写下此刻，给未来留一个问题，再回来听见自己的回声。",
-      },
-      en: {
-        title: "DIAFX — A journal that answers back, with time",
-        description:
-          "DIAFX is a local-first bilingual reflection journal. Capture the moment, leave a question, and return to see what changed.",
-      },
-    },
-    privacy: {
-      zh: {
-        title: "DIAFX 隐私政策",
-        description:
-          "了解 DIAFX 如何处理日记、未来问题、回声、设置、剪贴板、删除和系统备份。",
-      },
-      en: {
-        title: "DIAFX Privacy Policy",
-        description:
-          "Learn how DIAFX handles journal pages, future questions, Echoes, settings, clipboard copies, deletion, and system backups.",
-      },
-    },
-  };
-
-  function resolveInitialLanguage() {
-    const queryLanguage = new URLSearchParams(window.location.search).get("lang");
-    if (supportedLanguages.has(queryLanguage)) return queryLanguage;
-
+  function initialLanguage() {
+    const requested = new URLSearchParams(location.search).get("lang");
+    if (supported.has(requested)) return requested;
     try {
-      const savedLanguage = window.localStorage.getItem(languageKey);
-      if (supportedLanguages.has(savedLanguage)) return savedLanguage;
+      const saved = localStorage.getItem(languageKey);
+      if (supported.has(saved)) return saved;
     } catch (_) {
-      // Language switching still works for this page if storage is unavailable.
+      // Storage can be disabled or unavailable for local files.
     }
-
     return navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
   }
 
-  function updateInternalLinks(language) {
-    document.querySelectorAll("[data-language-link]").forEach((link) => {
-      const href = link.getAttribute("href");
-      if (!href || href.startsWith("#") || href.startsWith("mailto:")) return;
+  function applyLanguage(language) {
+    if (!supported.has(language)) return;
+    document.documentElement.lang = language === "zh" ? "zh-Hans" : "en";
+    document.querySelectorAll("[data-lang]").forEach((element) => {
+      element.hidden = element.dataset.lang !== language;
+    });
+    options.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.languageOption === language));
+    });
 
+    const page = document.body.dataset;
+    document.title = language === "zh" ? page.titleZh : page.titleEn;
+    const description = language === "zh" ? page.descriptionZh : page.descriptionEn;
+    document.querySelector('meta[name="description"]').content = description;
+    document.querySelector('meta[property="og:title"]').content = document.title;
+    document.querySelector('meta[property="og:description"]').content = description;
+
+    document.querySelectorAll("a[data-local-page]").forEach((link) => {
+      const url = new URL(link.href);
+      url.searchParams.set("lang", language);
+      link.href = url.href;
+    });
+  }
+
+  options.forEach((button) => {
+    button.addEventListener("click", () => {
+      const language = button.dataset.languageOption;
+      applyLanguage(language);
       try {
-        const url = new URL(href, window.location.href);
-        if (url.protocol !== "file:" && url.origin !== window.location.origin) return;
+        localStorage.setItem(languageKey, language);
+      } catch (_) {
+        // In-page switching and navigation work without persistent storage.
+      }
+      // An explicit language in a shared link should reflect a later switch.
+      const url = new URL(location.href);
+      if (url.searchParams.has("lang")) {
         url.searchParams.set("lang", language);
-        link.href = url.href;
-      } catch (_) {
-        // Keep the original link when it cannot be resolved.
+        try {
+          history.replaceState(history.state, "", url.href);
+        } catch (_) {
+          // Some browsers restrict history changes for local files.
+        }
       }
+      closeMenu();
     });
-  }
-
-  function setLanguage(language, persist = true) {
-    if (!supportedLanguages.has(language)) return;
-
-    document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
-
-    document.querySelectorAll("[data-zh][data-en]").forEach((element) => {
-      element.textContent = element.dataset[language];
-    });
-
-    document.querySelectorAll("[data-alt-zh][data-alt-en]").forEach((image) => {
-      image.alt = image.dataset[`alt${language === "zh" ? "Zh" : "En"}`];
-    });
-
-    document.querySelectorAll("[data-lang-choice]").forEach((button) => {
-      button.setAttribute(
-        "aria-pressed",
-        String(button.dataset.langChoice === language),
-      );
-    });
-
-    document.querySelectorAll("[data-policy-language]").forEach((block) => {
-      block.hidden = block.dataset.policyLanguage !== language;
-    });
-
-    document.querySelectorAll("[data-policy-toc]").forEach((navigation) => {
-      navigation.hidden = navigation.dataset.policyToc !== language;
-    });
-
-    const metadata = pageMetadata[page]?.[language];
-    if (metadata) {
-      document.title = metadata.title;
-      const description = document.querySelector('meta[name="description"]');
-      if (description) description.content = metadata.description;
-    }
-
-    updateInternalLinks(language);
-
-    if (persist) {
-      try {
-        window.localStorage.setItem(languageKey, language);
-      } catch (_) {
-        // Keep the selection for this page even if persistence is unavailable.
-      }
-    }
-  }
-
-  setLanguage(resolveInitialLanguage(), false);
-
-  document.querySelectorAll("[data-lang-choice]").forEach((button) => {
-    button.addEventListener("click", () => setLanguage(button.dataset.langChoice));
   });
+  applyLanguage(initialLanguage());
 
   const header = document.querySelector("[data-header]");
   const updateHeader = () => {
-    header?.classList.toggle(
+    header.classList.toggle(
       "is-scrolled",
       document.body.classList.contains("legal-page") || window.scrollY > 16,
     );
   };
-
   updateHeader();
   window.addEventListener("scroll", updateHeader, { passive: true });
 
   const menuButton = document.querySelector("[data-menu-button]");
   const navigation = document.querySelector("[data-nav]");
-
   function closeMenu() {
-    menuButton?.setAttribute("aria-expanded", "false");
-    navigation?.classList.remove("is-open");
-    document.body.classList.remove("menu-open");
+    menuButton.setAttribute("aria-expanded", "false");
+    navigation.classList.remove("is-open");
   }
 
-  menuButton?.addEventListener("click", () => {
-    const willOpen = menuButton.getAttribute("aria-expanded") !== "true";
-    menuButton.setAttribute("aria-expanded", String(willOpen));
-    navigation?.classList.toggle("is-open", willOpen);
-    document.body.classList.toggle("menu-open", willOpen);
+  menuButton.addEventListener("click", () => {
+    const open = menuButton.getAttribute("aria-expanded") !== "true";
+    menuButton.setAttribute("aria-expanded", String(open));
+    navigation.classList.toggle("is-open", open);
   });
-
-  navigation?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", closeMenu);
-  });
-
+  navigation.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeMenu();
+    if (event.key === "Escape" && navigation.classList.contains("is-open")) {
+      closeMenu();
+      menuButton.focus();
+    }
   });
-
+  document.addEventListener("click", (event) => {
+    if (!header.contains(event.target)) closeMenu();
+  });
   document.querySelectorAll("[data-current-year]").forEach((element) => {
     element.textContent = String(new Date().getFullYear());
   });

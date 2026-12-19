@@ -1,0 +1,174 @@
+{
+  "schema_version": 2,
+  "store": "google_play",
+  "app_name": "DIAFX",
+  "qa_dir": "qa",
+  "items": [
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Then and now",
+      "subheadline": "See how your answer changed over time.",
+      "background_top": "#853B31",
+      "background_bottom": "#B45943",
+      "text_color": "#FFF8E9",
+      "muted_text_color": "#FFEBDB",
+      "source": "source/03-thread-android.png",
+      "output": "final/en-US/phone/01-thread.png",
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "A note for later",
+      "subheadline": "Leave your future self a question.",
+      "background_top": "#FFE5CF",
+      "background_bottom": "#E7AD8E",
+      "text_color": "#542920",
+      "muted_text_color": "#713F30",
+      "source": "source/01-now-android.png",
+      "output": "final/en-US/phone/02-now.png",
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Time to revisit",
+      "subheadline": "See what’s due and what comes next.",
+      "background_top": "#334D49",
+      "background_bottom": "#56776A",
+      "text_color": "#FFFAEC",
+      "muted_text_color": "#EBF3E4",
+      "source": "source/02-revisit-android.png",
+      "output": "final/en-US/phone/03-revisit.png",
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Find a thought",
+      "subheadline": "Search pages, questions and replies.",
+      "background_top": "#452D2D",
+      "background_bottom": "#744238",
+      "text_color": "#FFF3E3",
+      "muted_text_color": "#FFE4CA",
+      "source": "source/04-archive-android.png",
+      "output": "final/en-US/phone/04-archive.png",
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "kind": "feature_graphic",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Write now. Answer later.",
+      "background_top": "#79352B",
+      "background_bottom": "#B34F3B",
+      "text_color": "#FFFAEF",
+      "muted_text_color": "#FFE4CA",
+      "output": "final/feature-graphic-en.png",
+      "size": [
+        1024,
+        500
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-CN",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "后来，想法变了吗",
+      "subheadline": "把当天的日记和后来的回答放在一起读。",
+      "background_top": "#853B31",
+      "background_bottom": "#B45943",
+      "text_color": "#FFF8E9",
+      "muted_text_color": "#FFEBDB",
+      "source": "source/zh-03-thread-android.png",
+      "output": "final/zh-CN/phone/01-thread.png",
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-CN",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "给未来留个问题",
+      "subheadline": "写下此刻的心情，选一天回来看看。",
+      "background_top": "#FFE5CF",
+      "background_bottom": "#E7AD8E",
+      "text_color": "#542920",
+      "muted_text_color": "#713F30",
+      "source": "source/zh-01-now-android.png",
+      "output": "final/zh-CN/phone/02-now.png",
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-CN",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "到了回看的时候",
+      "subheadline": "分清哪些今天可以回看，哪些留给以后。",
+      "background_top": "#334D49",
+      "background_bottom": "#56776A",
+      "text_color": "#FFFAEC",
+      "muted_text_color": "#EBF3E4",
+      "source": "source/zh-02-revisit-android.png",
+      "output": "final/zh-CN/phone/03-revisit.png",
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-CN",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "找到那段往事",
+      "subheadline": "从标题、正文、问题或回声中搜索。",
+      "background_top": "#452D2D",
+      "background_bottom": "#744238",
+      "text_color": "#FFF3E3",
+      "muted_text_color": "#FFE4CA",
+      "source": "source/zh-04-archive-android.png",
+      "output": "final/zh-CN/phone/04-archive.png",
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "kind": "feature_graphic",
+      "locale": "zh-CN",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "今天写下，改天回答",
+      "background_top": "#79352B",
+      "background_bottom": "#B34F3B",
+      "text_color": "#FFFAEF",
+      "muted_text_color": "#FFE4CA",
+      "output": "final/feature-graphic-zh.png",
+      "size": [
+        1024,
+        500
+      ]
+    }
+  ]
+}

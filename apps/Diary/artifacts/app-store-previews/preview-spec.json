@@ -1,0 +1,417 @@
+{
+  "schema_version": 2,
+  "store": "app_store",
+  "app_name": "DIAFX",
+  "icon": "../../website/assets/app-icon.png",
+  "qa_dir": "qa",
+  "items": [
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Then and now",
+      "subheadline": "See how your answer changed over time.",
+      "background_top": "#853B31",
+      "background_bottom": "#B45943",
+      "text_color": "#FFF8E9",
+      "muted_text_color": "#FFEBDB",
+      "source": "source/iphone-large-03-thread-ios.png",
+      "output": "final/en-US/iphone-large/01-thread.png",
+      "size": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "A note for later",
+      "subheadline": "Leave your future self a question.",
+      "background_top": "#FFE5CF",
+      "background_bottom": "#E7AD8E",
+      "text_color": "#542920",
+      "muted_text_color": "#713F30",
+      "source": "source/iphone-large-01-now-ios.png",
+      "output": "final/en-US/iphone-large/02-now.png",
+      "size": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Time to revisit",
+      "subheadline": "See what’s due and what comes next.",
+      "background_top": "#334D49",
+      "background_bottom": "#56776A",
+      "text_color": "#FFFAEC",
+      "muted_text_color": "#EBF3E4",
+      "source": "source/iphone-large-02-revisit-ios.png",
+      "output": "final/en-US/iphone-large/03-revisit.png",
+      "size": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Find a thought",
+      "subheadline": "Search pages, questions and replies.",
+      "background_top": "#452D2D",
+      "background_bottom": "#744238",
+      "text_color": "#FFF3E3",
+      "muted_text_color": "#FFE4CA",
+      "source": "source/iphone-large-04-archive-ios.png",
+      "output": "final/en-US/iphone-large/04-archive.png",
+      "size": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Then and now",
+      "subheadline": "See how your answer changed over time.",
+      "background_top": "#853B31",
+      "background_bottom": "#B45943",
+      "text_color": "#FFF8E9",
+      "muted_text_color": "#FFEBDB",
+      "source": "source/iphone-03-thread-ios.png",
+      "output": "final/en-US/iphone/01-thread.png",
+      "size": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "A note for later",
+      "subheadline": "Leave your future self a question.",
+      "background_top": "#FFE5CF",
+      "background_bottom": "#E7AD8E",
+      "text_color": "#542920",
+      "muted_text_color": "#713F30",
+      "source": "source/iphone-01-now-ios.png",
+      "output": "final/en-US/iphone/02-now.png",
+      "size": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Time to revisit",
+      "subheadline": "See what’s due and what comes next.",
+      "background_top": "#334D49",
+      "background_bottom": "#56776A",
+      "text_color": "#FFFAEC",
+      "muted_text_color": "#EBF3E4",
+      "source": "source/iphone-02-revisit-ios.png",
+      "output": "final/en-US/iphone/03-revisit.png",
+      "size": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Find a thought",
+      "subheadline": "Search pages, questions and replies.",
+      "background_top": "#452D2D",
+      "background_bottom": "#744238",
+      "text_color": "#FFF3E3",
+      "muted_text_color": "#FFE4CA",
+      "source": "source/iphone-04-archive-ios.png",
+      "output": "final/en-US/iphone/04-archive.png",
+      "size": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Then and now",
+      "subheadline": "See how your answer changed over time.",
+      "background_top": "#853B31",
+      "background_bottom": "#B45943",
+      "text_color": "#FFF8E9",
+      "muted_text_color": "#FFEBDB",
+      "source": "source/ipad-03-thread-ios.png",
+      "output": "final/en-US/ipad/01-thread.png",
+      "size": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "A note for later",
+      "subheadline": "Leave your future self a question.",
+      "background_top": "#FFE5CF",
+      "background_bottom": "#E7AD8E",
+      "text_color": "#542920",
+      "muted_text_color": "#713F30",
+      "source": "source/ipad-01-now-ios.png",
+      "output": "final/en-US/ipad/02-now.png",
+      "size": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Time to revisit",
+      "subheadline": "See what’s due and what comes next.",
+      "background_top": "#334D49",
+      "background_bottom": "#56776A",
+      "text_color": "#FFFAEC",
+      "muted_text_color": "#EBF3E4",
+      "source": "source/ipad-02-revisit-ios.png",
+      "output": "final/en-US/ipad/03-revisit.png",
+      "size": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "font_path": "/System/Library/Fonts/Supplemental/Georgia.ttf",
+      "headline": "Find a thought",
+      "subheadline": "Search pages, questions and replies.",
+      "background_top": "#452D2D",
+      "background_bottom": "#744238",
+      "text_color": "#FFF3E3",
+      "muted_text_color": "#FFE4CA",
+      "source": "source/ipad-04-archive-ios.png",
+      "output": "final/en-US/ipad/04-archive.png",
+      "size": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "后来，想法变了吗",
+      "subheadline": "把当天的日记和后来的回答放在一起读。",
+      "background_top": "#853B31",
+      "background_bottom": "#B45943",
+      "text_color": "#FFF8E9",
+      "muted_text_color": "#FFEBDB",
+      "source": "source/zh-iphone-large-03-thread-ios.png",
+      "output": "final/zh-Hans/iphone-large/01-thread.png",
+      "size": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "给未来留个问题",
+      "subheadline": "写下此刻的心情，选一天回来看看。",
+      "background_top": "#FFE5CF",
+      "background_bottom": "#E7AD8E",
+      "text_color": "#542920",
+      "muted_text_color": "#713F30",
+      "source": "source/zh-iphone-large-01-now-ios.png",
+      "output": "final/zh-Hans/iphone-large/02-now.png",
+      "size": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "到了回看的时候",
+      "subheadline": "分清哪些今天可以回看，哪些留给以后。",
+      "background_top": "#334D49",
+      "background_bottom": "#56776A",
+      "text_color": "#FFFAEC",
+      "muted_text_color": "#EBF3E4",
+      "source": "source/zh-iphone-large-02-revisit-ios.png",
+      "output": "final/zh-Hans/iphone-large/03-revisit.png",
+      "size": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "找到那段往事",
+      "subheadline": "从标题、正文、问题或回声中搜索。",
+      "background_top": "#452D2D",
+      "background_bottom": "#744238",
+      "text_color": "#FFF3E3",
+      "muted_text_color": "#FFE4CA",
+      "source": "source/zh-iphone-large-04-archive-ios.png",
+      "output": "final/zh-Hans/iphone-large/04-archive.png",
+      "size": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "后来，想法变了吗",
+      "subheadline": "把当天的日记和后来的回答放在一起读。",
+      "background_top": "#853B31",
+      "background_bottom": "#B45943",
+      "text_color": "#FFF8E9",
+      "muted_text_color": "#FFEBDB",
+      "source": "source/zh-iphone-03-thread-ios.png",
+      "output": "final/zh-Hans/iphone/01-thread.png",
+      "size": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "给未来留个问题",
+      "subheadline": "写下此刻的心情，选一天回来看看。",
+      "background_top": "#FFE5CF",
+      "background_bottom": "#E7AD8E",
+      "text_color": "#542920",
+      "muted_text_color": "#713F30",
+      "source": "source/zh-iphone-01-now-ios.png",
+      "output": "final/zh-Hans/iphone/02-now.png",
+      "size": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "到了回看的时候",
+      "subheadline": "分清哪些今天可以回看，哪些留给以后。",
+      "background_top": "#334D49",
+      "background_bottom": "#56776A",
+      "text_color": "#FFFAEC",
+      "muted_text_color": "#EBF3E4",
+      "source": "source/zh-iphone-02-revisit-ios.png",
+      "output": "final/zh-Hans/iphone/03-revisit.png",
+      "size": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "找到那段往事",
+      "subheadline": "从标题、正文、问题或回声中搜索。",
+      "background_top": "#452D2D",
+      "background_bottom": "#744238",
+      "text_color": "#FFF3E3",
+      "muted_text_color": "#FFE4CA",
+      "source": "source/zh-iphone-04-archive-ios.png",
+      "output": "final/zh-Hans/iphone/04-archive.png",
+      "size": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "后来，想法变了吗",
+      "subheadline": "把当天的日记和后来的回答放在一起读。",
+      "background_top": "#853B31",
+      "background_bottom": "#B45943",
+      "text_color": "#FFF8E9",
+      "muted_text_color": "#FFEBDB",
+      "source": "source/zh-ipad-03-thread-ios.png",
+      "output": "final/zh-Hans/ipad/01-thread.png",
+      "size": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "给未来留个问题",
+      "subheadline": "写下此刻的心情，选一天回来看看。",
+      "background_top": "#FFE5CF",
+      "background_bottom": "#E7AD8E",
+      "text_color": "#542920",
+      "muted_text_color": "#713F30",
+      "source": "source/zh-ipad-01-now-ios.png",
+      "output": "final/zh-Hans/ipad/02-now.png",
+      "size": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "到了回看的时候",
+      "subheadline": "分清哪些今天可以回看，哪些留给以后。",
+      "background_top": "#334D49",
+      "background_bottom": "#56776A",
+      "text_color": "#FFFAEC",
+      "muted_text_color": "#EBF3E4",
+      "source": "source/zh-ipad-02-revisit-ios.png",
+      "output": "final/zh-Hans/ipad/03-revisit.png",
+      "size": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "font_path": "/System/Library/Fonts/STHeiti Medium.ttc",
+      "headline": "找到那段往事",
+      "subheadline": "从标题、正文、问题或回声中搜索。",
+      "background_top": "#452D2D",
+      "background_bottom": "#744238",
+      "text_color": "#FFF3E3",
+      "muted_text_color": "#FFE4CA",
+      "source": "source/zh-ipad-04-archive-ios.png",
+      "output": "final/zh-Hans/ipad/04-archive.png",
+      "size": [
+        2064,
+        2752
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
   --paper-deep: #efe2d5;
   --ink: #2e2925;
   --ink-soft: #625953;
-  --ink-faint: #8b7f77;
+  --ink-faint: #736760;
   --terracotta: #9f4d40;
   --terracotta-deep: #7d382f;
   --terracotta-soft: #c96b5c;
@@ -41,8 +41,9 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-body.menu-open {
-  overflow: hidden;
+html[lang="en"] [data-lang="zh"],
+html[lang^="zh"] [data-lang="en"] {
+  display: none !important;
 }
 
 img {
@@ -130,7 +131,7 @@ a {
 .header-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 28px;
   min-height: 80px;
 }
 
@@ -155,6 +156,7 @@ a {
 
 .site-nav {
   display: flex;
+  margin-left: auto;
   align-items: center;
   gap: 26px;
   font-size: 14px;
@@ -173,33 +175,29 @@ a {
 
 .language-switch {
   display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 82px;
-  padding: 6px 9px;
-  border: 1px solid rgba(91, 61, 50, 0.14);
-  background: rgba(255, 255, 255, 0.68);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(91, 61, 50, 0.2);
+  background: var(--paper-soft);
   border-radius: 999px;
 }
 
-.language-switch span {
-  width: 1px;
-  height: 14px;
-  background: rgba(91, 61, 50, 0.15);
-}
-
 .language-switch button {
-  padding: 0;
-  color: var(--ink-faint);
-  background: none;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  color: var(--ink-soft);
+  background: transparent;
   border: 0;
+  border-radius: 999px;
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 850;
+  font-size: 13px;
+  font-weight: 750;
 }
 
 .language-switch button[aria-pressed="true"] {
-  color: var(--terracotta);
+  color: var(--white);
+  background: var(--terracotta);
 }
 
 .menu-button {
@@ -225,9 +223,9 @@ a {
 
 .hero {
   position: relative;
-  min-height: 820px;
+  min-height: min(800px, 92svh);
   overflow: hidden;
-  padding: 146px 0 110px;
+  padding: 130px 0 92px;
   background:
     radial-gradient(circle at 78% 16%, rgba(201, 107, 92, 0.18), transparent 30%),
     radial-gradient(circle at 3% 85%, rgba(159, 77, 64, 0.1), transparent 27%),
@@ -271,7 +269,7 @@ a {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(470px, 1.04fr);
+  grid-template-columns: minmax(0, 1fr) minmax(430px, 1fr);
   align-items: center;
   gap: 82px;
 }
@@ -320,15 +318,21 @@ a {
   max-width: 670px;
   margin: 28px 0 24px;
   font-family: Georgia, "Songti SC", "STSong", serif;
-  font-size: clamp(50px, 6vw, 78px);
+  font-size: clamp(48px, 5.7vw, 78px);
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.055em;
+  line-height: 1.12;
+  text-wrap: balance;
+  letter-spacing: -0.05em;
 }
 
 .hero h1 > span,
 .hero h1 > em {
   display: block;
+}
+
+html[lang^="zh"] .hero h1 {
+  line-height: 1.25;
+  letter-spacing: -0.03em;
 }
 
 .hero h1 em {
@@ -337,7 +341,7 @@ a {
 }
 
 .hero-lede {
-  max-width: 630px;
+  max-width: 510px;
   margin: 0;
   color: var(--ink-soft);
   font-size: 19px;
@@ -346,6 +350,7 @@ a {
 
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 25px;
   margin-top: 34px;
@@ -417,7 +422,10 @@ a {
 
 .hero-art {
   position: relative;
-  min-height: 590px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: 540px;
 }
 
 .echo-ring {
@@ -441,7 +449,7 @@ a {
 }
 
 .note-card {
-  position: absolute;
+  position: relative;
   border: 1px solid rgba(159, 77, 64, 0.18);
   background: rgba(255, 253, 250, 0.94);
   box-shadow: var(--shadow-lg);
@@ -450,9 +458,8 @@ a {
 
 .note-now {
   z-index: 2;
-  top: 20px;
-  left: 0;
-  width: min(100%, 465px);
+  justify-self: start;
+  width: min(96%, 465px);
   padding: 32px;
   border-radius: 32px;
   transform: rotate(-2.2deg);
@@ -460,8 +467,7 @@ a {
 
 .note-echo {
   z-index: 3;
-  right: 0;
-  bottom: 22px;
+  justify-self: end;
   width: min(90%, 390px);
   padding: 28px;
   border-radius: 28px;
@@ -530,15 +536,13 @@ a {
 }
 
 .echo-connector {
-  position: absolute;
+  position: relative;
   z-index: 1;
-  top: 306px;
-  left: 44%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  height: 130px;
+  height: 54px;
 }
 
 .echo-connector span {
@@ -553,40 +557,6 @@ a {
   flex: 1;
   width: 1px;
   background: repeating-linear-gradient(to bottom, var(--terracotta-soft) 0 5px, transparent 5px 10px);
-}
-
-.fact-strip {
-  border-top: 1px solid rgba(159, 77, 64, 0.09);
-  border-bottom: 1px solid rgba(159, 77, 64, 0.12);
-  background: var(--terracotta-deep);
-}
-
-.fact-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.fact-grid > div {
-  display: grid;
-  gap: 3px;
-  min-height: 130px;
-  padding: 30px 28px;
-  color: var(--white);
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.fact-grid > div:last-child {
-  border-right: 0;
-}
-
-.fact-grid strong {
-  font-family: Georgia, "Songti SC", serif;
-  font-size: 25px;
-}
-
-.fact-grid span {
-  color: rgba(255, 253, 250, 0.68);
-  font-size: 12px;
 }
 
 .section {
@@ -692,7 +662,7 @@ a {
 }
 
 .featured .step-number {
-  color: rgba(255, 255, 255, 0.66);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .step-symbol {
@@ -730,7 +700,7 @@ a {
 }
 
 .rhythm-card.featured p {
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .preview-section {
@@ -767,7 +737,7 @@ a {
 .screen-frame img {
   width: 100%;
   height: auto;
-  aspect-ratio: 1242 / 2688;
+  aspect-ratio: 1206 / 2622;
   object-fit: contain;
   border-radius: 34px;
 }
@@ -894,6 +864,11 @@ a {
   background: repeating-linear-gradient(to right, var(--terracotta) 0 5px, transparent 5px 10px);
 }
 
+.closing-card .button {
+  margin-top: 28px;
+  overflow-wrap: anywhere;
+}
+
 .closing-card .section-kicker {
   margin-bottom: 18px;
 }
@@ -926,7 +901,7 @@ a {
 
 .footer-brand small {
   margin-top: 2px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.76);
   font-size: 11px;
 }
 
@@ -946,7 +921,7 @@ a {
   grid-column: 1 / -1;
   padding-top: 25px;
   margin: 8px 0 0;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(255, 255, 255, 0.7);
   border-top: 1px solid rgba(255, 255, 255, 0.09);
   font-size: 11px;
 }
@@ -1040,6 +1015,8 @@ a {
 
 .policy-aside-card {
   position: sticky;
+  max-height: calc(100vh - 132px);
+  overflow-y: auto;
   top: 110px;
   padding: 22px;
   border: 1px solid var(--line);
@@ -1096,11 +1073,10 @@ a {
 
 .policy-document .policy-callout p {
   margin: 0;
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .policy-document section {
-  scroll-margin-top: 106px;
   padding: 0 0 46px;
   margin: 0 0 46px;
   border-bottom: 1px solid var(--line);
@@ -1132,40 +1108,6 @@ a {
   margin: 9px 0;
 }
 
-.check-list {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  padding: 0 !important;
-  list-style: none;
-}
-
-.check-list li {
-  position: relative;
-  padding: 17px 18px 17px 44px;
-  margin: 0;
-  background: var(--paper-soft);
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  font-size: 14px;
-}
-
-.check-list li::before {
-  position: absolute;
-  top: 17px;
-  left: 17px;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  color: var(--white);
-  background: var(--sage);
-  border-radius: 50%;
-  content: "✓";
-  font-size: 10px;
-  font-weight: 900;
-}
-
 .policy-contact {
   display: grid;
   gap: 8px;
@@ -1174,10 +1116,6 @@ a {
   background: var(--paper-soft);
   border: 1px solid var(--line);
   border-radius: 16px;
-}
-
-.policy-contact.large {
-  padding: 22px;
 }
 
 .policy-contact p {
@@ -1205,51 +1143,6 @@ a {
   text-underline-offset: 3px;
 }
 
-.policy-table-wrap {
-  width: 100%;
-  margin: 24px 0;
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 17px;
-}
-
-.policy-table {
-  width: 100%;
-  min-width: 730px;
-  border-collapse: collapse;
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.policy-table th,
-.policy-table td {
-  padding: 15px 16px;
-  text-align: left;
-  vertical-align: top;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.policy-table th:last-child,
-.policy-table td:last-child {
-  border-right: 0;
-}
-
-.policy-table tr:last-child td {
-  border-bottom: 0;
-}
-
-.policy-table th {
-  color: var(--terracotta-deep);
-  background: var(--blush-pale);
-  font-size: 12px;
-}
-
-.policy-table td {
-  color: #5d534e;
-  background: var(--white);
-}
-
 .policy-document code {
   padding: 2px 5px;
   color: var(--terracotta-deep);
@@ -1265,10 +1158,6 @@ a {
 
   .hero h1 {
     font-size: clamp(47px, 6vw, 66px);
-  }
-
-  .note-now {
-    width: 390px;
   }
 
   .rhythm-grid {
@@ -1294,8 +1183,14 @@ a {
     width: min(calc(100% - 36px), var(--shell));
   }
 
+  .header-inner {
+    gap: 12px;
+  }
+
   .site-nav {
     position: fixed;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
     z-index: 99;
     top: 72px;
     right: 18px;
@@ -1324,9 +1219,7 @@ a {
   }
 
   .language-switch {
-    justify-content: center;
-    width: fit-content;
-    margin: 10px 12px 0;
+    margin-left: auto;
   }
 
   .menu-button {
@@ -1360,18 +1253,6 @@ a {
   .hero-art {
     width: min(100%, 590px);
     margin: 0 auto;
-  }
-
-  .fact-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .fact-grid > div:nth-child(2) {
-    border-right: 0;
-  }
-
-  .fact-grid > div:nth-child(-n + 2) {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .split-heading {
@@ -1432,7 +1313,7 @@ a {
 
   .hero h1 {
     margin-top: 23px;
-    font-size: clamp(43px, 13vw, 58px);
+    font-size: clamp(36px, 11.6vw, 58px);
     letter-spacing: -0.05em;
   }
 
@@ -1451,11 +1332,12 @@ a {
   }
 
   .trust-list {
-    display: grid;
+    gap: 7px 12px;
+    font-size: 12px;
   }
 
   .hero-art {
-    min-height: 530px;
+    min-height: auto;
   }
 
   .ring-one {
@@ -1478,20 +1360,6 @@ a {
   .note-echo {
     width: 88%;
     padding: 23px;
-  }
-
-  .fact-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .fact-grid > div {
-    min-height: 105px;
-    border-right: 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  }
-
-  .fact-grid > div:last-child {
-    border-bottom: 0;
   }
 
   .section {
@@ -1584,13 +1452,28 @@ a {
     font-size: 26px;
   }
 
-  .check-list {
-    grid-template-columns: 1fr;
-  }
-
   .policy-contact p {
     grid-template-columns: 1fr;
     gap: 3px;
+  }
+}
+
+@media (max-width: 380px) {
+  .header-inner {
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 7px;
+  }
+
+  .brand b {
+    font-size: 15px;
+  }
+
+  .language-switch button {
+    min-width: 38px;
+    padding-inline: 6px;
   }
 }
 

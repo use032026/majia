@@ -1,0 +1,72 @@
+{
+  "android": {
+    "manifests": [
+      {
+        "application_label": null,
+        "package": null,
+        "path": "apps/Diary/android/app/src/debug/AndroidManifest.xml",
+        "permissions": [
+          "android.permission.INTERNET"
+        ]
+      },
+      {
+        "application_label": "DIAFX",
+        "package": null,
+        "path": "apps/Diary/android/app/src/main/AndroidManifest.xml",
+        "permissions": []
+      },
+      {
+        "application_label": null,
+        "package": null,
+        "path": "apps/Diary/android/app/src/profile/AndroidManifest.xml",
+        "permissions": [
+          "android.permission.INTERNET"
+        ]
+      }
+    ]
+  },
+  "app_root": "apps/Diary",
+  "dependency_signals": {},
+  "generated_at": "2026-12-19T07:12:33.366061+00:00",
+  "ios": {
+    "bundle_identifiers": [
+      "com.diafx.lite",
+      "com.diafx.lite.RunnerTests"
+    ],
+    "info_plists": [
+      {
+        "display_name": "DIAFX",
+        "path": "apps/Diary/ios/Runner/Info.plist",
+        "usage_descriptions": {}
+      }
+    ],
+    "privacy_manifests": [
+      {
+        "path": "apps/Diary/ios/Runner/PrivacyInfo.xcprivacy",
+        "payload": {
+          "NSPrivacyAccessedAPITypes": [],
+          "NSPrivacyCollectedDataTypes": [],
+          "NSPrivacyTracking": false,
+          "NSPrivacyTrackingDomains": []
+        }
+      }
+    ],
+    "targeted_device_families": [
+      "1,2"
+    ]
+  },
+  "network_host_evidence": [],
+  "network_hosts_observed": [],
+  "pubspec": {
+    "dependencies": [
+      "flutter_localizations",
+      "path_provider"
+    ],
+    "description": "Offline bilingual follow-up diary for private reflection threads.",
+    "name": "diafx",
+    "path": "apps/Diary/pubspec.yaml",
+    "version": "1.0.0+1"
+  },
+  "schema_version": 1,
+  "warning": "These are source signals, not verified privacy or product conclusions."
+}

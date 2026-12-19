@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "localeCode": "en",
+  "themeMode": "light",
+  "onboardingCompletedV1": true,
+  "entries": [
+    {
+      "id": "closed-reflection",
+      "createdAt": "2026-12-02T10:20:00.000Z",
+      "updatedAt": "2026-12-18T10:20:00.000Z",
+      "title": "The riverside walk",
+      "body": "I took the long way to work today. Ten extra minutes by the river made the morning feel less rushed.",
+      "mood": "bright",
+      "futureQuestion": "Will I still take this route next week?",
+      "revisitAt": null,
+      "echoes": [
+        {
+          "id": "echo-route-1",
+          "createdAt": "2026-12-09T10:20:00.000Z",
+          "body": "The walk gave me time to think. I sat down ready to focus.",
+          "shift": "clearer"
+        },
+        {
+          "id": "echo-route-2",
+          "createdAt": "2026-12-18T10:20:00.000Z",
+          "body": "I save this route for mornings when I need a little quiet.",
+          "shift": "resolved"
+        }
+      ],
+      "closedAt": "2026-12-18T10:20:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "due-journey",
+      "createdAt": "2026-12-10T10:20:00.000Z",
+      "updatedAt": "2026-12-10T10:20:00.000Z",
+      "title": "My first solo trip",
+      "body": "I stepped off the train in a new city, excited and a little nervous.",
+      "mood": "uncertain",
+      "futureQuestion": "Will I trust my own choices more after this trip?",
+      "revisitAt": "2026-12-17T10:20:00.000Z",
+      "echoes": [],
+      "closedAt": null,
+      "deletedAt": null
+    },
+    {
+      "id": "later-weekend",
+      "createdAt": "2026-12-14T10:20:00.000Z",
+      "updatedAt": "2026-12-14T10:20:00.000Z",
+      "title": "A weekend to myself",
+      "body": "I left Saturday open for once. A whole day with no plans.",
+      "mood": "calm",
+      "futureQuestion": "What do I enjoy when I leave time unplanned?",
+      "revisitAt": "2026-12-26T10:20:00.000Z",
+      "echoes": [],
+      "closedAt": null,
+      "deletedAt": null
+    }
+  ]
+}

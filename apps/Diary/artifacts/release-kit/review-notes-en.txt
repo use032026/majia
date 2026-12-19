@@ -1,0 +1,11 @@
+DIAFX is a personal journal. Each entry can hold a question and a series of dated replies called echoes. No account, demo credentials, purchase or internet connection is needed to test the journal. You can complete the entire flow immediately, even if the revisit date is in the future.
+
+1. On first launch, tap “Skip” or complete the introduction. On the Now tab, tap “Capture this moment” (the plus button).
+2. Enter “I walked to work” in the body and “Would I do it again?” in the question field. Keep the default revisit interval of seven days and tap “Save”.
+3. Open the Revisit tab. Scroll to “Later” and tap the new page. Tap “Add an echo” and enter “I liked the river path.” Leave “Close this thread after saving” on and tap “Save”. The dated echo now appears below the question.
+4. Go back, open Threads, choose “Closed” and search for “river”. The page matches the text of its echo. Open it to see the original entry and reply together.
+5. To test recovery, open the page menu, select “Move to Recently Deleted” and confirm “Move”. In Threads, tap “Recently Deleted” and then “Restore” on the entry.
+
+The app shows due entries in Revisit without sending notifications. Settings contains language and appearance options and a Data & privacy summary. Choosing “Copy full record” in the page menu writes the selected record to the system clipboard. Journal files are stored locally and may be included in system backups depending on device settings.
+
+For support, contact heyoer272@icloud.com.

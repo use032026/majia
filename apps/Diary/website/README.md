@@ -1,51 +1,20 @@
-# DIAFX website
+# DIAFX website and privacy policy
 
-Static, dependency-free bilingual website and privacy policy for the current
-DIAFX `1.0.0` implementation.
+These static pages cover the DIAFX 1.0.0 mobile app. The independent developer is the operator. Product support and privacy questions go to [heyoer272@icloud.com](mailto:heyoer272@icloud.com). The policy effective date is 2026-12-19.
 
-## Files
+## Preview
 
-- `index.html`: bilingual product website
-- `privacy.html`: bilingual privacy policy
-- `styles.css`: responsive shared styles and print rules
-- `site.js`: Chinese/English selection, language persistence, metadata, and mobile navigation
-- `assets/app-icon.svg`: copy of the current app icon artwork
-- `assets/screen-*.png`: copies of the current iPhone App Store preview artwork
+Open `index.html` and `privacy.html` directly, or serve this directory on the loopback interface with `python3 -m http.server 8765 --bind 127.0.0.1`. Check both pages at `?lang=en` and `?lang=zh`. Explicit URL language takes priority over the saved choice, then the browser language. English is the fallback. Each switch updates the visible text, screenshots, document language, page title, description, Open Graph text and local page links.
 
-The pages work when opened directly or served by a static HTTP server. Use
-`?lang=zh` or `?lang=en` to select a language explicitly. Otherwise the site
-uses its saved language preference and then the browser language.
+The browser stores only the manual language choice under the existing `echopage-site-language` key. This site does not load third-party assets, send analytics or read the app’s journal. Its email links open the visitor’s mail client.
 
-For a local preview from this directory:
+## Content and assets
 
-```sh
-python3 -m http.server 8765
-```
+- `index.html` contains the product overview, a fictional exchange between two diary dates, in-app screenshots and a support link.
+- `privacy.html` describes on-device storage and deletion, system backups, clipboard copies, website hosting and support messages in English and Simplified Chinese.
+- `assets/app-icon.png` is the app icon. The localized `assets/screen-*.png` files show the Now, Revisit and entry detail views using sample entries. English versions have an `-en` suffix.
+- `site.js` and `styles.css` are shared by both pages. No build or CDN is needed.
 
-Then open `http://127.0.0.1:8765/`.
+## Publication status
 
-## Product facts reflected here
-
-- no DIAFX account, sign-in, developer backend, ads, analytics, tracking, remote configuration, or IAP
-- no runtime permissions and no active networking in the current release implementation
-- journal pages, future questions, Echoes, perspective markers, deletion state, and preferences are stored locally by default
-- current, pending, and app-managed backup files provide local write/recovery protection rather than developer cloud sync
-- clipboard content is created only when the user chooses to copy a complete record
-- permanent deletion sanitizes the current installation's app-managed files, not historical operating-system backups
-- the website only persists its `zh` or `en` language choice in browser `localStorage`
-
-Recheck these claims whenever dependencies, permissions, storage, account,
-network, analytics, advertising, AI, backup, import/export, or sharing behavior
-changes.
-
-## Confirm before public publishing
-
-The contact mailbox (`15211857631@163.com`) follows the existing `sdpacket`
-website reference. Confirm that it is the monitored privacy/support mailbox for
-DIAFX, confirm the final legal operator and product name, choose a stable
-HTTPS domain, and compare the policy against the exact signed release archive,
-App Store privacy answers, launch regions, and applicable law.
-
-The site intentionally has no App Store download link until a real listing URL
-exists. This repository draft is product-specific release material, not legal
-advice, and has not been published by this change.
+The production domain is pending. This is a local draft with no store download links. Before publication, confirm the actual hosting and support-email retention practices, review both policy translations against the final app and store disclosures, and verify the public HTTPS support and policy URLs. These pages have not been deployed or legally reviewed as part of this package.

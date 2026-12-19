@@ -1,0 +1,170 @@
+schema_version: 2
+
+identity:
+  app_name: "DIAFX"
+  operator: "独立开发者"
+  operator_en: "Independent developer"
+  bundle_id: "com.diafx.lite"
+  android_package: "com.diafx.lite"
+  version: "1.0.0+1"
+
+contact:
+  support_email: "heyoer272@icloud.com"
+  production_domain: "待发布"
+  domain_status: pending
+
+platforms:
+  ios:
+    iphone: true
+    ipad: true
+  android:
+    phone: true
+    tablets: auto
+
+listing:
+  shared_full_description: artifacts/app-store-listing/description-en.txt
+  shared_full_description_zh: artifacts/app-store-listing/description-zh-Hans.txt
+  app_store:
+    primary_locale: en-US
+    locales: [en-US, zh-Hans]
+  google_play:
+    primary_locale: en-US
+    localized_graphics:
+      - en-US
+      - zh-CN
+  tone: clear, specific, trustworthy
+
+privacy:
+  effective_date: "2026-12-19"
+  confirmed:
+    - "核心日记功能无需注册或登录。"
+    - "在设备应用文档目录保存 JSON 和本地恢复副本，未另设日记文件加密。"
+    - "可以恢复最近删除的日记。永久删除成功时更新主文件和应用内备份。"
+    - "用户选择复制前后记录时，所选记录会写入系统剪贴板。"
+    - "系统备份和迁移可能包含应用数据，取决于系统和用户设置。"
+    - "当前业务源码未发现向开发者上传日记的流程、广告或分析 SDK 接入。"
+  open_questions:
+    - "正式域名、支持及隐私政策的公开地址和应用内完整政策入口。"
+    - "网站托管日志及支持邮件的处理、保留和删除安排。"
+    - "核对最终发行包权限、备份、第三方依赖、商店隐私披露、受众及政策法律审阅。"
+
+website:
+  default_locale: en
+  locales:
+    - en
+    - zh-Hans
+
+screenshots:
+  source_policy: real-runtime-only
+  app_store:
+    spec: artifacts/app-store-previews/preview-spec.json
+    locale: en-US
+    locales:
+      - en-US
+      - zh-Hans
+    scenes:
+      - id: thread
+        source: source/iphone-03-thread-ios.png
+        headline_en: "Then and now"
+        subheadline_en: "See how your answer changed over time."
+        sources_en:
+          iphone: source/iphone-03-thread-ios.png
+          iphone-large: source/iphone-large-03-thread-ios.png
+          ipad: source/ipad-03-thread-ios.png
+        headline_zh: "后来，想法变了吗"
+        subheadline_zh: "把当天的日记和后来的回答放在一起读。"
+        sources_zh:
+          iphone: source/zh-iphone-03-thread-ios.png
+          iphone-large: source/zh-iphone-large-03-thread-ios.png
+          ipad: source/zh-ipad-03-thread-ios.png
+      - id: now
+        source: source/iphone-01-now-ios.png
+        headline_en: "A note for later"
+        subheadline_en: "Leave your future self a question."
+        sources_en:
+          iphone: source/iphone-01-now-ios.png
+          iphone-large: source/iphone-large-01-now-ios.png
+          ipad: source/ipad-01-now-ios.png
+        headline_zh: "给未来留个问题"
+        subheadline_zh: "写下此刻的心情，选一天回来看看。"
+        sources_zh:
+          iphone: source/zh-iphone-01-now-ios.png
+          iphone-large: source/zh-iphone-large-01-now-ios.png
+          ipad: source/zh-ipad-01-now-ios.png
+      - id: revisit
+        source: source/iphone-02-revisit-ios.png
+        headline_en: "Time to revisit"
+        subheadline_en: "See what’s due and what comes next."
+        sources_en:
+          iphone: source/iphone-02-revisit-ios.png
+          iphone-large: source/iphone-large-02-revisit-ios.png
+          ipad: source/ipad-02-revisit-ios.png
+        headline_zh: "到了回看的时候"
+        subheadline_zh: "分清哪些今天可以回看，哪些留给以后。"
+        sources_zh:
+          iphone: source/zh-iphone-02-revisit-ios.png
+          iphone-large: source/zh-iphone-large-02-revisit-ios.png
+          ipad: source/zh-ipad-02-revisit-ios.png
+      - id: archive
+        source: source/iphone-04-archive-ios.png
+        headline_en: "Find a thought"
+        subheadline_en: "Search pages, questions and replies."
+        sources_en:
+          iphone: source/iphone-04-archive-ios.png
+          iphone-large: source/iphone-large-04-archive-ios.png
+          ipad: source/ipad-04-archive-ios.png
+        headline_zh: "找到那段往事"
+        subheadline_zh: "从标题、正文、问题或回声中搜索。"
+        sources_zh:
+          iphone: source/zh-iphone-04-archive-ios.png
+          iphone-large: source/zh-iphone-large-04-archive-ios.png
+          ipad: source/zh-ipad-04-archive-ios.png
+  google_play:
+    spec: artifacts/google-play-listing/preview-spec.json
+    locales:
+      - en-US
+      - zh-CN
+    scenes:
+      - id: thread
+        source: source/03-thread-android.png
+        headline_en: "Then and now"
+        subheadline_en: "See how your answer changed over time."
+        sources_en:
+          phone: source/03-thread-android.png
+        headline_zh: "后来，想法变了吗"
+        subheadline_zh: "把当天的日记和后来的回答放在一起读。"
+        sources_zh:
+          phone: source/zh-03-thread-android.png
+      - id: now
+        source: source/01-now-android.png
+        headline_en: "A note for later"
+        subheadline_en: "Leave your future self a question."
+        sources_en:
+          phone: source/01-now-android.png
+        headline_zh: "给未来留个问题"
+        subheadline_zh: "写下此刻的心情，选一天回来看看。"
+        sources_zh:
+          phone: source/zh-01-now-android.png
+      - id: revisit
+        source: source/02-revisit-android.png
+        headline_en: "Time to revisit"
+        subheadline_en: "See what’s due and what comes next."
+        sources_en:
+          phone: source/02-revisit-android.png
+        headline_zh: "到了回看的时候"
+        subheadline_zh: "分清哪些今天可以回看，哪些留给以后。"
+        sources_zh:
+          phone: source/zh-02-revisit-android.png
+      - id: archive
+        source: source/04-archive-android.png
+        headline_en: "Find a thought"
+        subheadline_en: "Search pages, questions and replies."
+        sources_en:
+          phone: source/04-archive-android.png
+        headline_zh: "找到那段往事"
+        subheadline_zh: "从标题、正文、问题或回声中搜索。"
+        sources_zh:
+          phone: source/zh-04-archive-android.png
+
+paths:
+  app_root: "apps/Diary"

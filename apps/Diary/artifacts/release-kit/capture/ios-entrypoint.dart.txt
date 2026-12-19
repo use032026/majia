@@ -1,0 +1,47 @@
+// Simulator-only capture driver. Copy to lib/capture.dart in a scratch copy.
+// The app starts normally, reading the fixture from its own Documents directory.
+// No production UI or state is substituted. Invoke the existing UI callbacks.
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:diafx/main.dart' as production;
+import 'package:diafx/ui/entry_widgets.dart';
+
+Future<void> main() async {
+  await production.main();
+  final dir = (await getApplicationDocumentsDirectory()).path;
+  final command = File('$dir/scene.txt');
+  final result = File('$dir/shown.txt');
+  await WidgetsBinding.instance.endOfFrame;
+  await Future<void>.delayed(const Duration(milliseconds: 800));
+  await result.writeAsString('now');
+  while (true) {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    if (!await command.exists()) continue;
+    final scene = (await command.readAsString()).trim();
+    await command.delete();
+    NavigationBar? bar;
+    EntryCard? card;
+    void visit(Element element) {
+      final widget = element.widget;
+      if (widget is NavigationBar) bar = widget;
+      if (widget is EntryCard && widget.entry.id == 'closed-reflection') {
+        card = widget;
+      }
+      element.visitChildElements(visit);
+    }
+    WidgetsBinding.instance.rootElement!.visitChildElements(visit);
+    if (scene == 'thread') {
+      if (card == null) {
+        await result.writeAsString('No entry card');
+        continue;
+      }
+      card!.onTap();
+    } else {
+      bar!.onDestinationSelected!(const {'now':0, 'revisit':1, 'archive':2}[scene]!);
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
+    await result.writeAsString(scene);
+  }
+}

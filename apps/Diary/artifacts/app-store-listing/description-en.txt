@@ -1,0 +1,27 @@
+DIAFX is an offline journal for questions you want to answer later. Each page keeps the moment you wrote about, the question you left yourself and your replies together in one thread.
+
+“Will taking the long way to work make my mornings easier?”
+
+A week later, your answer might be, “I still left the house in a rush, but by the time I got to the river, I’d stopped thinking about my inbox.”
+
+In DIAFX, that reply is an echo. It sits below your original entry with its own date, so you can read both versions of the story.
+
+Writing a page
+
+A few lines are enough. You can give the page a title and choose a tone, from Calm to Energized. If you have a question for your future self, you can pick a time to return to it, from three days to a year. A page without a question stays a simple diary entry.
+
+Coming back to a question
+
+The Revisit tab separates questions that are due from those coming up later. You can write an echo early, too. Each time you add one, you can mark how you see things now, close the thread or give it another seven days. If something changes after you close a thread, you can reopen it.
+
+Finding a thought again
+
+Even a word you remember only from a later reply can lead you back to the original page. Search in the Threads tab covers titles, entries, questions and echoes. Filters show what’s still waiting and what you’ve closed.
+
+Keeping a copy
+
+Choosing “Copy full record” puts the page, question and dated echoes on your clipboard as plain text. You can restore pages from Recently Deleted or remove them permanently.
+
+DIAFX works without an account. It saves your journal on your device and does not send your entries to the developer. Your device’s backup settings may allow the operating system to keep a copy.
+
+The interface is available in English and Simplified Chinese. Light and dark themes can follow your device settings.

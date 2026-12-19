@@ -1,0 +1,13 @@
+locale	file	alt_text
+en-US	icon-512.png	A cream journal page with a red bookmark on a terracotta background.
+zh-CN	icon-512.png	陶红色背景上，是一页带红色书签的米白色日记。
+en-US	final/feature-graphic-en.png	DIAFX. Write now. Answer later. Cream lettering on a terracotta background with two curved lines.
+zh-CN	final/feature-graphic-zh.png	陶红色背景上有两道弧线和米白色文字“DIAFX 今天写下，改天回答”。
+en-US	final/en-US/phone/01-thread.png	A page about a riverside walk shows the original question and two dated replies describing how the walk changed the writer’s mornings.
+zh-CN	final/zh-CN/phone/01-thread.png	“沿河走去上班”的原文和问题下方，依次列出两次带日期的回声，记录这段路怎样改变了清晨。
+en-US	final/en-US/phone/02-now.png	Now shows one question ready to revisit, recent pages and the Capture this moment button.
+zh-CN	final/zh-CN/phone/02-now.png	“此刻”列出一条到期的问题和最近的日记，右下角有“写下此刻”按钮。
+en-US	final/en-US/phone/03-revisit.png	Revisit shows a question about a solo trip that is due now and another about the weekend to read later.
+zh-CN	final/zh-CN/phone/03-revisit.png	“回看”把已经到期的独自旅行问题和留到以后再看的周末问题分开显示。
+en-US	final/en-US/phone/04-archive.png	Threads shows a search field, filters for waiting and closed pages, Recently Deleted and three entries.
+zh-CN	final/zh-CN/phone/04-archive.png	“线索”展示搜索框、等待和完成筛选项、最近删除入口以及三篇日记。

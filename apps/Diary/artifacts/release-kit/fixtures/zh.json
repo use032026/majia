@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "localeCode": "zh",
+  "themeMode": "light",
+  "onboardingCompletedV1": true,
+  "entries": [
+    {
+      "id": "closed-reflection",
+      "createdAt": "2026-12-02T10:20:00.000Z",
+      "updatedAt": "2026-12-18T10:20:00.000Z",
+      "title": "沿河走去上班",
+      "body": "今天沿河多走了十分钟。走到办公室时，我发现自己已经很久没有这样从容地开始一天了。",
+      "mood": "bright",
+      "futureQuestion": "一周后，我还会走这条路吗？",
+      "revisitAt": null,
+      "echoes": [
+        {
+          "id": "echo-route-1",
+          "createdAt": "2026-12-09T10:20:00.000Z",
+          "body": "多走一段路让我有时间整理思绪。坐下时，心里已经有了头绪。",
+          "shift": "clearer"
+        },
+        {
+          "id": "echo-route-2",
+          "createdAt": "2026-12-18T10:20:00.000Z",
+          "body": "现在，每当我需要一个安静的早晨，就会沿河去上班。",
+          "shift": "resolved"
+        }
+      ],
+      "closedAt": "2026-12-18T10:20:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "due-journey",
+      "createdAt": "2026-12-10T10:20:00.000Z",
+      "updatedAt": "2026-12-10T10:20:00.000Z",
+      "title": "第一次独自旅行",
+      "body": "一个人走出陌生城市的车站，我既紧张又兴奋。",
+      "mood": "uncertain",
+      "futureQuestion": "这次旅行后，我会更相信自己的选择吗？",
+      "revisitAt": "2026-12-17T10:20:00.000Z",
+      "echoes": [],
+      "closedAt": null,
+      "deletedAt": null
+    },
+    {
+      "id": "later-weekend",
+      "createdAt": "2026-12-14T10:20:00.000Z",
+      "updatedAt": "2026-12-14T10:20:00.000Z",
+      "title": "把周末留给自己",
+      "body": "这个周六没有任何安排，难得有了完整的一天空闲。",
+      "mood": "calm",
+      "futureQuestion": "如果不把空闲填满，我真正想做什么？",
+      "revisitAt": "2026-12-26T10:20:00.000Z",
+      "echoes": [],
+      "closedAt": null,
+      "deletedAt": null
+    }
+  ]
+}
