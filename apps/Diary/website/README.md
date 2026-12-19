@@ -17,4 +17,4 @@ The browser stores only the manual language choice under the existing `echopage-
 
 ## Publication status
 
-The production domain is pending. This is a local draft with no store download links. Before publication, confirm the actual hosting and support-email retention practices, review both policy translations against the final app and store disclosures, and verify the public HTTPS support and policy URLs. These pages have not been deployed or legally reviewed as part of this package.
+The app opens the [English policy](https://www.diafx1.com/privacy.html?lang=en) or [Simplified Chinese policy](https://www.diafx1.com/privacy.html?lang=zh) in the device browser from onboarding and Settings. The [support page](https://www.diafx1.com/#support) lists the developer’s contact address. Before submission, confirm hosting and support-email retention practices and review the policy translations against the final builds and store disclosures. Legal review remains pending.

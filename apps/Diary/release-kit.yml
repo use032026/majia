@@ -10,8 +10,7 @@ identity:
 
 contact:
   support_email: "heyoer272@icloud.com"
-  production_domain: "待发布"
-  domain_status: pending
+  production_domain: "https://www.diafx1.com"
 
 platforms:
   ios:
@@ -36,6 +35,9 @@ listing:
 
 privacy:
   effective_date: "2026-12-19"
+  policy_urls:
+    en: "https://www.diafx1.com/privacy.html?lang=en"
+    zh-Hans: "https://www.diafx1.com/privacy.html?lang=zh"
   confirmed:
     - "核心日记功能无需注册或登录。"
     - "在设备应用文档目录保存 JSON 和本地恢复副本，未另设日记文件加密。"
@@ -43,8 +45,9 @@ privacy:
     - "用户选择复制前后记录时，所选记录会写入系统剪贴板。"
     - "系统备份和迁移可能包含应用数据，取决于系统和用户设置。"
     - "当前业务源码未发现向开发者上传日记的流程、广告或分析 SDK 接入。"
+    - "首次引导和设置页可按当前界面语言打开隐私政策。仅在用户点击后调用外部浏览器，链接只含语言参数。"
   open_questions:
-    - "正式域名、支持及隐私政策的公开地址和应用内完整政策入口。"
+    - "在最终 iOS 和 Android 发行包中复核中英文隐私政策跳转。"
     - "网站托管日志及支持邮件的处理、保留和删除安排。"
     - "核对最终发行包权限、备份、第三方依赖、商店隐私披露、受众及政策法律审阅。"
 

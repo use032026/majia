@@ -146,6 +146,10 @@ class AppText {
   String get light => isZh ? '浅色' : 'Light';
   String get dark => isZh ? '深色' : 'Dark';
   String get dataPrivacy => isZh ? '数据与隐私' : 'Data & privacy';
+  String get privacyPolicy => isZh ? '隐私政策' : 'Privacy Policy';
+  String get privacyOpenFailed => isZh
+      ? '无法打开浏览器。请复制下方链接，在浏览器中查看隐私政策。'
+      : 'Could not open the browser. Copy the link below and paste it into a browser to read the policy.';
   String get privacySummary => isZh
       ? '内容保存在应用沙盒中，开发者无法读取。无账号、无广告、无分析 SDK；只有你主动复制时，文本才会进入系统剪贴板。设备或云端的系统级备份由操作系统与用户设置控制。'
       : 'Content stays in the app sandbox and is not accessible to the developer. There are no accounts, ads, or analytics SDKs. Text reaches the system clipboard only when you choose Copy. Device or cloud backups are controlled by the operating system and your settings.';

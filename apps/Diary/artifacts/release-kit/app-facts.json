@@ -27,7 +27,7 @@
   },
   "app_root": "apps/Diary",
   "dependency_signals": {},
-  "generated_at": "2026-12-19T07:12:33.366061+00:00",
+  "generated_at": "2026-12-19T08:53:25.783276+00:00",
   "ios": {
     "bundle_identifiers": [
       "com.diafx.lite",
@@ -55,12 +55,20 @@
       "1,2"
     ]
   },
-  "network_host_evidence": [],
-  "network_hosts_observed": [],
+  "network_host_evidence": [
+    {
+      "host": "www.diafx1.com",
+      "path": "lib/ui/privacy_policy.dart"
+    }
+  ],
+  "network_hosts_observed": [
+    "www.diafx1.com"
+  ],
   "pubspec": {
     "dependencies": [
       "flutter_localizations",
-      "path_provider"
+      "path_provider",
+      "url_launcher"
     ],
     "description": "Offline bilingual follow-up diary for private reflection threads.",
     "name": "diafx",

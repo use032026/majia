@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_text.dart';
 import '../state/diary_controller.dart';
 import 'entry_widgets.dart';
+import 'privacy_policy.dart';
 import 'trash_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -131,6 +132,13 @@ class SettingsPage extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 10),
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.policy_outlined),
+                              title: Text(text.privacyPolicy),
+                              trailing: const Icon(Icons.open_in_new_rounded),
+                              onTap: () => openPrivacyPolicy(context),
+                            ),
                             const Divider(),
                             ListTile(
                               contentPadding: EdgeInsets.zero,

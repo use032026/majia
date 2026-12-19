@@ -4,7 +4,7 @@
 
 [本地校验报告](QA_REPORT.md) · [发布前待确认事项](OPEN_ITEMS.md) · [隐私依据](PRIVACY_EVIDENCE.md) · [项目清单](../../release-kit.yml)
 
-运营主体为独立开发者。支持及隐私联系邮箱为 heyoer272@icloud.com。正式域名待发布，本包中的网页可在本地浏览。压缩包中的检验报告和事实清单将本机项目根路径简写为 `apps/Diary`。
+运营主体为独立开发者。支持及隐私联系邮箱为 heyoer272@icloud.com。[支持页](https://www.diafx1.com/#support) · [中文隐私政策](https://www.diafx1.com/privacy.html?lang=zh) · [英文隐私政策](https://www.diafx1.com/privacy.html?lang=en)。压缩包中的检验报告和事实清单将本机项目根路径简写为 `apps/Diary`。
 
 ## 商店文案
 
@@ -40,4 +40,4 @@
 
 本地 Chrome 在 390 和 1440 像素宽度下完成 [21 项状态检查](web-qa/checks.json)，涵盖语言参数、手动切换、记忆偏好、浏览器语言回退、跨页跳转、菜单、文档元数据、图片加载与横向溢出。可查看[桌面产品页](web-qa/index-en.png)、[手机产品页](web-qa/index-zh.png)、[桌面政策页](web-qa/privacy-en.png)和[手机政策页](web-qa/privacy-zh.png)。手机预览的灰色边缘为浏览器测试框。
 
-本次仅生成与校验。未部署网站，未验证公网或实体设备，未制作发行签名包，未写入商店后台、上传、处理、测试分发、提审或发布。
+已在浏览器中核对两个公开政策链接的标题和正文语言。此次链接接入未部署网站、重新打包、验证实体设备或操作商店后台。

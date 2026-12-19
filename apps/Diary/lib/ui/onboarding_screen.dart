@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_text.dart';
 import '../state/diary_controller.dart';
 import 'app_theme.dart';
+import 'privacy_policy.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.controller});
@@ -136,6 +137,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                 ),
+              ),
+              TextButton.icon(
+                onPressed: _isSaving ? null : () => openPrivacyPolicy(context),
+                icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                label: Text(text.privacyPolicy),
               ),
             ],
           ),
