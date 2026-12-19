@@ -11,7 +11,8 @@ class AppText {
     return AppText(Localizations.localeOf(context));
   }
 
-  String get appName => isZh ? '回声页' : 'EchoPage';
+  static const appName = 'DIAFX';
+
   String get onboardingSkip => isZh ? '跳过' : 'Skip';
   String get onboardingNext => isZh ? '下一步' : 'Next';
   String get onboardingStart => isZh ? '开始记录' : 'Start writing';

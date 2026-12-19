@@ -1,4 +1,4 @@
-package com.example.diary
+package com.diafx.lite
 
 import io.flutter.embedding.android.FlutterActivity
 

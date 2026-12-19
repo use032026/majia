@@ -1,4 +1,4 @@
-# EchoPage 产品简报与 MVP PRD
+# DIAFX 产品简报与 MVP PRD
 
 版本：1.0（2026-09-30）
 范围：Flutter MVP + 独立功能审核 + iOS App Store 预检；不上传、不提交。
@@ -79,4 +79,4 @@
 - 没有加密导入/导出、系统备份控制或跨设备恢复；卸载后的数据行为由平台沙盒/备份设置决定。
 - 没有通知，用户需主动打开 App 查看到期回看。
 - 尚未完成物理设备、VoiceOver/TalkBack、iOS 15 runtime、生命周期压力、低存储和大数据集测试。
-- Bundle ID 为 `com.example.diary`，工作名未做商标/名称可用性确认，公开隐私/支持 URL 和 App Store Connect 元数据均不存在。
+- iOS Bundle ID 和 Android application ID 均为 `com.diafx.lite`，工作名未做商标/名称可用性确认，公开隐私/支持 URL 和 App Store Connect 元数据均不存在。

@@ -1,4 +1,4 @@
-# EchoPage / 回声页
+# DIAFX
 
 An offline bilingual Flutter diary built around reflection threads rather than isolated pages:
 
@@ -6,6 +6,7 @@ An offline bilingual Flutter diary built around reflection threads rather than i
 
 ## Current scope
 
+- The iOS bundle ID and Android application ID are both `com.diafx.lite`.
 - Chinese and English; system/light/dark appearance.
 - No account, developer backend, ads, analytics, tracking, IAP or runtime permissions.
 - Local JSON storage with pending writes, a readable in-app backup, explicit recovery, Recently Deleted and backup sanitization on permanent deletion.

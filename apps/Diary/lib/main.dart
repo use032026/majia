@@ -9,5 +9,5 @@ Future<void> main() async {
   final repository = await FileDiaryRepository.createDefault();
   final controller = DiaryController(repository);
   await controller.initialize();
-  runApp(EchoPageApp(controller: controller));
+  runApp(DiafxApp(controller: controller));
 }

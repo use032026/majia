@@ -147,23 +147,10 @@ a {
   box-shadow: 0 10px 24px rgba(110, 57, 46, 0.22);
 }
 
-.brand > span {
-  display: grid;
-  line-height: 1.1;
-}
-
 .brand b {
   font-size: 17px;
+  line-height: 1.1;
   letter-spacing: 0.08em;
-}
-
-.brand small {
-  margin-top: 4px;
-  color: var(--terracotta);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .site-nav {

@@ -8,26 +8,26 @@
   const pageMetadata = {
     home: {
       zh: {
-        title: "回声页 EchoPage — 把日记写成一场跨时间的对话",
+        title: "DIAFX — 把日记写成一场跨时间的对话",
         description:
-          "回声页 EchoPage 是一款离线优先的双语反思日记：写下此刻，给未来留一个问题，再回来听见自己的回声。",
+          "DIAFX 是一款离线优先的双语反思日记：写下此刻，给未来留一个问题，再回来听见自己的回声。",
       },
       en: {
-        title: "EchoPage — A journal that answers back, with time",
+        title: "DIAFX — A journal that answers back, with time",
         description:
-          "EchoPage is a local-first bilingual reflection journal. Capture the moment, leave a question, and return to see what changed.",
+          "DIAFX is a local-first bilingual reflection journal. Capture the moment, leave a question, and return to see what changed.",
       },
     },
     privacy: {
       zh: {
-        title: "回声页 EchoPage 隐私政策",
+        title: "DIAFX 隐私政策",
         description:
-          "了解回声页如何处理日记、未来问题、回声、设置、剪贴板、删除和系统备份。",
+          "了解 DIAFX 如何处理日记、未来问题、回声、设置、剪贴板、删除和系统备份。",
       },
       en: {
-        title: "EchoPage Privacy Policy",
+        title: "DIAFX Privacy Policy",
         description:
-          "Learn how EchoPage handles journal pages, future questions, Echoes, settings, clipboard copies, deletion, and system backups.",
+          "Learn how DIAFX handles journal pages, future questions, Echoes, settings, clipboard copies, deletion, and system backups.",
       },
     },
   };

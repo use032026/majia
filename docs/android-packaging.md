@@ -48,7 +48,7 @@
 | 应用 | 凭据前缀 |
 | --- | --- |
 | Almanac | `ALMANAC` |
-| Diary | `DIARY` |
+| DIAFX | `DIARY` |
 | DDJFX | `DDJFX` |
 | ISDFX | `ISDFX` |
 | ReaderEdit | `READEREDIT` |

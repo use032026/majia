@@ -23,7 +23,7 @@ module MajiaCI
       "LangPack" => ["apps/langpack", "com.trafx.lite"],
       "JOVFX" => ["apps/photoreport", "com.jovfx.lite"],
       "PJRFX" => ["apps/looters", "com.pgrfx.lite"],
-      "EchoPage" => ["apps/Diary"],
+      "DIAFX" => ["apps/Diary", "com.diafx.lite"],
       "ReaderEdit" => ["apps/ReaderEdit"],
       "Somniloquy" => ["apps/Somniloquy"],
       "Refqo" => ["apps/refqo"],

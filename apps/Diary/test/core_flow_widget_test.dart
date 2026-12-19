@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:diary/app.dart';
-import 'package:diary/domain/diary_entry.dart';
-import 'package:diary/state/diary_controller.dart';
-import 'package:diary/ui/entry_widgets.dart';
-import 'package:diary/ui/trash_page.dart';
+import 'package:diafx/app.dart';
+import 'package:diafx/domain/diary_entry.dart';
+import 'package:diafx/state/diary_controller.dart';
+import 'package:diafx/ui/entry_widgets.dart';
+import 'package:diafx/ui/trash_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,12 +23,33 @@ Future<DiaryController> pumpDiary(
   );
   final controller = DiaryController(repository);
   await controller.initialize();
-  await tester.pumpWidget(EchoPageApp(controller: controller));
+  await tester.pumpWidget(DiafxApp(controller: controller));
   await tester.pumpAndSettle();
   return controller;
 }
 
 void main() {
+  testWidgets('DIAFX stays the same when switching from English to Chinese', (
+    tester,
+  ) async {
+    await pumpDiary(tester);
+    expect(find.text('DIAFX'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.textContaining('DIAFX · '), findsOneWidget);
+
+    await tester.tap(find.text('简体中文'));
+    await tester.pumpAndSettle();
+    expect(find.text('设置'), findsOneWidget);
+    expect(find.textContaining('DIAFX · '), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('DIAFX'), findsOneWidget);
+  });
+
   testWidgets('bottom spacing adapts to the safe area and keyboard', (
     tester,
   ) async {
@@ -372,7 +393,7 @@ void main() {
     );
     final controller = DiaryController(repository);
     await controller.initialize();
-    await tester.pumpWidget(EchoPageApp(controller: controller));
+    await tester.pumpWidget(DiafxApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(entry.title));
@@ -415,7 +436,7 @@ void main() {
     );
     final controller = DiaryController(repository);
     await controller.initialize();
-    await tester.pumpWidget(EchoPageApp(controller: controller));
+    await tester.pumpWidget(DiafxApp(controller: controller));
     await tester.pumpAndSettle();
     await tester.tap(find.text(entry.title));
     await tester.pumpAndSettle();
@@ -531,7 +552,7 @@ void main() {
     );
     final controller = DiaryController(repository);
     await controller.initialize();
-    await tester.pumpWidget(EchoPageApp(controller: controller));
+    await tester.pumpWidget(DiafxApp(controller: controller));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.auto_stories_outlined));
     await tester.pumpAndSettle();
@@ -608,7 +629,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('回声页'), findsOneWidget);
+      expect(find.text('DIAFX'), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('new_entry')), findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -651,7 +672,7 @@ void main() {
     final repository = FakeDiaryRepository(failLoad: true);
     final controller = DiaryController(repository);
     await controller.initialize();
-    await tester.pumpWidget(EchoPageApp(controller: controller));
+    await tester.pumpWidget(DiafxApp(controller: controller));
     await tester.pumpAndSettle();
 
     expect(find.text('Local diary data is unavailable'), findsOneWidget);

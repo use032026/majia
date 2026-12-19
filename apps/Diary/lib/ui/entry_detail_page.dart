@@ -48,7 +48,7 @@ class EntryDetailPage extends StatelessWidget {
   Future<void> _copy(BuildContext context, DiaryEntry entry) async {
     final text = AppText.of(context);
     final buffer = StringBuffer()
-      ..writeln(text.appName)
+      ..writeln(AppText.appName)
       ..writeln(entry.title.isEmpty ? text.pageUntitled : entry.title)
       ..writeln(formatDiaryDate(context, entry.createdAt))
       ..writeln('${text.mood}: ${moodLabel(text, entry.mood)}')

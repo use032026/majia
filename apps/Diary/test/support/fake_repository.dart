@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:diary/data/diary_repository.dart';
-import 'package:diary/domain/diary_entry.dart';
+import 'package:diafx/data/diary_repository.dart';
+import 'package:diafx/domain/diary_entry.dart';
 
 class FakeDiaryRepository implements DiaryRepository {
   FakeDiaryRepository({

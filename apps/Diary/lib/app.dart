@@ -7,8 +7,8 @@ import 'ui/app_theme.dart';
 import 'ui/home_shell.dart';
 import 'ui/onboarding_screen.dart';
 
-class EchoPageApp extends StatelessWidget {
-  const EchoPageApp({super.key, required this.controller});
+class DiafxApp extends StatelessWidget {
+  const DiafxApp({super.key, required this.controller});
 
   final DiaryController controller;
 
@@ -18,7 +18,7 @@ class EchoPageApp extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         return MaterialApp(
-          title: 'EchoPage',
+          title: AppText.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),

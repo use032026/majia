@@ -1,6 +1,6 @@
-# EchoPage App Store 预览图
+# DIAFX App Store 预览图
 
-本目录包含简体中文 App Store 预览图，界面由 Diary 实际 Flutter Widget 按指定设备尺寸渲染，日记文本均为虚构演示数据。
+本目录包含简体中文 App Store 预览图，界面由 DIAFX 实际 Flutter Widget 按指定设备尺寸渲染，日记文本均为虚构演示数据。
 
 ## 设备规格
 

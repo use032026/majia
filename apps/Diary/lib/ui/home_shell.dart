@@ -60,7 +60,7 @@ class _HomeShellState extends State<HomeShell> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  text.appName.toUpperCase(),
+                  AppText.appName,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     letterSpacing: 1.8,
                     color: Theme.of(context).colorScheme.primary,

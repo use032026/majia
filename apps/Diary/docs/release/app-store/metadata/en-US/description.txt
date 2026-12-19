@@ -1,6 +1,6 @@
-EchoPage is a local-first reflection journal for thoughts that deserve a second look. Capture what is happening now, leave a question for your future self, return when the time is right, and record how your perspective changed.
+DIAFX is a local-first reflection journal for thoughts that deserve a second look. Capture what is happening now, leave a question for your future self, return when the time is right, and record how your perspective changed.
 
-Instead of leaving every entry as an isolated page, EchoPage connects the original moment with the answers that come later. Each reflection becomes a thread you can revisit, continue, or close.
+Instead of leaving every entry as an isolated page, DIAFX connects the original moment with the answers that come later. Each reflection becomes a thread you can revisit, continue, or close.
 
 CAPTURE THE MOMENT
 
@@ -20,17 +20,17 @@ Every thread keeps the original page, future question, revisit status, and later
 
 KEEP CONTROL OF YOUR WRITING
 
-Move pages to Recently Deleted before removing them permanently. Restore pages when you change your mind, empty Recently Deleted when you are ready, or clear all local journal data with an explicit confirmation. EchoPage also keeps a readable in-app recovery copy to reduce the risk of an interrupted save replacing your last good data.
+Move pages to Recently Deleted before removing them permanently. Restore pages when you change your mind, empty Recently Deleted when you are ready, or clear all local journal data with an explicit confirmation. DIAFX also keeps a readable in-app recovery copy to reduce the risk of an interrupted save replacing your last good data.
 
 COPY A COMPLETE REFLECTION
 
-When you choose Copy Full Record, EchoPage creates a plain-text version containing the original page, question, Echo dates, and perspective markers. Nothing is copied until you start the action, and you decide where the text goes next.
+When you choose Copy Full Record, DIAFX creates a plain-text version containing the original page, question, Echo dates, and perspective markers. Nothing is copied until you start the action, and you decide where the text goes next.
 
 LOCAL-FIRST BY DESIGN
 
-Your pages, questions, Echoes, and preferences are stored in the app sandbox on your device. EchoPage does not require an account and has no developer-operated backend, ads, behavioral analytics, tracking, remote configuration, or in-app purchases. It requests no runtime permissions and does not send journal content to a developer service.
+Your pages, questions, Echoes, and preferences are stored in the app sandbox on your device. DIAFX does not require an account and has no developer-operated backend, ads, behavioral analytics, tracking, remote configuration, or in-app purchases. It requests no runtime permissions and does not send journal content to a developer service.
 
-Operating-system backup, migration, or restore features may include app data depending on your platform and settings. These system services are separate from EchoPage and cannot be accessed or managed by the developer.
+Operating-system backup, migration, or restore features may include app data depending on your platform and settings. These system services are separate from DIAFX and cannot be accessed or managed by the developer.
 
 MADE FOR FOCUSED, PERSONAL WRITING
 
@@ -42,4 +42,4 @@ MADE FOR FOCUSED, PERSONAL WRITING
 • Recently Deleted with restore and permanent deletion
 • No account, ads, subscriptions, or social feed
 
-Write for the person you are now. Return with the perspective you have later. EchoPage keeps both moments in the same place.
+Write for the person you are now. Return with the perspective you have later. DIAFX keeps both moments in the same place.

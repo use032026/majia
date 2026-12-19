@@ -1,10 +1,10 @@
-# 回声页 · EchoPage App Review Notes Draft
+# DIAFX App Review Notes Draft
 
 Status: local draft only. Replace the working name, URLs, identity and build facts against the exact submitted binary before use.
 
 ## Core purpose
 
-EchoPage is an offline reflection diary for people who write in the moment but rarely return to see how their thinking changed. A page can contain a question for the user's future self. On revisit, the user rereads the original page, writes an Echo, marks the change in perspective, then closes the thread or schedules another revisit.
+DIAFX is an offline reflection diary for people who write in the moment but rarely return to see how their thinking changed. A page can contain a question for the user's future self. On revisit, the user rereads the original page, writes an Echo, marks the change in perspective, then closes the thread or schedules another revisit.
 
 The durable output is a searchable before/after reflection thread stored in the app sandbox. The app does not send diary content to a developer service. Device/cloud backup, migration and restore at the operating-system level may include sandbox data depending on the platform and user settings.
 

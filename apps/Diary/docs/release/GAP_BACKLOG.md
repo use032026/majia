@@ -1,4 +1,4 @@
-# 回声页 · EchoPage 差距与发布待办
+# DIAFX 差距与发布待办
 
 生成日期：2026-09-30
 
@@ -6,7 +6,7 @@
 
 | 来源发现 | 用户/政策影响 | 工作范围与验收 | 所需证据 | 外部输入 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| 占位 Bundle ID、无签名/profile | 无法形成 ASC 候选 | 确认生产 ID/Team，签名 Archive，校验 entitlements/profile/版本 | preflight pass + codesign | Apple Developer 账号持有人 | open |
+| 源码已配置 `com.diafx.lite`，签名及描述文件待核验 | 无法形成 ASC 候选 | 核对开发者账号中的 App ID 和 Team，签名 Archive，校验 entitlements/profile/版本 | preflight pass + codesign | Apple Developer 账号持有人 | open |
 | 无公开隐私/支持页面与 App 内政策链接 | 违反 5.1/联系信息要求 | 发布双语 HTTPS 页面，App 内可访问，和 ASC 完全一致 | URL 内容 + 最终 binary + ASC 截图 | 法定主体/域名/邮箱 | open |
 | ASC 元数据/隐私/年龄/地区未建立 | 无法提交且可能误述数据流 | 对照最终 Archive 完成全部字段 | ASC 导出/截图 + reviewer checklist | 账号与发行决策 | open |
 | 无合规商店截图 | 2.3 metadata 阻断 | 以最终候选生成 6.9" iPhone 与所需 iPad/本地化集合，无 alpha，展示核心闭环 | 规格脚本 + 人工复核 | 商店文案决策 | open |

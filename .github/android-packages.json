@@ -8,10 +8,10 @@
       "application_id": "com.almanac.lite"
     },
     "diary": {
-      "display_name": "Diary",
+      "display_name": "DIAFX",
       "path": "apps/Diary",
       "secret_prefix": "DIARY",
-      "application_id": "com.example.diary"
+      "application_id": "com.diafx.lite"
     },
     "readeredit": {
       "display_name": "ReaderEdit",

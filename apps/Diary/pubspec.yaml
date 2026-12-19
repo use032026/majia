@@ -1,4 +1,4 @@
-name: diary
+name: diafx
 description: "Offline bilingual follow-up diary for private reflection threads."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.

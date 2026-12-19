@@ -1,6 +1,6 @@
-import 'package:diary/app.dart';
-import 'package:diary/domain/diary_entry.dart';
-import 'package:diary/state/diary_controller.dart';
+import 'package:diafx/app.dart';
+import 'package:diafx/domain/diary_entry.dart';
+import 'package:diafx/state/diary_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,7 +21,7 @@ Future<DiaryController> pumpOnboarding(
       );
   final controller = DiaryController(target);
   await controller.initialize();
-  await tester.pumpWidget(EchoPageApp(controller: controller));
+  await tester.pumpWidget(DiafxApp(controller: controller));
   await tester.pumpAndSettle();
   return controller;
 }
@@ -36,6 +36,8 @@ void main() {
     final controller = await pumpOnboarding(tester, repository: repository);
 
     expect(find.byKey(const ValueKey<String>('onboarding_pages')), findsOne);
+    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title, 'DIAFX');
+    expect(find.text('DIAFX'), findsOne);
     expect(find.text('Capture this moment'), findsOne);
 
     await tester.tap(find.byKey(const ValueKey<String>('onboarding_next')));
@@ -59,7 +61,7 @@ void main() {
 
     final restoredController = DiaryController(repository);
     await restoredController.initialize();
-    await tester.pumpWidget(EchoPageApp(controller: restoredController));
+    await tester.pumpWidget(DiafxApp(controller: restoredController));
     await tester.pumpAndSettle();
 
     expect(
@@ -77,6 +79,7 @@ void main() {
     );
     await pumpOnboarding(tester, repository: repository);
 
+    expect(find.text('DIAFX'), findsOne);
     expect(find.text('写下此刻'), findsOne);
     await tester.tap(find.byKey(const ValueKey<String>('onboarding_skip')));
     await tester.pumpAndSettle();

@@ -1,5 +1,5 @@
-import 'package:diary/domain/diary_entry.dart';
-import 'package:diary/state/diary_controller.dart';
+import 'package:diafx/domain/diary_entry.dart';
+import 'package:diafx/state/diary_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_repository.dart';

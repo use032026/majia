@@ -167,7 +167,7 @@ class SettingsPage extends StatelessWidget {
                     const SizedBox(height: 22),
                     Center(
                       child: Text(
-                        'EchoPage · 1.0.0 (1)',
+                        '${AppText.appName} · 1.0.0 (1)',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),

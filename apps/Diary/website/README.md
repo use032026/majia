@@ -1,7 +1,7 @@
-# EchoPage website
+# DIAFX website
 
 Static, dependency-free bilingual website and privacy policy for the current
-EchoPage `1.0.0` implementation.
+DIAFX `1.0.0` implementation.
 
 ## Files
 
@@ -26,7 +26,7 @@ Then open `http://127.0.0.1:8765/`.
 
 ## Product facts reflected here
 
-- no EchoPage account, sign-in, developer backend, ads, analytics, tracking, remote configuration, or IAP
+- no DIAFX account, sign-in, developer backend, ads, analytics, tracking, remote configuration, or IAP
 - no runtime permissions and no active networking in the current release implementation
 - journal pages, future questions, Echoes, perspective markers, deletion state, and preferences are stored locally by default
 - current, pending, and app-managed backup files provide local write/recovery protection rather than developer cloud sync
@@ -42,7 +42,7 @@ changes.
 
 The contact mailbox (`15211857631@163.com`) follows the existing `sdpacket`
 website reference. Confirm that it is the monitored privacy/support mailbox for
-EchoPage, confirm the final legal operator and product name, choose a stable
+DIAFX, confirm the final legal operator and product name, choose a stable
 HTTPS domain, and compare the policy against the exact signed release archive,
 App Store privacy answers, launch regions, and applicable law.
 

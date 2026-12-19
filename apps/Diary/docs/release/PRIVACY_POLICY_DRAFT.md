@@ -1,4 +1,4 @@
-# 回声页 · EchoPage（工作名，未做商标可用性确认） Privacy Policy Draft
+# DIAFX Privacy Policy Draft
 
 Status: local draft only. It must be reviewed against the final app, final SDK inventory, launch regions, applicable law, and the responsible legal entity before publication.
 
@@ -6,7 +6,7 @@ Effective date: 2026-09-30
 
 ## Product and account model
 
-- Product: 回声页 · EchoPage（工作名，未做商标可用性确认）
+- Product: DIAFX
 - Account model: 无账号
 - Backend/offline model: 离线优先，无应用自有后台
 - Monetization: 免费且无 IAP；如有变化必须重新审核

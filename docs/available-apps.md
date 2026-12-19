@@ -17,7 +17,7 @@
 | LangPack | 待核实 | 不可上架 |
 | JOVFX | 可使用 | 不可上架 |
 | PJRFX | 待核实 | 不可上架 |
-| EchoPage | 待核实 | 不可上架 |
+| DIAFX | 待核实 | 不可上架 |
 | ReaderEdit | 待核实 | 不可上架 |
 | Somniloquy | 待核实 | 不可上架 |
 | Refqo | 待核实 | 不可上架 |

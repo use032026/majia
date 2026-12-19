@@ -21,7 +21,7 @@
                                     <constraint firstAttribute="height" constant="160" id="L1H-9v-P2k"/>
                                 </constraints>
                             </imageView>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="EchoPage" textAlignment="center" lineBreakMode="tailTruncation" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Ttl-BR-4nd">
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="DIAFX" textAlignment="center" lineBreakMode="tailTruncation" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Ttl-BR-4nd">
                                 <rect key="frame" x="134.5" y="483" width="124" height="31"/>
                                 <fontDescription key="fontDescription" type="system" weight="bold" pointSize="26"/>
                                 <color key="textColor" name="LaunchText"/>
