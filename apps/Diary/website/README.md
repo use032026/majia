@@ -1,6 +1,6 @@
 # DIAFX website and privacy policy
 
-These static pages cover the DIAFX 1.0.0 mobile app. The independent developer is the operator. Product support and privacy questions go to [heyoer272@icloud.com](mailto:heyoer272@icloud.com). The policy effective date is 2026-12-19.
+These static pages cover the DIAFX 1.0.0 mobile app. The independent developer is the operator. Product support and privacy questions go to [tranthidong9905@icloud.com](mailto:tranthidong9905@icloud.com). The policy effective date is 2026-12-19.
 
 ## Preview
 

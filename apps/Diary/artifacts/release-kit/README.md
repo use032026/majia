@@ -4,7 +4,7 @@
 
 [本地校验报告](QA_REPORT.md) · [发布前待确认事项](OPEN_ITEMS.md) · [隐私依据](PRIVACY_EVIDENCE.md) · [项目清单](../../release-kit.yml)
 
-运营主体为独立开发者。支持及隐私联系邮箱为 heyoer272@icloud.com。[支持页](https://www.diafx1.com/#support) · [中文隐私政策](https://www.diafx1.com/privacy.html?lang=zh) · [英文隐私政策](https://www.diafx1.com/privacy.html?lang=en)。压缩包中的检验报告和事实清单将本机项目根路径简写为 `apps/Diary`。
+运营主体为独立开发者。支持及隐私联系邮箱为 tranthidong9905@icloud.com。[支持页](https://www.diafx1.com/#support) · [中文隐私政策](https://www.diafx1.com/privacy.html?lang=zh) · [英文隐私政策](https://www.diafx1.com/privacy.html?lang=en)。压缩包中的检验报告和事实清单将本机项目根路径简写为 `apps/Diary`。
 
 ## 商店文案
 
