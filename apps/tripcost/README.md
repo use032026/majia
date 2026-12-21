@@ -23,6 +23,32 @@ flutter run \
   --dart-define=API_BASE_URL=https://api.frankfurter.dev
 ```
 
+## iOS 富腾 H5 开发包
+
+开发包的入口、H5 宿主、iOS STMini 插件和回归测试随 TripCost 一起维护。生成器从这些本地源码准备独立工程。
+
+- [A 面开发入口](tool/h5_dev/lib/main.dart)
+- [H5 Bridge、子页会话和返回](tool/h5_dev/lib/stmini_web_host.dart)
+- [STMini iOS 容器](packages/stmini_flutter/ios/Classes/Web/OnlineWebViewController.swift)
+- [Bridge 回归测试](tool/h5_dev/test/stmini_web_host_test.dart)和 [WebKit 对象回收测试](tool/h5_dev/test/webkit_frame.cjs)
+
+在 `apps/tripcost` 下生成独立工程，再用 Flutter 3.47.7 启动已开机的 iOS 模拟器。开发包显示为 **TripCost H5 Dev**，安装标识为 `com.tripcost.lite.h5dev`。
+
+```bash
+tripcost_h5_dev="$(python3 tool/h5_dev/prepare.py)"
+cd "$tripcost_h5_dev"
+flutter run --debug -d <ios-simulator-id> -t lib/h5_dev/main.dart \
+  --dart-define=TRIPCOST_H5_STARTUP=true
+```
+
+开发包默认启动原生 TripCost（B 面）。Debug 构建显式传入 `TRIPCOST_H5_STARTUP=true` 时进入富腾 H5（A 面）。开发包使用独立的数据容器，关闭了 iCloud 和 Widget 数据共享。生成器只为 `build/h5-dev/` 内的独立工程注册 STMini 依赖。正式 iOS 工程从 `lib/main.dart` 启动原生 TripCost。
+
+支付宝、身份认证和银行卡由富腾主站打开同源子页，由父页面提供 V2 会话与语言。返回时关闭独立的子页容器，让“我的”页面保持原有位置。以下测试在开发工程中运行，其中 WebKit 消息对象回收用例需要 Node.js。
+
+```bash
+flutter test test/stmini_web_host_test.dart
+```
+
 ## 生成 Pigeon 契约
 
 ```bash

@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/fsst-ios/stmini_flutter",
+  "branch": "mini_web",
+  "commit": "6be4f3a50bfcada509f72f6b6d94391303d4bcfb",
+  "referenceCommit": "39c809c9a9945cd16d3ea1c1e08dfbf454aa8fd9",
+  "referencePath": "apps/filepeek/packages/stmini_flutter",
+  "purpose": "iOS-only STMini runtime for the isolated TripCost H5 development build.",
+  "licenseNote": "Upstream LICENSE is retained verbatim; it currently contains a TODO and does not declare an open-source license.",
+  "files": {
+    "LICENSE": "422e0de8e3275febf5c41a5ccf891f68f16bc40e1b5dca26e50913b307ef794e",
+    "ios/Classes/StminiFlutterPlugin.swift": "a395e3bbcc99105e6b4e1c4b2ffd29e2294ed663854fedbe0f717daf4777d0b1",
+    "ios/Classes/Web/OnlineWebViewController.swift": "95b20a58fdc6212b7e194eab6fd7777263ee1863538b8e6266e86a8554a736af",
+    "ios/Classes/Web/STOnlineWebCore.swift": "0ea6f8d0146a597d656ae7fd1a12faa67d8f84da7326f55aef738fc5a1f35c10",
+    "ios/Classes/Web/STOnlineWebLoading.swift": "464bd630ed43089b1ad0eee152cb1e4001368cfd25413fca9d25ab8c4b9f76f7",
+    "ios/stmini_flutter.podspec": "739f18d5bcf3628f39064208b098e50fa159e41d875c2ded9292bdfe65a802dc",
+    "lib/src/runtime_mode.dart": "5f6ad4576503f02b1bd3f4769ac2e6a93e066a27aeacaa094c1b41154e85be23",
+    "lib/stmini_flutter.dart": "1781db14506d49e86d7ca2dcabebd3d851a6b518a87a337fefb9da5c9defe4a5",
+    "pubspec.yaml": "f22bd54298e3b2c5c73312c59d029bccdfe751e192c7bd25c33b858c398e71fd"
+  }
+}
