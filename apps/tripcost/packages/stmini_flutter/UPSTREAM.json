@@ -9,7 +9,7 @@
   "files": {
     "LICENSE": "422e0de8e3275febf5c41a5ccf891f68f16bc40e1b5dca26e50913b307ef794e",
     "ios/Classes/StminiFlutterPlugin.swift": "a395e3bbcc99105e6b4e1c4b2ffd29e2294ed663854fedbe0f717daf4777d0b1",
-    "ios/Classes/Web/OnlineWebViewController.swift": "95b20a58fdc6212b7e194eab6fd7777263ee1863538b8e6266e86a8554a736af",
+    "ios/Classes/Web/OnlineWebViewController.swift": "6c3e86ee6d2f351060d067d87f1b8f5a9154b13045ca4bc2a149305ebf5ca3a9",
     "ios/Classes/Web/STOnlineWebCore.swift": "0ea6f8d0146a597d656ae7fd1a12faa67d8f84da7326f55aef738fc5a1f35c10",
     "ios/Classes/Web/STOnlineWebLoading.swift": "464bd630ed43089b1ad0eee152cb1e4001368cfd25413fca9d25ab8c4b9f76f7",
     "ios/stmini_flutter.podspec": "739f18d5bcf3628f39064208b098e50fa159e41d875c2ded9292bdfe65a802dc",

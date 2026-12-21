@@ -17,18 +17,53 @@ final class OnlineWebWeakScriptMessageHandler: NSObject, WKScriptMessageHandler 
   }
 }
 
-/// The Web-only stack uses the same left-edge pop contract as STMini. Keep
-/// WebKit's own history swipe disabled: otherwise its recognizer can consume
-/// the gesture and leave a pushed native page visibly stuck in place.
+/// A completed edge drag closes the pushed Web controller while retaining
+/// the parent WebView and its scroll position.
 final class OnlineWebNavigationController: UINavigationController, UIGestureRecognizerDelegate {
+  private lazy var edgeBack = UIScreenEdgePanGestureRecognizer(
+    target: self, action: #selector(handleEdgeBack(_:)))
+  private weak var edgeBackPage: UIViewController?
+
   override func viewDidLoad() {
     super.viewDidLoad()
-    interactivePopGestureRecognizer?.delegate = self
-    interactivePopGestureRecognizer?.isEnabled = true
+    edgeBack.edges = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .right : .left
+    edgeBack.delegate = self
+    view.addGestureRecognizer(edgeBack)
+  }
+
+  func prepareEdgeBack(over scrollPan: UIPanGestureRecognizer) {
+    // UIKit's interactive pop can cancel a completed drag in this presented,
+    // hidden-bar stack. Give the completed edge gesture a single pop owner.
+    interactivePopGestureRecognizer?.isEnabled = false
+    #if compiler(>=6.2)
+    if #available(iOS 26.0, *) {
+      interactiveContentPopGestureRecognizer?.isEnabled = false
+    }
+    #endif
+    scrollPan.require(toFail: edgeBack)
   }
 
   func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-    viewControllers.count > 1
+    viewControllers.count > 1 && transitionCoordinator == nil && !isBeingDismissed
+  }
+
+  @objc private func handleEdgeBack(_ gesture: UIScreenEdgePanGestureRecognizer) {
+    switch gesture.state {
+    case .began:
+      edgeBackPage = topViewController
+    case .ended:
+      defer { edgeBackPage = nil }
+      let horizontalDistance = gesture.translation(in: view).x
+      let inwardDistance = gesture.edges.contains(.right) ? -horizontalDistance : horizontalDistance
+      guard let page = edgeBackPage, topViewController === page,
+            viewControllers.count > 1, transitionCoordinator == nil, !isBeingDismissed,
+            inwardDistance >= view.bounds.width / 4 else { return }
+      popViewController(animated: true)
+    case .cancelled, .failed:
+      edgeBackPage = nil
+    default:
+      break
+    }
   }
 }
 
@@ -308,7 +343,9 @@ final class OnlineWebPageViewController: UIViewController, WKNavigationDelegate,
     let isRoot = navigationController?.viewControllers.first === self
     navigationController?.setNavigationBarHidden(!showNavigationBar, animated: animated)
     applyMiniNavigationAppearance()
-    if !isRoot { navigationController?.interactivePopGestureRecognizer?.isEnabled = true }
+    if !isRoot, let navigation = navigationController as? OnlineWebNavigationController {
+      navigation.prepareEdgeBack(over: webView.scrollView.panGestureRecognizer)
+    }
     if isRoot && showNavigationBar {
       navigationItem.leftBarButtonItem = UIBarButtonItem(
         barButtonSystemItem: .close,
