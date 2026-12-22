@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">VTRFX</string>
+    <string name="transfer">Background downloads</string>
+    <string name="downloading">Processing your HLS playlist</string>
+    <string name="return_to_task">Tap to see progress or cancel.</string>
+    <string name="close_player">Close video</string>
+</resources>

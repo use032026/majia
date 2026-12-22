@@ -1,0 +1,12 @@
+<resources>
+    <style name="NormalTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/sky</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:navigationBarColor">@color/sky</item>
+        <item name="android:statusBarColor">@color/sky</item>
+    </style>
+    <style name="LaunchTheme" parent="NormalTheme">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+</resources>

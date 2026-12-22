@@ -1,0 +1,4 @@
+#EXTM3U
+#EXT-X-TARGETDURATION:6
+#EXTINF:6,
+https://example.org/stream/video.ts

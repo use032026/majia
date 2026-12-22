@@ -1,0 +1,6 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/sky"/>
+    <item android:width="84dp" android:height="84dp" android:gravity="center">
+        <bitmap android:src="@mipmap/ic_legacy" android:gravity="fill"/>
+    </item>
+</layer-list>

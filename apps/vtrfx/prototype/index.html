@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' file: data:; media-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>VTRFX · 视频转 MP4</title>
+<link rel="stylesheet" href="style.css">
+<script src="mp4.js" defer></script>
+<script src="hls.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="device">
+  <div id="screen">
+    <main id="page" tabindex="-1"></main>
+    <div id="overlay" hidden><section role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="sheet" tabindex="-1"></section></div>
+  </div>
+</div>
+<input id="videoPick" type="file" accept="video/mp4,.mp4" hidden>
+<input id="filePick" type="file" accept=".mp4,.m3u8,video/mp4,application/vnd.apple.mpegurl" hidden>
+<input id="folderPick" type="file" webkitdirectory multiple hidden>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">VTRFX</string>
+    <string name="transfer">后台下载</string>
+    <string name="downloading">正在处理点播清单</string>
+    <string name="return_to_task">轻点查看进度或取消任务。</string>
+    <string name="close_player">关闭视频</string>
+</resources>
