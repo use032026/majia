@@ -4,7 +4,7 @@ import PhotosUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// Serializes UIKit presentations. File-provider copies and inbox handoff stay off the UI thread.
+/// Serializes UIKit presentations. File-provider copies stay off the UI thread.
 @MainActor
 final class FileBridge: NSObject, PHPickerViewControllerDelegate, UIDocumentPickerDelegate,
                         UIAdaptivePresentationControllerDelegate {
@@ -53,20 +53,6 @@ final class FileBridge: NSObject, PHPickerViewControllerDelegate, UIDocumentPick
         let url = path.flatMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : nil }
         pending = (call.method, url, result)
 
-        if call.method == "acknowledge", let id = call.arguments as? String {
-            queue.async {
-                let answer = Result { try IncomingMedia.acknowledge(id); return true }
-                DispatchQueue.main.async { self.deliver(answer) }
-            }
-            return
-        }
-        if call.method == "inbox" {
-            queue.async {
-                let received = Result { try IncomingMedia.take() }
-                DispatchQueue.main.async { self.deliver(received) }
-            }
-            return
-        }
         guard let presenter, presenter.presentedViewController == nil,
               presenter.viewIfLoaded?.window != nil else { return fail("unavailable") }
 
@@ -150,7 +136,7 @@ final class FileBridge: NSObject, PHPickerViewControllerDelegate, UIDocumentPick
                 return
             }
             guard let provider = results.first?.itemProvider else { return self.finish(nil) }
-            IncomingMedia.receive(provider, shared: false) { received in
+            IncomingMedia.receive(provider) { received in
                 DispatchQueue.main.async { self.deliver(received) }
             }
         }
@@ -160,7 +146,7 @@ final class FileBridge: NSObject, PHPickerViewControllerDelegate, UIDocumentPick
     // avoid materializing every iCloud asset concurrently.
     private func receiveBatch(_ remaining: ArraySlice<PHPickerResult>, imported: [IncomingMedia.Entry]) {
         guard let next = remaining.first else { return finish(imported) }
-        IncomingMedia.receive(next.itemProvider, shared: false) { received in
+        IncomingMedia.receive(next.itemProvider) { received in
             DispatchQueue.main.async {
                 switch received {
                 case .success(let item):
@@ -195,7 +181,7 @@ final class FileBridge: NSObject, PHPickerViewControllerDelegate, UIDocumentPick
                 var error: NSError?
                 var copied: Result<IncomingMedia.Entry, Error>?
                 NSFileCoordinator().coordinate(readingItemAt: file, options: [], error: &error) { local in
-                    copied = Result { try IncomingMedia.copy(local, shared: false, suggested: file.lastPathComponent) }
+                    copied = Result { try IncomingMedia.copy(local, suggested: file.lastPathComponent) }
                 }
                 guard let copied else { throw error ?? IncomingMedia.Issue.read }
                 return try copied.get()

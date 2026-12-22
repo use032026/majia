@@ -365,30 +365,6 @@ extension _Screens on _Studio {
             ),
           ),
         ] else ...[
-          label(t('从其他 App 导入', 'From another app'), size: 19),
-          space(10),
-          card(
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(CupertinoIcons.share, color: colors.primary, size: 25),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: stack([
-                    label(t('分享给 $_appName', 'Share to $_appName'), size: 16),
-                    space(5),
-                    note(
-                      t(
-                        '在相册或“文件”里轻点分享，选择「$_appName」。接收后回到这里选择转换方式。',
-                        'Share a video or playlist from Photos or Files to $_appName. Return here to choose a conversion.',
-                      ),
-                    ),
-                  ]),
-                ),
-              ],
-            ),
-          ),
-          space(18),
           note(
             t(
               '可导入 MP4 和 MOV 视频，也可选择完整、未加密的 M3U8 点播清单。',

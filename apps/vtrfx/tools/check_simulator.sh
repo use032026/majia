@@ -15,13 +15,6 @@ xcrun simctl list devices | grep -F "FrameFerry-MVP ($SIM) (Booted)" >/dev/null
       cp -R "$EV/hls/mpegts" "$EV/hls/fmp4" "$EV/hls/master.m3u8" "$ROOT/Ferry/fixtures/"
       touch "$ROOT/Checks/seeded"
       for j in $(seq 1 180); do
-        if [[ -f "$ROOT/Checks/receive" && ! -f "$ROOT/Checks/sent" ]]; then
-          GROUP=$(xcrun simctl get_app_container "$SIM" com.vtrfx.lite group.com.vtrfx.lite)
-          ITEM="$GROUP/Inbox/$(uuidgen)"
-          mkdir -p "$ITEM"
-          cp "$EV/media/portrait-avc.mp4" "$ITEM/Incoming.mp4"
-          touch "$ROOT/Checks/sent"
-        fi
         if [[ -f "$ROOT/Checks/finished" ]]; then
           mkdir -p "$EV/simulator"
           cp "$ROOT"/Checks/*.png "$EV/simulator/"

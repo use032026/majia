@@ -90,7 +90,7 @@ function home(){
     <div class="panel lift">${btn('pick-video',icon('add')+t('选择视频','Choose video'),'primary')}
       <div class="sources">${btn('pick-file',icon('folder')+t('从文件导入','Import file'))}${btn('link',icon('link')+t('M3U8 链接','M3U8 link'))}</div>
     </div>
-    <div class="section"><h2>${t('试用示例','Try a sample')}</h2>${btn('receive',icon('share')+t('模拟分享导入','Simulate share'),'text')}</div>
+    <h2 class="section">${t('试用示例','Try a sample')}</h2>
     <div class="panel samples">
       ${row('sample',thumb('coast','02:48'),t('海湾帆影.mp4','Sailing.mp4'),'HEVC · 179.20 MB')}
       ${row('sample-hls',thumb('ridge','03:12'),t('山间落日.m3u8','Sunset.m3u8'),t('点播 · 3 种清晰度','VOD · 3 resolutions'))}
@@ -101,7 +101,7 @@ function prefs(){
   const options=(key,items,value)=>`<div class="segments">${items.map(([v,l])=>btn(key+'-'+v,l,'',`aria-pressed="${(value||'auto')===v}"`)).join('')}</div>`;
   dialog(t('设置','Settings'),`<h3>${t('外观','Appearance')}</h3>${options('look',[['auto',t('跟随系统','System')],['light',t('浅色','Light')],['dark',t('深色','Dark')]],appearance)}
     <h3>${t('语言','Language')}</h3>${options('lang',[['auto',t('跟随系统','System')],['zh','中文'],['en','English']],language)}
-    <p class="note">${t('原型可读取本地 MP4 参数和 M3U8 清单。网络读取、分享导入、转换与保存均为演示。','The prototype inspects local MP4 files and M3U8 playlists. Links, share imports, conversion and saving are simulated.')}</p>`);
+    <p class="note">${t('原型可读取本地 MP4 参数和 M3U8 清单。网络读取、转换、保存与分享成片均为演示。','The prototype inspects local MP4 files and M3U8 playlists. Links, conversion, saving and sharing results are simulated.')}</p>`);
 }
 function setPref(key,value){
   if(value==='auto')value=null;
@@ -134,13 +134,6 @@ function linkCheck(){
     $('linkError').hidden=false;
     $('linkError').textContent=t('请输入以 https:// 开头的 .m3u8 直链。','Enter a direct HTTPS link to an .m3u8 file.');
   }
-}
-function receive(){
-  dialog(t('模拟从其他 App 分享','Simulate incoming share'),`<p>${t('选择要从“文件”分享给 VTRFX 的示例。','Pick a sample to share from Files to VTRFX.')}</p><div class="panel">${row('shared-video',thumb('coast'),sample().name,'MP4 · 179.20 MB')}${row('shared-hls',thumb('ridge'),hlsSample().name,'M3U8')}</div>`);
-}
-function shared(hls){
-  source=hls?hlsSample():sample();
-  dialog(t('已接收 · 演示','Received · Demo'),`<div class="panel">${row('accept',thumb(source.art),source.name,t('待选择转换方式','Ready to set up'))}</div>${btn('accept',t('打开 VTRFX 继续','Open VTRFX'),'primary')}${btn('discard',t('移除示例','Remove sample'),'danger')}`);
 }
 function explain(error){
   if(zh())return escapeText(error.message);
@@ -295,8 +288,8 @@ const actions={
   'home':home,'prefs':prefs,'dismiss':dismiss,'sample':()=>begin(sample()),'sample-hls':()=>begin(hlsSample()),
   'link':linkSheet,'check-link':linkCheck,'paste-example':()=>{$('linkInput').value='https://example.org/sunset.m3u8';$('linkError').hidden=true},
   'pick-video':()=>$('videoPick').click(),'pick-file':()=>$('filePick').click(),'folder':()=>{dismiss();$('folderPick').click()},
-  'retry-file':()=>inspect(lastFile),'play':play,'receive':receive,'shared-video':()=>shared(false),'shared-hls':()=>shared(true),
-  'accept':()=>begin(source),'discard':home,'start':start,'edit':()=>configure(),'missing':missing,'retry':start,
+  'retry-file':()=>inspect(lastFile),'play':play,
+  'start':start,'edit':()=>configure(),'missing':missing,'retry':start,
   'cancel':askCancel,'abandon':()=>configure(),'save':save,
 };
 document.addEventListener('click',e=>{

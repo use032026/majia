@@ -69,7 +69,7 @@ button.text .ico,.note .ico{width:1.07rem;height:1.07rem}
 .sources button{font-size:.93rem;position:relative;gap:8px;padding:3px}
 .sources .ico{color:var(--brand);width:1.32rem;height:1.32rem}
 .sources button+button:before{content:'';position:absolute;left:-2px;height:24px;width:1px;background:var(--line)}
-.section{margin:19px 20px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.section{margin:19px 20px 8px}
 .samples{margin:0 18px;overflow:hidden;padding:0 15px}
 .row{width:100%;text-align:left;justify-content:flex-start;gap:13px;padding:15px 0;line-height:1.38}
 .row+.row,.lined{border-top:1px solid var(--line)}
@@ -132,7 +132,7 @@ video{width:100%;max-height:46dvh;border-radius:15px;background:black}
 @media(max-width:355px){.thumb{width:67px}.sources button{font-size:.82rem}.section{margin-top:12px}.row{gap:8px}.wrap{padding:0 15px}.hero{padding-left:18px}.hero h1{font-size:1.78rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(min-width:355px){:root.large .row .thumb{width:65px}}
-@media(max-width:355px){.section h2{font-size:1rem}.section button{font-size:.8rem}}
+@media(max-width:355px){.section{font-size:1rem}}
 @media(max-width:22em){.sources button{flex-direction:column;gap:3px}}
 @media(max-width:23em){table,tbody,tr,th,td{display:block}tr{display:grid;grid-template-columns:1fr 1fr}th:first-child{width:100%;grid-column:1/-1}th,td{padding:4px}tr:first-child th:first-child{display:none}}
 .hero p{color:#1b494e}

@@ -23,10 +23,11 @@ class FakeNative extends Native {
 }
 
 class FakeStore extends TempStore {
-  FakeStore() : super(Directory('/unused'));
+  FakeStore({this.empty = false}) : super(Directory('/unused'));
+  final bool empty;
   @override
   Future<List<Source>> pending() async => [
-    Source('fixture.mp4', '/fixture.mp4'),
+    if (!empty) Source('fixture.mp4', '/fixture.mp4'),
   ];
 }
 
@@ -57,6 +58,55 @@ class FakePrefs extends Preferences {
 }
 
 void main() {
+  testWidgets('home waits for a selection and can share the chosen file', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(Native.channel, (call) async {
+      calls.add(call.method);
+      switch (call.method) {
+        case 'pickFile':
+          return {'path': '/fixture.mp4'};
+        case 'inspect':
+          return FakeNative().inspect(call.arguments['path'] as String);
+        case 'share':
+          expect(call.arguments['path'], '/fixture.mp4');
+          return true;
+        default:
+          return null;
+      }
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(Native.channel, null));
+    final prefs = FakePrefs()
+      ..ready = true
+      ..language = 'en';
+    await tester.pumpWidget(
+      FerryApp(
+        prefs: prefs,
+        store: FakeStore(empty: true),
+        native: const Native(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(calls, isEmpty);
+    expect(find.text('From another app'), findsNothing);
+    for (final id in ['photos', 'batch', 'files', 'link']) {
+      expect(find.byKey(Key(id)), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const Key('files')));
+    await tester.pumpAndSettle();
+    final share = find.text('Share original');
+    await tester.ensureVisible(share);
+    await tester.pumpAndSettle();
+    await tester.tap(share);
+    await tester.pumpAndSettle();
+    expect(calls, ['pickFile', 'inspect', 'share']);
+  });
+
   testWidgets(
     'enhanced input dialogs cancel and reopen, selected track, size, tone mapping and back',
     (tester) async {

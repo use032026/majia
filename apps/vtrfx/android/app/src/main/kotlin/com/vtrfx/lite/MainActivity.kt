@@ -7,7 +7,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.os.Bundle
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
@@ -15,8 +14,6 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
-import java.net.URI
-import java.util.UUID
 import java.util.concurrent.Executors
 
 @Suppress("DEPRECATION")
@@ -28,71 +25,15 @@ class MainActivity : FlutterActivity() {
         runOnUiThread { channel?.invokeMethod("progress", value) }
     }
 
-    // Access to the incoming queue, provider files and engine is serialized.
-    private val incoming = ArrayDeque<Result<Map<String, String>>>()
     private data class Picker(val op: String, val path: String?, val result: MethodChannel.Result)
     private var picker: Picker? = null
-    private val links get() = File(noBackupFilesDir, "shared-links")
     private var askedNotification = false
     private var transferring = false
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        if (savedInstanceState == null &&
-            intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) receive(intent)
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        receive(intent)
-    }
-
-    private fun receive(intent: Intent) {
-        if (intent.action !in setOf(Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE, Intent.ACTION_VIEW)) return
-        // Avoid retaining a shared URI or processing it again on task restoration.
-        setIntent(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN))
-        disk.execute {
-            val item = runCatching {
-                val input = when (intent.action) {
-                    Intent.ACTION_VIEW -> listOfNotNull(intent.data)
-                    Intent.ACTION_SEND_MULTIPLE ->
-                        intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
-                    else -> listOfNotNull(intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
-                }.ifEmpty { clips(intent) }.distinct()
-                if (input.isNotEmpty()) {
-                    // The first opens immediately. Additional videos are already in Recent tasks.
-                    files.importAll(input, input.size > 1).first()
-                } else {
-                    val raw = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim().orEmpty()
-                    val uri = runCatching { URI(raw) }.getOrNull()
-                    if (raw.length > 8192 || uri == null || uri.scheme?.lowercase() != "https" ||
-                        uri.host.isNullOrBlank() || uri.userInfo != null || uri.fragment != null ||
-                        uri.path?.endsWith(".m3u8", true) != true) throw MediaError("unsupported")
-                    links.mkdirs()
-                    val id = UUID.randomUUID().toString()
-                    val temp = File(links, ".$id")
-                    temp.writeText(raw)
-                    if (!temp.renameTo(File(links, id))) throw MediaError("storage")
-                    null
-                }
-            }
-            item.onSuccess { if (it != null) incoming.addLast(Result.success(it)) }
-                .onFailure { incoming.addLast(Result.failure(it)) }
-            runOnUiThread { channel?.invokeMethod("inboxReady", null) }
-        }
-    }
 
     private fun clips(intent: Intent): List<Uri> {
         val data = intent.clipData ?: return emptyList()
         if (data.itemCount > 20) throw MediaError("unsupported")
         return (0 until data.itemCount).mapNotNull { data.getItemAt(it).uri }
-    }
-
-    private fun take(): Map<String, String>? {
-        if (incoming.isNotEmpty()) return incoming.removeFirst().getOrThrow()
-        val first = links.listFiles()?.filter { !it.name.startsWith('.') && it.isFile }
-            ?.minByOrNull { it.lastModified() } ?: return null
-        return mapOf("receipt" to first.name, "url" to first.readText())
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -145,12 +86,6 @@ class MainActivity : FlutterActivity() {
                     engine.convert(args)
                 }
                 "cancel" -> { engine.cancel(); reply.success(true) }
-                "inbox" -> async(reply) { take() }
-                "acknowledge" -> async(reply) {
-                    val id = UUID.fromString(call.arguments as String)
-                    val target = File(links, id.toString())
-                    !target.exists() || target.delete()
-                }
                 "pickVideo", "pickFile", "pickBatch", "pickFolder", "saveFile", "play" ->
                     pick(Picker(call.method, path, reply))
                 "releaseFolder" -> async(reply) { files.releaseFolder(); true }
@@ -164,8 +99,7 @@ class MainActivity : FlutterActivity() {
                         clipData = ClipData.newUri(contentResolver, file.name, uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    startActivity(Intent.createChooser(send, null)
-                        .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(componentName)))
+                    startActivity(Intent.createChooser(send, null))
                     reply.success(true)
                 }
                 "backgroundStart" -> {

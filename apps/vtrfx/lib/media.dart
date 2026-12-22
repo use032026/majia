@@ -12,19 +12,17 @@ String fileSize(num? count) {
 typedef Fields = Map<String, dynamic>;
 
 class Source {
-  Source(this.name, this.location, [this.receipt]);
-  final String? receipt;
+  Source(this.name, this.location);
   final String name, location;
   bool get remote => location.startsWith('https://');
   bool get hls => remote || location.toLowerCase().endsWith('.m3u8');
   static Source? from(Fields? map) {
     if (map == null) return null;
-    final raw = (map['path'] ?? map['url']) as String;
-    if (!raw.startsWith('/')) {
-      final value = link(raw);
-      return Source(value.name, value.location, map['receipt'] as String?);
+    final path = map['path'];
+    if (path is! String || !path.startsWith('/')) {
+      throw PlatformException(code: 'read');
     }
-    return Source(map['name'] as String? ?? raw.split('/').last, raw);
+    return Source(map['name'] as String? ?? path.split('/').last, path);
   }
 
   static Source link(String input) {
@@ -82,15 +80,10 @@ class Native {
       (await map('convert', {'path': path, 'output': output, 'mode': mode}))!;
   Future<bool> file(String method, String path) async =>
       await call<bool>(method, {'path': path}) ?? false;
-  void listen(
-    void Function(double) update, {
-    void Function()? onExpiry,
-    void Function()? onInbox,
-  }) {
+  void listen(void Function(double) update, {void Function()? onExpiry}) {
     channel.setMethodCallHandler((c) async {
       if (c.method == 'progress') update((c.arguments as num).toDouble());
       if (c.method == 'backgroundExpired') onExpiry?.call();
-      if (c.method == 'inboxReady') onInbox?.call();
     });
   }
 }

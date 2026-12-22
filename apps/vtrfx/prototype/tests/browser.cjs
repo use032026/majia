@@ -39,11 +39,11 @@ async function browse(browser,width,height,locale,colorScheme='light',scale=100)
     await click('start');await check('57.35 MB');await shot('result');await click('save');await click('sim-photo');await check('没有写入');
     await click('dismiss');await click('save');await click('sim-share');await click('dismiss');await click('save');await click('sim-file');await click('home');
     console.log('PASS HEVC demo, stop, resume, cancel, retry, 6 fields and 3 save simulations');
-    await click('receive');await click('shared-video');await shot('share');await click('accept');await click('start');await check('已演示无损重封装');
+    await click('sample');await click('start');await check('已演示无损重封装');
     assert.equal(await p.getByText('179.20 MB',{exact:true}).count(),2);
-    await click('edit');await click('home');await click('receive');await click('shared-hls');await click('discard');
+    await click('edit');await click('home');
     await click('sample-hls');await p.selectOption('#variant','1');await check('1280 × 720');await shot('hls');await click('missing');await check('第 12 段');await click('retry');await check('已演示合并');await check('50.40 MB');await click('home');
-    console.log('PASS share handoff, original streams demo, HLS variant, missing segment recovery');
+    console.log('PASS original streams demo, HLS variant, missing segment recovery');
     await click('link');await p.locator('#linkInput').fill('https:bad-host/path.m3u8');await click('check-link');await check('直链');
     await click('dismiss');await click('link');await click('paste-example');await p.keyboard.press('Escape');
     await click('link');await p.locator('#linkInput').fill('https://example.org/file.m3u8?token=REDACTED_TEST');await click('check-link');await check('example.org');

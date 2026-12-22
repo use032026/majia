@@ -20,7 +20,7 @@ void main() {
         .create(recursive: true);
     final ready = File('${evidence.path}/ready');
     final seeded = File('${evidence.path}/seeded');
-    for (final name in ['seeded', 'receive', 'sent', 'finished', 'saved']) {
+    for (final name in ['seeded', 'finished', 'saved']) {
       final flag = File('${evidence.path}/$name');
       if (await flag.exists()) await flag.delete();
     }
@@ -134,22 +134,12 @@ void main() {
     await tap(key('systemTheme'));
     await tap(key('back'));
     await shot('returning');
-    Future<void> signal(String input, String output) async {
-      await File('${evidence.path}/$input').writeAsString('go');
-      final reply = File('${evidence.path}/$output');
-      for (var i = 0; i < 100 && !await reply.exists(); i++) {
-        await tester.pump(const Duration(milliseconds: 150));
-      }
-      expect(await reply.exists(), isTrue);
-    }
 
-    await tap(key('settings'));
-    await signal('receive', 'sent');
-    await tap(key('back'));
-    await until(find.text('Incoming.mp4'));
-    await until(key('start'));
-    await shot('inbox');
-    expect(await api.pick('inbox'), isNull);
-    await signal('finished', 'saved');
+    await File('${evidence.path}/finished').writeAsString('go');
+    final saved = File('${evidence.path}/saved');
+    for (var i = 0; i < 100 && !await saved.exists(); i++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    expect(await saved.exists(), isTrue);
   });
 }

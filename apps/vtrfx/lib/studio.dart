@@ -55,7 +55,6 @@ class _Studio extends State<Studio> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     native.listen(
       updateProgress,
-      onInbox: refresh,
       onExpiry: () {
         if (stage == Stage.working && merging && background) pauseTransfer();
       },
@@ -164,13 +163,6 @@ class _Studio extends State<Studio> with WidgetsBindingObserver {
         batch = restored;
         resumable = partials;
       });
-      final shared = await native.pick('inbox');
-      if (!mounted || stage != Stage.home) return;
-      if (shared != null) {
-        busy = false;
-        await open(shared);
-        return;
-      }
     } catch (e) {
       if (mounted) message(describe(e));
     } finally {
@@ -236,10 +228,6 @@ class _Studio extends State<Studio> with WidgetsBindingObserver {
     if (busy) return;
     if (item.remote) {
       final accepted = await network(Uri.parse(item.location).origin);
-      if (!mounted) return;
-      if (item.receipt != null) {
-        await Native.channel.invokeMethod<bool>('acknowledge', item.receipt);
-      }
       if (!mounted || !accepted) return;
     }
     source = item;
@@ -570,10 +558,6 @@ class _Studio extends State<Studio> with WidgetsBindingObserver {
       'save' || 'share' => t(
         '未能导出成片，请重试或换个位置。',
         'Could not export. Retry or choose a different destination.',
-      ),
-      'group' => t(
-        '无法打开共享容器，请从文件导入。',
-        'Shared storage unavailable. Import from Files instead.',
       ),
       _ => t(
         '操作未完成，请检查文件和可用空间后重试。',
