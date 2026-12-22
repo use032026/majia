@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "拍摄测温读数或处理现场，并附在巡检记录中。";
+"NSPhotoLibraryUsageDescription" = "将你选择的现场照片附在巡检记录中。";
+"NSFaceIDUsageDescription" = "验证身份后查看本机巡检记录。";

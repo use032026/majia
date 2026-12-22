@@ -27,6 +27,7 @@
 | DDJFX（网站端点诊断） | [`apps/ddjfx/`](apps/ddjfx/) | 独立 Flutter 应用，支持端点检测、本机快照对比和报告导出 |
 | XJDFX（维修工单） | [`apps/xjdfx/`](apps/xjdfx/) | 独立 Flutter 应用，支持 iOS 与 Android，提供离线接机、维修跟进、单据导出和本地备份 |
 | VTRFX（视频转 MP4） | [`apps/vtrfx/`](apps/vtrfx/) | [`CherryIce/VTR`](https://github.com/CherryIce/VTR/commit/4281ed6f1f33b86e5810f09014d413157447c9a2) 的 iOS / Android 独立版本 `1.1.0+2`，支持重封装、目标大小压缩和点播合并 |
+| CoCFX（温巡簿） | [`apps/cocfx/`](apps/cocfx/) | 独立 Flutter 应用，支持 iPhone 和 iPad，提供离线温度巡检、异常跟进、报告导出和本地备份 |
 
 具体功能、平台限制、本地命令和发布缺口以各 Flutter 工程内的 `README.md` 与 `docs/` 为准。
 

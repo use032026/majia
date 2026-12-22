@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Photograph a reading or a corrective action for your log.";
+"NSPhotoLibraryUsageDescription" = "Attach a selected photo to a check.";
+"NSFaceIDUsageDescription" = "Unlock your local inspection log.";
