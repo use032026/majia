@@ -1,23 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-const webLaunchImages = {
-  'zh': 'assets/brand/web_launch_zh.png',
-  'default': 'assets/brand/web_launch_default.png',
-};
+// LaunchScreen, Flutter and STMini share one text-free image.
+const launchArtwork =
+    'ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png';
+const webLaunchImages = {'default': launchArtwork};
 
 class WebLaunchSplash extends StatelessWidget {
-  const WebLaunchSplash({super.key, required this.languageCode});
-  final String languageCode;
+  const WebLaunchSplash({super.key});
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
     value: SystemUiOverlayStyle.dark,
     child: SizedBox.expand(
       child: Image.asset(
-        webLaunchImages[languageCode.toLowerCase().startsWith('zh')
-            ? 'zh'
-            : 'default']!,
+        launchArtwork,
         fit: BoxFit.cover,
         excludeFromSemantics: true,
       ),

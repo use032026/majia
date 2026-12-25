@@ -9,7 +9,6 @@ import 'site_update.dart';
 import 'stmini_web_host.dart';
 import 'strings.dart';
 import 'trip_theme.dart';
-import 'onboarding.dart';
 import 'web_launch_splash.dart';
 
 abstract interface class WebRootSession {
@@ -184,9 +183,7 @@ class _TripDeltaStartupState extends State<TripDeltaStartup> {
           final l = L(Localizations.localeOf(context).languageCode == 'zh');
           return Scaffold(
             key: const Key('web_only_home'),
-            backgroundColor: _loading || _opening || _failed
-                ? Theme.of(context).colorScheme.surface
-                : const Color(0xFFF8F7F2),
+            backgroundColor: Theme.of(context).colorScheme.surface,
             body: _failed
                 ? Center(
                     child: Padding(
@@ -210,9 +207,7 @@ class _TripDeltaStartupState extends State<TripDeltaStartup> {
                       ),
                     ),
                   )
-                : _enabled
-                ? WebLaunchSplash(languageCode: _locale?.languageCode ?? 'en')
-                : const BrandSplash(),
+                : const WebLaunchSplash(),
           );
         },
       ),

@@ -8,11 +8,25 @@ import 'screens.dart';
 import 'store.dart';
 import 'stmini_web_host.dart';
 import 'trip_theme.dart';
+import 'web_launch_splash.dart';
 import 'web_startup.dart';
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+    // Keep the iOS launch screen until Flutter can paint the same image.
+    // The startup check runs concurrently with the local image decode.
+    binding.deferFirstFrame();
+    binding.addPostFrameCallback((_) async {
+      try {
+        await precacheImage(
+          const AssetImage(launchArtwork),
+          binding.rootElement!,
+        );
+      } finally {
+        binding.allowFirstFrame();
+      }
+    });
     runApp(
       TripDeltaStartup(
         session: StminiWebRootSession(),
@@ -84,7 +98,9 @@ class _TripDeltaAppState extends State<TripDeltaApp> {
         supportedLocales: const [Locale('zh'), Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: controller.loading
-            ? const BrandSplash()
+            ? !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+                  ? const WebLaunchSplash()
+                  : const BrandSplash()
             : controller.loadError == null &&
                   !controller.data.onboardingComplete
             ? OnboardingScreen(controller: controller)
