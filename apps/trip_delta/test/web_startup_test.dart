@@ -48,6 +48,51 @@ void main() {
     onboarded = true;
   });
 
+  void expectLaunchArtwork(WidgetTester tester) {
+    final splash = find.byType(WebLaunchSplash);
+    expect(splash, findsOneWidget);
+    expect(find.byType(BrandSplash), findsNothing);
+    expect(find.byType(Text), findsNothing);
+    final image = tester.widget<Image>(
+      find.descendant(of: splash, matching: find.byType(Image)),
+    );
+    expect(image.image, const AssetImage(launchArtwork));
+    expect(image.fit, BoxFit.cover);
+    expect(webLaunchImages['default'], launchArtwork);
+    expect(webLaunchImages.values.toSet(), {launchArtwork});
+  }
+
+  iosTestWidgets('the bundled launch image fills the iPhone viewport', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 3;
+    tester.view.physicalSize = const Size(1179, 2556);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await precacheImage(
+        const AssetImage(launchArtwork),
+        tester.binding.rootElement!,
+      );
+    });
+    await tester.pumpWidget(const MaterialApp(home: WebLaunchSplash()));
+    expectLaunchArtwork(tester);
+    final image = find.byType(RawImage);
+    expect(tester.widget<RawImage>(image).image, isNotNull);
+    expect(tester.getRect(image), const Rect.fromLTWH(0, 0, 393, 852));
+  });
+
+  iosTestWidgets('native data loading keeps the same text-free artwork', (
+    tester,
+  ) async {
+    final store = MemoryTripStore('zh', true);
+    await tester.pumpWidget(TripDeltaApp(store: store));
+    expectLaunchArtwork(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
   iosTestWidgets(
     'side A opens Web without creating or flashing the trip home',
     (tester) async {
@@ -56,13 +101,14 @@ void main() {
       expect(updateCheck.calls, 1);
       expect(tripCreations, 0);
       expect(find.byType(TripDeltaApp), findsNothing);
+      expectLaunchArtwork(tester);
       updateCheck.gate!.complete(FakeUpdateCheck.result('A'));
       await tester.pumpAndSettle();
       expect(tripCreations, 0);
       expect(session.opens, 1);
       expect(find.byType(TripDeltaApp), findsNothing);
       expect(find.byKey(const Key('web_only_home')), findsOneWidget);
-      expect(find.byType(WebLaunchSplash), findsOneWidget);
+      expectLaunchArtwork(tester);
     },
   );
 
@@ -131,14 +177,13 @@ void main() {
     addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<WebLaunchSplash>(find.byType(WebLaunchSplash)).languageCode,
-      'en',
-    );
+    expectLaunchArtwork(tester);
+    final context = tester.element(find.byType(WebLaunchSplash));
+    expect(Localizations.localeOf(context).languageCode, 'en');
     expect(session.opens, 1);
   });
 
-  iosTestWidgets('without H5 choice the splash follows system Chinese', (
+  iosTestWidgets('system Chinese keeps the same artwork and Chinese locale', (
     tester,
   ) async {
     updateCheck.side = 'A';
@@ -149,10 +194,9 @@ void main() {
     addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<WebLaunchSplash>(find.byType(WebLaunchSplash)).languageCode,
-      'zh',
-    );
+    expectLaunchArtwork(tester);
+    final context = tester.element(find.byType(WebLaunchSplash));
+    expect(Localizations.localeOf(context).languageCode, 'zh');
   });
 
   iosTestWidgets(
