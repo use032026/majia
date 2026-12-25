@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_cost/app/app.dart';
 import 'package:trip_cost/app/locale_controller.dart';
@@ -9,9 +10,19 @@ import 'package:trip_cost/core/domain/core_models.dart';
 import 'package:trip_cost/core/infrastructure/app_providers.dart';
 import 'package:trip_cost/core/storage/database/app_database.dart';
 import 'package:trip_cost/core/storage/settings/drift_settings_repository.dart';
+import 'package:trip_cost/features/startup/presentation/h5_startup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  const openH5 = bool.fromEnvironment('TRIPCOST_H5_STARTUP');
+  if (kDebugMode &&
+      openH5 &&
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.iOS) {
+    runApp(const TripCostH5App());
+    return;
+  }
+
   final database = AppDatabase.open();
   final initialLanguageMode = await _loadInitialLanguageMode(database);
   runApp(

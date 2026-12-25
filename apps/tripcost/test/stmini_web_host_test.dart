@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stmini_flutter/stmini_flutter.dart';
-import 'package:trip_cost/h5_dev/stmini_web_host.dart';
+import 'package:trip_cost/features/startup/application/stmini_web_host.dart';
 
 extension on MethodCall {
   Map<Object?, Object?> get webArguments => arguments as Map<Object?, Object?>;
@@ -17,11 +17,11 @@ void main() {
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final calls = <MethodCall>[];
-  late FyltoH5WebHost host;
+  late TripCostH5WebHost host;
 
   setUp(() {
     calls.clear();
-    host = FyltoH5WebHost();
+    host = TripCostH5WebHost();
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call);
       return call.method == 'notifyWebSessionChanged' ? 2 : null;

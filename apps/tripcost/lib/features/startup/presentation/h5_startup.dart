@@ -1,34 +1,23 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:stmini_flutter/stmini_flutter.dart';
-import 'package:trip_cost/h5_dev/stmini_web_host.dart';
-import 'package:trip_cost/main.dart' as tripcost;
-
-Future<void> main() async {
-  const openH5 = bool.fromEnvironment('TRIPCOST_H5_STARTUP');
-  if (kDebugMode &&
-      openH5 &&
-      !kIsWeb &&
-      defaultTargetPlatform == TargetPlatform.iOS) {
-    runApp(const _TripCostH5DevApp());
-    return;
-  }
-  await tripcost.main();
-}
+import 'package:trip_cost/features/startup/application/stmini_web_host.dart';
 
 enum _WebStatus { waiting, opening, presented, unavailable }
 
-final class _TripCostH5DevApp extends StatefulWidget {
-  const _TripCostH5DevApp();
+final class TripCostH5App extends StatefulWidget {
+  // Keep the H5 implementation in AOT builds even when the Debug flag
+  // is folded away. Only the startup decision in main() can select it.
+  @pragma('vm:entry-point')
+  const TripCostH5App({super.key});
 
   @override
-  State<_TripCostH5DevApp> createState() => _TripCostH5DevAppState();
+  State<TripCostH5App> createState() => _TripCostH5AppState();
 }
 
-final class _TripCostH5DevAppState extends State<_TripCostH5DevApp> {
-  final _host = FyltoH5WebHost();
+final class _TripCostH5AppState extends State<TripCostH5App> {
+  final _host = TripCostH5WebHost();
   _WebStatus _status = _WebStatus.waiting;
   StreamSubscription<StminiEvent>? _events;
   int _attempt = 0;
@@ -84,7 +73,7 @@ final class _TripCostH5DevAppState extends State<_TripCostH5DevApp> {
     final isChinese =
         View.of(context).platformDispatcher.locale.languageCode == 'zh';
     return MaterialApp(
-      title: 'TripCost H5 Dev',
+      title: 'TripCost',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.light(),
       darkTheme: ThemeData.dark(),

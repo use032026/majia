@@ -13,8 +13,7 @@ import sys
 import tempfile
 
 
-OVERLAY = Path(__file__).resolve().parent
-APP = OVERLAY.parent.parent
+APP = Path(__file__).resolve().parents[2]
 PLUGIN = APP / "packages/stmini_flutter"
 APP_INPUTS = (
     ".metadata", "analysis_options.yaml", "assets", "ios", "l10n.yaml", "lib",
@@ -42,12 +41,6 @@ ISOLATED_ENTITLEMENTS = {
     "com.apple.security.application-groups",
 }
 
-DEVELOPMENT_INPUTS = {
-    "lib/main.dart": "lib/h5_dev/main.dart",
-    "lib/stmini_web_host.dart": "lib/h5_dev/stmini_web_host.dart",
-    "test/stmini_web_host_test.dart": "test/stmini_web_host_test.dart",
-    "test/webkit_frame.cjs": "test/webkit_frame.cjs",
-}
 STMINI_COMMIT = "6be4f3a50bfcada509f72f6b6d94391303d4bcfb"
 
 
@@ -73,12 +66,6 @@ def write_file(destination, contents):
     destination.write_bytes(contents)
 
 
-def replace_once(text, old, new):
-    if text.count(old) != 1:
-        raise ValueError(f"Expected exactly one configuration entry: {old!r}")
-    return text.replace(old, new)
-
-
 def copy_app(stage):
     paths = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard",
@@ -92,10 +79,7 @@ def copy_app(stage):
         shutil.copy2(source_file(APP, name), destination)
 
 
-def copy_development_sources(stage):
-    for source, destination in DEVELOPMENT_INPUTS.items():
-        write_file(stage / destination, source_file(OVERLAY, source).read_bytes())
-
+def copy_stmini(stage):
     manifest_data = source_file(PLUGIN, "UPSTREAM.json").read_bytes()
     manifest = json.loads(manifest_data)
     if manifest["commit"] != STMINI_COMMIT:
@@ -135,18 +119,6 @@ def configure_ios(stage):
             raise ValueError(f"Unexpected iOS entitlements in {name}")
         path.write_bytes(plistlib.dumps({}))
 
-    pubspec = stage / "pubspec.yaml"
-    text = pubspec.read_text(encoding="utf-8")
-    if re.search(r"(?m)^\s+stmini_flutter:", text):
-        raise ValueError("TripCost's production pubspec already declares STMini")
-    pubspec.write_text(
-        replace_once(
-            text, "\ndependencies:\n",
-            "\ndependencies:\n  stmini_flutter:\n    path: packages/stmini_flutter\n",
-        ),
-        encoding="utf-8",
-    )
-
 
 def main():
     parent = APP / "build/h5-dev"
@@ -156,7 +128,9 @@ def main():
     stage = Path(tempfile.mkdtemp(prefix="tripcost-", dir=parent))
     try:
         copy_app(stage)
-        copy_development_sources(stage)
+        copy_stmini(stage)
+        # Retain the old development target for existing launch scripts.
+        write_file(stage / "lib/h5_dev/main.dart", b"export 'package:trip_cost/main.dart';\n")
         configure_ios(stage)
     except BaseException:
         shutil.rmtree(stage)
