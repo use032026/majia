@@ -4,10 +4,12 @@ on:
   push:
     branches: [main]
     paths:
+      - '.fvmrc'
       - 'apps/langpack/**'
       - '.github/workflows/langpack-mobile.yml'
   pull_request:
     paths:
+      - '.fvmrc'
       - 'apps/langpack/**'
       - '.github/workflows/langpack-mobile.yml'
   workflow_dispatch:
@@ -23,9 +25,6 @@ defaults:
   run:
     working-directory: apps/langpack
 
-env:
-  FLUTTER_VERSION: '3.35.7'
-
 jobs:
   validate:
     name: Analyze and test LangPack
@@ -38,7 +37,7 @@ jobs:
           persist-credentials: false
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           cache: true
       - run: flutter pub get
       - run: flutter analyze
@@ -66,7 +65,7 @@ jobs:
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           cache: true
       - run: flutter pub get
       - run: flutter build apk --debug
@@ -93,7 +92,7 @@ jobs:
           persist-credentials: false
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.7'
+          flutter-version-file: .fvmrc
           cache: true
       - run: flutter pub get
       - run: flutter build ios --simulator --debug --no-codesign

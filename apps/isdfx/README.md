@@ -20,9 +20,9 @@ ISDFX 由 `CherryIce/ID-Fixture` 的 iOS / Android 版本迁移而来。品牌�
 在 `apps/isdfx/` 执行以下命令。Flutter 版本为 3.47.7，Dart 版本为 3.13.5。iOS 构建使用 Xcode 27 或更新版本。目标平台为 iOS 15+ 和 Android API 24+。
 
 ```sh
-flutter pub get
-flutter analyze --no-pub
-flutter test --no-pub
+fvm flutter pub get
+fvm flutter analyze --no-pub
+fvm flutter test --no-pub
 # Android arm64 AOT 本地验收包（既有Debug证书；不配置生产签名）
 ./tool/build_android_local.sh
 # iOS模拟器完整ad-hoc签名；参数替换为你选择的模拟器UDID
@@ -32,7 +32,7 @@ flutter test --no-pub
 Android 本地验收 APK 写入 `artifacts/`，iOS 模拟器 App 写入 `build/ios/`。Android 集成测试的默认报告也位于 `artifacts/`，可用 `ID_FIXTURE_INTEGRATION_REPORT` 指定其他路径。
 
 ```sh
-flutter drive -d <Android设备标识> \
+fvm flutter drive -d <Android设备标识> \
   --driver=test_driver/integration_driver.dart \
   --target=integration_test/android_workflow_test.dart
 ```

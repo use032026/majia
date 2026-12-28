@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_cost/app/app.dart';
 import 'package:trip_cost/core/domain/core_models.dart';
 import 'package:trip_cost/core/infrastructure/app_providers.dart';
+import 'package:trip_cost/core/trips/domain/trip_budget.dart';
 import 'package:trip_cost/features/startup/application/startup_controller.dart';
 import 'package:trip_cost/features/startup/data/startup_state_store.dart';
 
@@ -16,6 +17,8 @@ void main() {
     tester,
   ) async {
     final database = createIsolatedTestDatabase();
+    final now = DateTime.now().toUtc();
+    final today = localCalendarDate(now);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -34,10 +37,17 @@ void main() {
             ]),
           ),
           tripRepositoryProvider.overrideWithValue(
-            MemoryTripRepository(<TripModel>[fixtureTrip()]),
+            MemoryTripRepository(<TripModel>[
+              fixtureTrip(
+                startDate: today.subtract(const Duration(days: 2)),
+                endDate: today.add(const Duration(days: 4)),
+              ),
+            ]),
           ),
           expenseRepositoryProvider.overrideWithValue(
-            MemoryExpenseRepository(<ExpenseModel>[fixtureExpense()]),
+            MemoryExpenseRepository(<ExpenseModel>[
+              fixtureExpense(occurredAt: now),
+            ]),
           ),
           feeCalibrationRepositoryProvider.overrideWithValue(
             MemoryFeeCalibrationRepository(),

@@ -8,7 +8,7 @@
 
 ## Android 版
 
-支持 Android 7.0 及以上版本。在仓库根目录运行 `./android-release apps/xjdfx --build --version 1.0.0+1` 可从远端 main 构建并验收签名 AAB。云构建读取本项目的 `.fvmrc`，通过四项 `XJDFX_ANDROID_*` 仓库 Secrets 写入临时签名配置，产物保存在本地 `artifacts/android-release-*/`。详见 [Android 打包说明](../../docs/android-packaging.md)。该流程不会上传 Google Play。
+支持 Android 7.0 及以上版本。在仓库根目录运行 `./android-release apps/xjdfx --build --version 1.0.0+1` 可从远端 main 构建并验收签名 AAB。云构建读取仓库根目录的 `.fvmrc`，通过四项 `XJDFX_ANDROID_*` 仓库 Secrets 写入临时签名配置，产物保存在本地 `artifacts/android-release-*/`。详见 [Android 打包说明](../../docs/android-packaging.md)。该流程不会上传 Google Play。
 
 以下 APK 命令仅在没有 `android/key.properties` 时使用本机调试密钥。若旧安装的签名不同，卸载前请先在应用设置中导出备份。
 
@@ -36,7 +36,7 @@ fvm flutter devices
 fvm flutter run -d "$IOS_SIMULATOR_ID" -t lib/main.dart
 ```
 
-工程未指定签名团队。模拟器版仅用于 Apple Silicon Mac 的 iOS Simulator，不能在实体 iPhone 安装。独立模拟器构建可将 Flutter 3.47.7 加入 PATH 后运行 `tool/sim-build.sh <模拟器ID>`。请使用 ios/Runner.xcworkspace 打开 iOS 工程。
+工程未指定签名团队。模拟器版仅用于 Apple Silicon Mac 的 iOS Simulator，不能在实体 iPhone 安装。运行 `tool/sim-build.sh <模拟器ID>` 可通过 FVM 单独构建模拟器版。请使用 ios/Runner.xcworkspace 打开 iOS 工程。
 
 ## 使用
 1. 点「新建接机单」，选择设备类型并点选或填写故障。其他资料可稍后补录。设备里的编号栏可以扫码。
@@ -58,9 +58,9 @@ fvm flutter test --no-pub
 fvm flutter test integration_test/repair_test.dart -d "$TEST_DEVICE_ID"
 ```
 
-集成测试使用独立临时数据库和合成工单，正常应用首次进入为空。Android 录制请使用空闲的专用模拟器，先将匹配的 Flutter SDK 与 ADB 加入 PATH，运行 `python3 tool/check-android.py emulator-5554`。该命令会安装集成测试入口并更新工程中的截图和单据样例。测试结束后重新安装普通 APK。
+集成测试使用独立临时数据库和合成工单，正常应用首次进入为空。Android 录制请使用空闲的专用模拟器，先将 FVM 与 ADB 加入 PATH，运行 `python3 tool/check-android.py emulator-5554`。该命令会安装集成测试入口并更新工程中的截图和单据样例。测试结束后重新安装普通 APK。
 
-iOS 需要录制界面时，先把对应 Flutter SDK 加入 PATH，运行 `tool/sim-build.sh <模拟器ID> integration_test/repair_test.dart`，再用 `python3 tool/check-simulator.py <模拟器ID>`。仅在专用测试模拟器运行，该命令会安装测试入口并刷新本地证据。结束后用默认入口重新构建并安装应用。
+iOS 需要录制界面时，先运行 `tool/sim-build.sh <模拟器ID> integration_test/repair_test.dart`，再用 `python3 tool/check-simulator.py <模拟器ID>`。仅在专用测试模拟器运行，该命令会安装测试入口并刷新本地证据。结束后用默认入口重新构建并安装应用。
 
 ## 源码入口
 - lib/main.dart 和 lib/welcome.dart 管理系统偏好、应用锁、引导与启动。

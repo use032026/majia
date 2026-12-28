@@ -49,6 +49,6 @@ fvm flutter devices
 
 ## 测试与原型
 
-`flutter test` 会读取 `docs/release/evidence/hls/` 下的点播样片。从仓库克隆后，请保留清单和分片的相对路径。原生集成测试会安装测试应用并写入合成媒体，请单独使用空白测试模拟器。运行 `tools/native-ui/drive.sh` 前先执行 `mkdir -p docs/release/evidence/native-ui`。
+`fvm flutter test` 会读取 `docs/release/evidence/hls/` 下的点播样片。从仓库克隆后，请保留清单和分片的相对路径。`tools/check_simulator.sh` 和 `tools/check_enhanced.py` 通过 FVM 运行集成测试。原生集成测试会安装测试应用并写入合成媒体，请单独使用空白测试模拟器。运行 `tools/native-ui/drive.sh` 前先执行 `mkdir -p docs/release/evidence/native-ui`。
 
 [VTRFX 网页原型](VTRFX.html)演示首版交互。实际视频处理在 Flutter 应用中运行。

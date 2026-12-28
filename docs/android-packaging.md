@@ -2,6 +2,8 @@
 
 [`Android Package`](../.github/workflows/android-package.yml) 是所有已包含 Android 平台的 Flutter 马甲包共用的手动 GitHub Actions 工作流。它不使用 GitHub Environment，也不会上传 Google Play；运行结束后将 APK 或 AAB 作为 Actions Artifact 保留 30 天。
 
+本地和云端使用仓库根目录 [`.fvmrc`](../.fvmrc) 指定的 Flutter 3.47.7（Dart 3.13.5）。本地从应用目录运行 `fvm flutter pub get` 和 `fvm flutter build apk --debug`。Android 构建使用 JDK 17 或 21 以及各工程自带的 Gradle Wrapper。
+
 ## 签名 AAB 自动化
 
 从仓库根目录运行 [`./android-release`](../android-release)。省略版本时读取应用的 `pubspec.yaml`。用 `--version 1.0.0+1` 指定本次构建的版本和构建号，源码版本不变。所有命令都不会上传 Google Play。

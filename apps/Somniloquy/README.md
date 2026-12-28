@@ -15,13 +15,13 @@ Somniloquy 是一个离线优先、无账号的 Flutter 夜间声音笔记 MVP�
 ## 本地运行
 
 ```sh
-flutter pub get
-flutter run
+fvm flutter pub get
+fvm flutter run
 ```
 
 ## 质量状态
 
-- `flutter analyze`：通过
+- `fvm flutter analyze`：通过
 - 自动化测试：16 项通过
 - Android debug APK：构建通过
 - iOS release Archive：无签名构建通过

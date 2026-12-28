@@ -11,6 +11,25 @@ require_relative "lib/ios_release_apps"
 class EnvironmentIOSReleaseTest < Minitest::Test
   Release = MajiaCI::EnvironmentIOSRelease
 
+  def test_flutter_version_matches_local_and_cloud_builds
+    root = File.expand_path("../..", __dir__)
+    version = JSON.parse(File.read(File.join(root, ".fvmrc"))).fetch("flutter")
+    assert_equal version, Release::FLUTTER_VERSION
+
+    Dir.glob("apps/{*,*/*}/.fvmrc", base: root).each do |path|
+      assert_equal version, JSON.parse(File.read(File.join(root, path))).fetch("flutter"), path
+    end
+
+    %w[android-package langpack-mobile].each do |name|
+      workflow = YAML.load_file(File.join(root, ".github/workflows/#{name}.yml"))
+      workflow.fetch("jobs").each do |job, config|
+        setup = config.fetch("steps").find { |step| step["uses"]&.start_with?("subosito/flutter-action@") }
+        assert_equal ".fvmrc", setup&.dig("with", "flutter-version-file"), "#{name}/#{job}"
+        assert_nil setup.dig("with", "flutter-version"), "#{name}/#{job}"
+      end
+    end
+  end
+
   def test_two_component_versions_require_explicit_opt_in
     assert Release.valid_marketing_version?("1.0.0")
     assert Release.valid_marketing_version?("1.0.1")

@@ -77,7 +77,7 @@ def collect(base):
 
 print('Device',device,'evidence',out,flush=True)
 with (out/'test.log').open('w') as log:
-    runner=subprocess.Popen(['flutter','test','--no-pub',f'integration_test/{test_file}_test.dart','-d',device,'-r','expanded'],stdout=log,stderr=subprocess.STDOUT)
+    runner=subprocess.Popen(['fvm','flutter','test','--no-pub',f'integration_test/{test_file}_test.dart','-d',device,'-r','expanded'],stdout=log,stderr=subprocess.STDOUT)
     seeded=saved=away=returned=False
     while runner.poll() is None:
         if not seeded and flag('ready'):

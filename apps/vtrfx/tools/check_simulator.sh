@@ -32,6 +32,6 @@ xcrun simctl list devices | grep -F "FrameFerry-MVP ($SIM) (Booted)" >/dev/null
 ) &
 helper=$!
 trap 'kill "$helper" 2>/dev/null || true' EXIT
-flutter test --no-pub integration_test/flow_test.dart -d "$SIM" -r expanded | tee "$EV/sim-flow.log"
+fvm flutter test --no-pub integration_test/flow_test.dart -d "$SIM" -r expanded | tee "$EV/sim-flow.log"
 wait "$helper"
 trap - EXIT

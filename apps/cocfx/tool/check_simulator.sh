@@ -7,7 +7,7 @@ name="${2:?Evidence directory required}"
 folder="docs/release/evidence/$name"
 mkdir -p "$folder"
 out="$folder/run.log"
-flutter test --no-pub -d "$device" integration_test/rounds_test.dart -r expanded > "$out" 2>&1 &
+fvm flutter test --no-pub -d "$device" integration_test/rounds_test.dart -r expanded > "$out" 2>&1 &
 pid=$!
 data=''
 while kill -0 "$pid" 2>/dev/null; do

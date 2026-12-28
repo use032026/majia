@@ -6,24 +6,34 @@ class Surface extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.color,
+    this.withInk = false,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? color;
+  final bool withInk;
+  static const _radius = BorderRadius.all(Radius.circular(18));
 
   @override
   Widget build(BuildContext context) => Container(
     padding: padding,
     decoration: BoxDecoration(
       color: color ?? Theme.of(context).colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: _radius,
       border: Border.all(
         color: Theme.of(
           context,
         ).colorScheme.outlineVariant.withValues(alpha: 0.65),
       ),
     ),
-    child: child,
+    child: withInk
+        ? Material(
+            type: MaterialType.transparency,
+            borderRadius: _radius,
+            clipBehavior: Clip.antiAlias,
+            child: child,
+          )
+        : child,
   );
 }
 

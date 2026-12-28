@@ -16,7 +16,7 @@ fi
 
 cd "$APP_ROOT"
 ORG_GRADLE_PROJECT_isdfxLocalAcceptance=true \
-  flutter build apk --release --target-platform android-arm64
+  fvm flutter build apk --release --target-platform android-arm64
 BUILD_TOOLS="$(python3 - <<'PY'
 import os
 from pathlib import Path

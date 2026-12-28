@@ -25,16 +25,16 @@ Deynu 是一个离线优先、无账号的中英文 Flutter 日常反思应用�
 ## 本地运行
 
 ```sh
-flutter pub get
-flutter run
+fvm flutter pub get
+fvm flutter run
 ```
 
 ## 验证
 
 ```sh
-dart format --output=none --set-exit-if-changed lib test packages/stmini_flutter/lib
-flutter analyze
-flutter test
+fvm dart format --output=none --set-exit-if-changed lib test packages/stmini_flutter/lib
+fvm flutter analyze
+fvm flutter test
 ```
 
 完整可复现质量结果见 `docs/release/evidence/automation/20261010T155447+0800/QUALITY_GATE.md`。

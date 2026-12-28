@@ -109,9 +109,9 @@ App 配置只提供 Flutter asset 路径；STMini 不包含 s86 图片或业务�
 ## 本地验证命令
 
 ```bash
-flutter pub get
-flutter analyze
-flutter test
+fvm flutter pub get
+fvm flutter analyze
+fvm flutter test
 bash tool/test_native_session_bridge.sh
 (
   recovery_test_dir="$(mktemp -d "${TMPDIR:-/tmp}/tripdelta-web-recovery.XXXXXX")"
@@ -121,7 +121,7 @@ bash tool/test_native_session_bridge.sh
     test/native/web_process_recovery_test.swift -o "$recovery_test_dir/check" &&
     "$recovery_test_dir/check"
 )
-flutter build ios --release --no-codesign
+fvm flutter build ios --release --no-codesign
 # Android 本批不接入 STMini，不以 Android 构建作为本批 Web 验收项。
 ```
 

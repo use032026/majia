@@ -68,7 +68,7 @@ pbpaste | wc -c
 Flutter 应用必须已有 `android/` 目录。若尚未生成，在应用根目录执行：
 
 ```sh
-flutter create --platforms=android .
+fvm flutter create --platforms=android .
 ```
 
 设置唯一 Application ID，例如 `com.yourcompany.newapp`，并同步完成应用名、图标和版本号。新应用不得沿用其他马甲的包名或签名。

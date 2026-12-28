@@ -28,7 +28,7 @@ if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
 if adb("shell", "pm", "list", "packages", package).strip() and "--replace-test-install" not in sys.argv:
     raise SystemExit("Use an empty emulator or --replace-test-install for your previous test installation")
 
-command = ["flutter", "test", "--no-pub", "-d", device, "-r", "expanded",
+command = ["fvm", "flutter", "test", "--no-pub", "-d", device, "-r", "expanded",
            "integration_test/repair_test.dart"]
 captured = set()
 with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,

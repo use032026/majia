@@ -85,7 +85,7 @@ class IOSReleaseAppsTest < Minitest::Test
     trigger = workflow.fetch(true) { workflow.fetch("on") }
     assert_equal ["workflow_dispatch"], trigger.keys
     inputs = trigger.fetch("workflow_dispatch").fetch("inputs")
-    assert_equal "1.0.1", inputs.dig("marketing_version", "default")
+    assert_equal "1.0.3", inputs.dig("marketing_version", "default")
     assert_equal false, inputs.dig("upload_to_asc", "default")
     assert_equal "read", workflow.dig("permissions", "contents")
     job = workflow.dig("jobs", "upload")

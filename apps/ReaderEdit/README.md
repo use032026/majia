@@ -23,8 +23,8 @@ ReaderEdit is an offline-first Flutter workspace for writing, reading, and revis
 ## Run locally
 
 ```bash
-flutter pub get
-flutter run
+fvm flutter pub get
+fvm flutter run
 ```
 
 ## Launch and first run
@@ -54,11 +54,11 @@ only when opened; novel and revision data continue to stay on the device.
 ## Validation
 
 ```bash
-dart format --output=none --set-exit-if-changed lib test
-flutter analyze
-flutter test
-flutter build apk --debug
-flutter build ipa --release --no-codesign
+fvm dart format --output=none --set-exit-if-changed lib test
+fvm flutter analyze
+fvm flutter test
+fvm flutter build apk --debug
+fvm flutter build ipa --release --no-codesign
 ```
 
 The latest local quality gate passed formatting, analysis, 29 tests, an Android debug build, and an unsigned iOS archive. See [the evidence register](docs/release/EVIDENCE_REGISTER.md) for exact evidence boundaries.

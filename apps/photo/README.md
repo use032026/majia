@@ -8,7 +8,7 @@ Chinese and English. Static website and iOS legal drafts live in
 
 The iOS app supports iOS 15.0 and later.
 
-Run `flutter pub get`, `flutter analyze`, and `flutter test` from this directory
+Run `fvm flutter pub get`, `fvm flutter analyze`, and `fvm flutter test` from this directory
 for iOS. For Android, run these commands from `android_app/` and build there.
 
 ## Online privacy policy

@@ -15,13 +15,13 @@ The app has no account system, backend, analytics, advertising, or in-app purcha
 ## Development
 
 ```sh
-flutter pub get
-flutter run
-flutter analyze
-flutter test
+fvm flutter pub get
+fvm flutter run
+fvm flutter analyze
+fvm flutter test
 ```
 
-For iOS builds, use Flutter 3.47.7, Dart 3.13.5, and Xcode 27 or newer.
+Use Flutter 3.47.7 and Dart 3.13.5 for both platforms. iOS builds also require Xcode 27 or newer.
 
 ## Current evidence
 

@@ -388,4 +388,4 @@ packages:
     version: "1.1.0"
 sdks:
   dart: ">=3.11.0-0 <4.0.0"
-  flutter: ">=3.35.0"
+  flutter: ">=3.47.7"

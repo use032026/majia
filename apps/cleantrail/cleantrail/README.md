@@ -21,10 +21,10 @@ Offline-first tabular-data quality workbench built with Flutter. It imports CSV,
 ## Run and verify
 
 ```sh
-flutter pub get
-flutter run
-flutter analyze --no-pub
-flutter test --no-pub --reporter expanded
+fvm flutter pub get
+fvm flutter run
+fvm flutter analyze --no-pub
+fvm flutter test --no-pub --reporter expanded
 ```
 
 The built-in sample exercises every rule without needing an external file. Product, evidence, differentiation, functional-review, and App Store preflight documents live under `docs/`.
@@ -40,8 +40,8 @@ startup decision or saved mode switch.
 Run these commands from `apps/cleantrail/cleantrail` with Flutter 3.47.7.
 
 ```sh
-flutter run --debug -d <ios-device-id> --dart-define=ASTFX_H5_STARTUP=true
-flutter test --no-pub --dart-define=ASTFX_H5_STARTUP=true test/h5_startup_test.dart test/stmini_web_host_test.dart
+fvm flutter run --debug -d <ios-device-id> --dart-define=ASTFX_H5_STARTUP=true
+fvm flutter test --no-pub --dart-define=ASTFX_H5_STARTUP=true test/h5_startup_test.dart test/stmini_web_host_test.dart
 ```
 
 Rebuild without the define to return to B. The iOS app embeds the

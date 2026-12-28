@@ -653,7 +653,7 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
       onSuccess(response);
     } catch (e) {
       if (mounted) {
-        final failureTitle = await stLocalizedTextFromZhHans(
+        final failureTitle = stLocalizedTextFromZhHans(
           context,
           failureTitleZhHans,
         );

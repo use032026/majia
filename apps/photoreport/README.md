@@ -26,15 +26,15 @@
 ## 本地运行
 
 ```bash
-flutter pub get
-flutter run -d <iOS 或 Android 设备 ID>
+fvm flutter pub get
+fvm flutter run -d <iOS 或 Android 设备 ID>
 ```
 
 静态检查与模型测试：
 
 ```bash
-flutter analyze
-flutter test
+fvm flutter analyze
+fvm flutter test
 ```
 
 ## 数据与权限边界

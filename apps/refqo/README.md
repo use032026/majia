@@ -6,19 +6,19 @@ Refqo pools one exact supply SKU across several appliances. A 30/60/90-day plan 
 
 ## Run
 
-For iOS builds, use Flutter 3.47.7 / Dart 3.13.5 and Xcode 27 or newer. The iOS deployment target is 15.0. Android uses API 24 as its minimum and API 36 for compilation and targeting. `pubspec.lock` pins dependencies.
+Use Flutter 3.47.7 / Dart 3.13.5 for both platforms. iOS builds also require Xcode 27 or newer. The iOS deployment target is 15.0. Android uses API 24 as its minimum and API 36 for compilation and targeting. `pubspec.lock` pins dependencies.
 
 ```sh
-flutter pub get
-flutter run
-flutter test
-flutter analyze
+fvm flutter pub get
+fvm flutter run
+fvm flutter test
+fvm flutter analyze
 ```
 
 Device workflow and screenshots:
 
 ```sh
-REFQO_DEVICE=qa flutter drive --driver=test_driver/app.dart --target=integration_test/app_test.dart -d DEVICE_ID
+REFQO_DEVICE=qa fvm flutter drive --driver=test_driver/app.dart --target=integration_test/app_test.dart -d DEVICE_ID
 ```
 
 The runtime test **erases only this app's QA library** on its selected device and writes representative test data. Use a disposable simulator/emulator installation, not your real library. Screenshots appear in `docs/release/evidence/runtime/qa/`. Normal app builds contain no sample library.

@@ -23,7 +23,8 @@ Flutter 实现的本地优先装箱登记与定位应用。产品规格见
 
 ## 系统要求
 
-- iOS 构建使用 Flutter 3.47.7 / Dart 3.13.5 和 Xcode 27 或更新版本
+- Flutter 3.47.7 / Dart 3.13.5
+- iOS 构建使用 Xcode 27 或更新版本
 - iOS 15+
 - Android 7.0+（`minSdk = 24`）
 
@@ -45,18 +46,18 @@ iOS 和 Android 已统一使用生产标识。Android 在存在 `android/key.pro
 ## 本地运行
 
 ```bash
-flutter pub get
-flutter gen-l10n
-flutter run
+fvm flutter pub get
+fvm flutter gen-l10n
+fvm flutter run
 ```
 
 ## 验证
 
 ```bash
-flutter analyze
-flutter test
-flutter build ios --simulator --no-codesign
-flutter build apk --debug
+fvm flutter analyze
+fvm flutter test
+fvm flutter build ios --simulator --no-codesign
+fvm flutter build apk --debug
 ```
 
 构建和自动化测试不能替代真机相机、语音、照片选择、扫码、系统分享、打印、飞行模式及 Android 7.0 等目标设备验收。

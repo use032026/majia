@@ -528,7 +528,7 @@ class _TripEditorPageState extends ConsumerState<TripEditorPage> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: _stops.length,
-                      onReorder: _reorderStop,
+                      onReorderItem: _reorderStop,
                       itemBuilder: (context, index) {
                         final stop = _stops[index];
                         return _TripStopEditorRow(
@@ -754,7 +754,6 @@ class _TripEditorPageState extends ConsumerState<TripEditorPage> {
 
   void _reorderStop(int oldIndex, int newIndex) {
     setState(() {
-      if (newIndex > oldIndex) newIndex -= 1;
       final stop = _stops.removeAt(oldIndex);
       _stops.insert(newIndex, stop);
       _rebalanceStops();

@@ -39,7 +39,7 @@ Android 通过系统相机或图片选择器附图，通过系统文件选择器
 
 ### Android 正式签名云构建
 
-在仓库根目录执行 `./android-release apps/cocfx --build --version 1.0.0+1`，从远端 `main` 构建并验收 AAB。工作流按本项目的 `.fvmrc` 选择 Flutter，用四项 `COCFX_ANDROID_*` 仓库 Secrets 生成临时签名配置。验收通过后，AAB 和验证报告保存在本地 `artifacts/android-release-*/`，不会上传 Google Play。
+在仓库根目录执行 `./android-release apps/cocfx --build --version 1.0.0+1`，从远端 `main` 构建并验收 AAB。工作流按仓库根目录的 `.fvmrc` 选择 Flutter，用四项 `COCFX_ANDROID_*` 仓库 Secrets 生成临时签名配置。验收通过后，AAB 和验证报告保存在本地 `artifacts/android-release-*/`，不会上传 Google Play。
 
 本地缺少 `android/key.properties` 时，Release 构建使用调试密钥，仅供内部验证。详见 [Android 打包说明](../../docs/android-packaging.md)。
 
@@ -63,7 +63,7 @@ fvm flutter test integration_test/rounds_test.dart -d TEST_SIMULATOR_UDID
 fvm flutter test integration_test/volume_test.dart -d TEST_SIMULATOR_UDID
 ```
 
-将 `TEST_SIMULATOR_UDID` 替换为独立测试模拟器的标识。请使用无个人数据的模拟器，Flutter 测试运行器可能卸载同标识应用。测试入口使用隔离数据，不向正式入口注入样本。tool/check_simulator.sh 可在运行时保存画面和示例文件，需确保 PATH 中的 Flutter 版本正确。tool/brand.swift 可从源码生成原始图标。tool/launch 下的原生测试使用已安装的应用及本地 Xcode 测试目标，只适用于空白测试环境。
+将 `TEST_SIMULATOR_UDID` 替换为独立测试模拟器的标识。请使用无个人数据的模拟器，Flutter 测试运行器可能卸载同标识应用。测试入口使用隔离数据，不向正式入口注入样本。`tool/check_simulator.sh` 通过 FVM 运行测试并保存画面和示例文件。tool/brand.swift 可从源码生成原始图标。tool/launch 下的原生测试使用已安装的应用及本地 Xcode 测试目标，只适用于空白测试环境。
 
 ## 结构
 

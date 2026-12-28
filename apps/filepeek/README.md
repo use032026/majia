@@ -4,12 +4,12 @@ PTDFX 的原生文件工具支持 iOS 和 Android。首次进入文件工具会�
 
 ## 本地运行
 
-iOS 构建使用 Flutter 3.47.7、Dart 3.13.5 和 Xcode 27 或更新版本。原 FilePeek 工程曾在 Xcode 26.5 验证。Android 使用与发布工作流一致的 Flutter 3.35.7，以及 compile/target SDK 36。
+本地和云构建统一使用 Flutter 3.47.7、Dart 3.13.5。iOS 使用 Xcode 27 或更新版本，Android 使用 compile/target SDK 36。
 
 ```sh
-flutter pub get
-flutter test
-flutter run
+fvm flutter pub get
+fvm flutter test
+fvm flutter run
 ```
 
 核心逻辑位于 `lib/src/domain/filerecheck_document.dart`；系统文件选择与主动导出位于 `lib/src/data/file_gateway.dart`；启动与引导位于 `lib/src/presentation/intro.dart`，隐私说明及政策入口位于 `lib/src/presentation/privacy_note.dart`，文件工具界面位于 `lib/file_app.dart`。测试覆盖引导进度、格式边界、工作副本、错误与撤销、比较、分页及编辑草稿保护。
@@ -22,7 +22,7 @@ flutter run
 
 ## iOS 正式构建
 
-在干净的检出目录中，从 `apps/filepeek` 执行 `python3 tool/ios_release/prepare.py`，再进入 `tool/ios_release` 执行 `flutter pub get` 和 iOS 构建。这个工程独立锁定 Flutter 和 CocoaPods 依赖，只复制文件工具、iOS 工程及品牌素材。云构建会检查签名 IPA 的身份、版本、校验和、文件名及内容，全部通过后才允许上传。
+在干净的检出目录中，从 `apps/filepeek` 执行 `python3 tool/ios_release/prepare.py`，再进入 `tool/ios_release` 执行 `fvm flutter pub get` 和 iOS 构建。这个工程独立锁定 Flutter 和 CocoaPods 依赖，只复制文件工具、iOS 工程及品牌素材。云构建会检查签名 IPA 的身份、版本、校验和、文件名及内容，全部通过后才允许上传。
 
 ## Android 首页分流
 
@@ -39,7 +39,7 @@ Android 每次冷启动向 `https://fylto1.com/_zt/check-update` 发送 POST，J
 ```sh
 FYLTO_H5_DEV_DIR="$(python3 apps/filepeek/tool/h5_dev/prepare.py --platform android)"
 cd "$FYLTO_H5_DEV_DIR"
-flutter run --debug -t lib/h5_dev/main.dart --dart-define=FYLTO_H5_STARTUP=true
+fvm flutter run --debug -t lib/h5_dev/main.dart --dart-define=FYLTO_H5_STARTUP=true
 ```
 
 验收项包括首页就绪、测试账号登录和退出、子页返回、断网重试及后台恢复。

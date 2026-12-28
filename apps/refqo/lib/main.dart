@@ -1889,6 +1889,7 @@ class _RefqoAppState extends State<RefqoApp> with WidgetsBindingObserver {
       ),
       Surface(
         padding: EdgeInsets.zero,
+        withInk: true,
         child: Column(
           children: [
             settingRow(
@@ -1911,6 +1912,7 @@ class _RefqoAppState extends State<RefqoApp> with WidgetsBindingObserver {
       ),
       Surface(
         padding: EdgeInsets.zero,
+        withInk: true,
         child: Column(
           children: [
             settingRow(
@@ -2772,6 +2774,7 @@ class _SlotEditorState extends EditorState<SlotEditor> {
         ),
         Surface(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          withInk: true,
           child: CheckboxListTile(
             controlAffinity: ListTileControlAffinity.leading,
             contentPadding: const EdgeInsets.symmetric(horizontal: 6),

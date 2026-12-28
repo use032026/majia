@@ -44,8 +44,13 @@ final class SyncOrchestrator {
         accountState: previous.accountState,
         phase: SyncPhase.waitingRetry,
       );
-      return _store.status();
+    } else {
+      await _syncOnce(now, previous);
     }
+    return _store.status();
+  }
+
+  Future<void> _syncOnce(DateTime now, SyncRuntimeStatus previous) async {
     try {
       final account = await _gateway.accountStatus();
       if (account != SyncAccountState.available) {
@@ -57,7 +62,7 @@ final class SyncOrchestrator {
           nextRetryAt: now.add(_retryDelay(previous.failureCount + 1)),
           lastErrorCode: 'icloud-${account.name}',
         );
-        return _store.status();
+        return;
       }
       await _store.updateRuntime(
         accountState: account,
@@ -129,7 +134,6 @@ final class SyncOrchestrator {
           pulledRecordCount: pulledRecordCount,
         ),
       );
-      return _store.status();
     } on Object catch (error) {
       final count = previous.failureCount + 1;
       await _store.updateRuntime(
@@ -140,7 +144,6 @@ final class SyncOrchestrator {
         nextRetryAt: now.add(_retryDelay(count)),
         lastErrorCode: error is SyncFailure ? error.code : 'unknown',
       );
-      return _store.status();
     }
   }
 

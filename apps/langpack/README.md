@@ -16,8 +16,7 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| Flutter / Dart（iOS 构建） | 3.47.7 / 3.13.5 |
-| Flutter / Dart（Android CI） | 3.35.7 / 3.9.2 |
+| Flutter / Dart（本地、Android 和 iOS CI） | 3.47.7 / 3.13.5 |
 | 中英文显示名 | `TRAFX` |
 | Dart 包名 | `langpack` |
 | iOS Bundle ID | `com.trafx.lite` |
@@ -31,23 +30,23 @@
 在本目录运行：
 
 ```sh
-flutter pub get
-flutter analyze
-flutter test
-flutter devices
-flutter run -d <设备标识>
+fvm flutter pub get
+fvm flutter analyze
+fvm flutter test
+fvm flutter devices
+fvm flutter run -d <设备标识>
 ```
 
 Android 调试包与无签名 iOS 模拟器构建：
 
 ```sh
-flutter build apk --debug
-flutter build ios --simulator --debug --no-codesign
+fvm flutter build apk --debug
+fvm flutter build ios --simulator --debug --no-codesign
 ```
 
 iOS 构建需要 macOS、Xcode 27 或更新版本以及 CocoaPods。首次解析依赖后，可在 `ios/` 执行 `pod install`，再打开 `ios/Runner.xcworkspace`。Android 使用标准 Flutter / Android SDK 工具链；本目录不包含本机 SDK 路径或生成的 Gradle Wrapper 文件。
 
-普通 `flutter test` 使用模拟响应。`test/live_smoke_test.dart` 中的真实服务测试默认关闭，只有明确传入 `RUN_LIVE_TRANSLATION` 或 `RUN_PUBLIC_PROXY_TEST` 才可能请求真实接口并消耗额度；其默认输出目录为本应用内忽略的 `artifacts/flutter-live/`。本次源码复制不代表构建、设备运行或真实服务验收已完成，验证结果以本次交付记录及对应 CI 运行结果为准。
+普通 `fvm flutter test` 使用模拟响应。`test/live_smoke_test.dart` 中的真实服务测试默认关闭，只有明确传入 `RUN_LIVE_TRANSLATION` 或 `RUN_PUBLIC_PROXY_TEST` 才可能请求真实接口并消耗额度；其默认输出目录为本应用内忽略的 `artifacts/flutter-live/`。本次源码复制不代表构建、设备运行或真实服务验收已完成，验证结果以本次交付记录及对应 CI 运行结果为准。
 
 ## 翻译服务与本地数据
 

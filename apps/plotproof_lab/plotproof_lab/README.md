@@ -31,10 +31,10 @@ The iOS app supports iOS 15.0 and later.
 ## Run and test
 
 ```bash
-flutter pub get
-flutter analyze
-flutter test
-flutter run
+fvm flutter pub get
+fvm flutter analyze
+fvm flutter test
+fvm flutter run
 ```
 
 Product and release evidence is under `docs/product/` and `docs/release/`.

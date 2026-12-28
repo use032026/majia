@@ -163,10 +163,8 @@ class _WatchlistEditPageState extends ConsumerState<WatchlistEditPage> {
     });
   }
 
-  /// ReorderableListView.onReorder
   void _onReorder(int oldIndex, int newIndex) {
     setState(() {
-      if (newIndex > oldIndex) newIndex--;
       final item = _items.removeAt(oldIndex);
       _items.insert(newIndex, item);
     });
@@ -317,7 +315,7 @@ class _WatchlistEditPageState extends ConsumerState<WatchlistEditPage> {
     return ReorderableListView.builder(
       itemCount: _items.length,
       buildDefaultDragHandles: false,
-      onReorder: _onReorder,
+      onReorderItem: _onReorder,
       proxyDecorator: (child, _, __) => Material(
         color: context.adaptiveCard,
         elevation: 6,

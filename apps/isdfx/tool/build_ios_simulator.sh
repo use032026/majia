@@ -9,7 +9,7 @@ DERIVED_PATH="$APP_ROOT/.codex-build/ios-simulator-$BUILD_STAMP"
 DESTINATION="${1:-generic/platform=iOS Simulator}"
 
 cd "$APP_ROOT"
-flutter build ios --simulator --debug --config-only --no-codesign
+fvm flutter build ios --simulator --debug --config-only --no-codesign
 xcodebuild \
   -workspace "$APP_ROOT/ios/Runner.xcworkspace" \
   -scheme Runner \

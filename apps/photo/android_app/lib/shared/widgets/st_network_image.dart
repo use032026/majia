@@ -207,7 +207,7 @@ class STNetworkImageDiskCache {
       if (bytes.isEmpty) {
         throw const FormatException('Network image response is empty');
       }
-      return writeBytes(url, bytes);
+      return await writeBytes(url, bytes);
     } finally {
       client.close(force: true);
     }

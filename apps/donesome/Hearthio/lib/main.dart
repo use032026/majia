@@ -12,6 +12,7 @@ import 'package:flutter/cupertino.dart'
         CupertinoThemeData,
         showCupertinoModalPopup;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:image_picker/image_picker.dart';
@@ -2690,7 +2691,7 @@ class Dashboard extends StatelessWidget {
 
     return CustomScrollView(
       key: const PageStorageKey('dashboard-scroll'),
-      cacheExtent: 0,
+      scrollCacheExtent: const ScrollCacheExtent.pixels(0),
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
@@ -7657,38 +7658,44 @@ class _EditorPageState extends State<EditorPage> {
         else
           BreezeSurface(
             padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (var index = 0; index < matches.length; index++) ...[
-                  if (index > 0)
-                    Divider(height: 1, color: context.palette.divider),
-                  ListTile(
-                    key: ValueKey(
-                      'search-item-${matches[index].category.name}-${matches[index].item.name}',
-                    ),
-                    leading: Icon(
-                      matches[index].item.icon ?? matches[index].category.icon,
-                      color: context.palette.primary,
-                    ),
-                    title: Text(
-                      context.l10n.itemPresetLabel(matches[index].item.name),
-                    ),
-                    subtitle: Text(
-                      context.l10n.itemCategoryLabel(
-                        matches[index].category.name,
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(22),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (var index = 0; index < matches.length; index++) ...[
+                    if (index > 0)
+                      Divider(height: 1, color: context.palette.divider),
+                    ListTile(
+                      key: ValueKey(
+                        'search-item-${matches[index].category.name}-${matches[index].item.name}',
+                      ),
+                      leading: Icon(
+                        matches[index].item.icon ??
+                            matches[index].category.icon,
+                        color: context.palette.primary,
+                      ),
+                      title: Text(
+                        context.l10n.itemPresetLabel(matches[index].item.name),
+                      ),
+                      subtitle: Text(
+                        context.l10n.itemCategoryLabel(
+                          matches[index].category.name,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 14,
+                      ),
+                      onTap: () => _selectPreset(
+                        matches[index].category,
+                        matches[index].item,
                       ),
                     ),
-                    trailing: const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 14,
-                    ),
-                    onTap: () => _selectPreset(
-                      matches[index].category,
-                      matches[index].item,
-                    ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
       ],

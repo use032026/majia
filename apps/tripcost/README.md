@@ -5,10 +5,10 @@ TripCost 是旅行真实消费成本助手。Flutter 主应用支持 iOS 15+ 与
 ## 本地启动
 
 ```bash
-flutter pub get
-flutter gen-l10n
-flutter test
-flutter run -d <ios-simulator-id>
+fvm flutter pub get
+fvm flutter gen-l10n
+fvm flutter test
+fvm flutter run -d <ios-simulator-id>
 ```
 
 Android 使用正式包名 `com.tripcost.lite`。云端 APK/AAB 由仓库根目录的 `Android Package` 工作流生成；没有 `TRIPCOST_ANDROID_*` 正式签名 Secrets 时，只能以 `sign_release=false` 生成内部验证包。
@@ -18,7 +18,7 @@ iOS 本地 Xcode 16.2 构建将 `connectivity_plus` 固定在 6.1.x；7.3.x 的 
 环境参数通过 `--dart-define` 注入：
 
 ```bash
-flutter run \
+fvm flutter run \
   --dart-define=APP_FLAVOR=development \
   --dart-define=API_BASE_URL=https://api.frankfurter.dev
 ```
@@ -28,7 +28,7 @@ flutter run \
 在 `apps/tripcost` 下使用 Flutter 3.47.7。iOS 主工程通过 CocoaPods 集成 STMini，A、B 面共用 `lib/main.dart`。默认启动原生 TripCost（B 面）。仅 iOS Debug 构建显式传入 `TRIPCOST_H5_STARTUP=true` 时启动富腾 H5（A 面）。Profile、Release 和其他平台始终启动 B 面。当前启动选择由本地构建参数控制。
 
 ```bash
-flutter run --debug -d <ios-simulator-id> --dart-define=TRIPCOST_H5_STARTUP=true
+fvm flutter run --debug -d <ios-simulator-id> --dart-define=TRIPCOST_H5_STARTUP=true
 ```
 
 支付宝、身份认证和银行卡由富腾主站打开同源子页，由父页面提供 V2 会话与语言。返回时关闭独立的子页容器，让“我的”页面保持原有位置。
@@ -40,12 +40,14 @@ flutter run --debug -d <ios-simulator-id> --dart-define=TRIPCOST_H5_STARTUP=true
 在主工程执行以下回归测试，WebKit 消息对象回收用例需要 Node.js。
 
 ```bash
-flutter test test/stmini_web_host_test.dart
+fvm flutter test test/stmini_web_host_test.dart
 ```
 
 主工程 Debug 包使用正式标识 `com.tripcost.lite`。需要与正式包共存时，可运行 `python3 tool/h5_dev/prepare.py`，在输出目录中使用相同命令。独立开发包 **TripCost H5 Dev** 使用 `com.tripcost.lite.h5dev` 和独立数据容器，关闭了 iCloud 和 Widget 数据共享。
 
 ## 生成 Pigeon 契约
+
+脚本通过 FVM 调用仓库指定的 Flutter SDK 自带的 Dart。
 
 ```bash
 ./tool/generate_pigeon.sh
@@ -65,11 +67,11 @@ flutter test test/stmini_web_host_test.dart
 ## 生成数据库代码与 schema
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
-dart run drift_dev schema dump \
+fvm dart run build_runner build --delete-conflicting-outputs
+fvm dart run drift_dev schema dump \
   lib/core/storage/database/app_database.dart \
   drift_schemas/
-dart run drift_dev schema generate \
+fvm dart run drift_dev schema generate \
   drift_schemas/ \
   test/generated_migrations/
 ```
@@ -82,7 +84,7 @@ dart run drift_dev schema generate \
 
 ```bash
 RUN_FRANKFURTER_SMOKE=1 \
-  flutter test test/core/rates/data/frankfurter_live_smoke_test.dart
+  fvm flutter test test/core/rates/data/frankfurter_live_smoke_test.dart
 ```
 
 连接类型只用于执行“仅 Wi-Fi”策略，不能证明互联网一定可用；实际请求仍通过超时、错误映射、缓存回退和指数退避处理失败。

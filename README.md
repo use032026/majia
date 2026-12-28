@@ -114,7 +114,7 @@ Apple 自 2027 年 4 月起要求新上传的 iOS / iPadOS 应用使用 27 或�
 
 ## 其他自动化
 
-- [`LangPack Mobile`](.github/workflows/langpack-mobile.yml) 为 `apps/langpack/` 提供静态检查、模拟服务测试、Android Debug APK 和无签名 iOS 模拟器构建。仅处理 TRAFX 的变更，不使用生产签名、不上传 ASC。正式打包使用独立的 [`LangPack iOS Release`](.github/workflows/langpack-ios-release.yml) 和通用 Android 入口；签名配置及运行步骤见 [`apps/langpack/README.md`](apps/langpack/README.md#正式打包接入)。
+- [`LangPack Mobile`](.github/workflows/langpack-mobile.yml) 为 `apps/langpack/` 提供静态检查、模拟服务测试、Android Debug APK 和无签名 iOS 模拟器构建。在 TRAFX、根目录 `.fvmrc` 或工作流本身变更时运行，不使用生产签名、不上传 ASC。正式打包使用独立的 [`LangPack iOS Release`](.github/workflows/langpack-ios-release.yml) 和通用 Android 入口；签名配置及运行步骤见 [`apps/langpack/README.md`](apps/langpack/README.md#正式打包接入)。
 - 使用 [`./android-release`](docs/android-packaging.md#签名-aab-自动化) 检查应用、首次接入签名、云构建及验收。运行 `./android-release langpack` 只读检查，已接入应用加 `--build` 直接构建签名 AAB。
 - [`Android Package`](.github/workflows/android-package.yml) 是多个 Android Flutter 工程共用的手动打包入口，包含 TRAFX（`app=langpack`，独立 `LANGPACK_ANDROID_*` 凭据）。该工作流不使用 GitHub Environment，按应用前缀读取 Repository Secrets 中的独立签名凭据，并保留 APK/AAB Artifact。打包入口见 [`docs/android-packaging.md`](docs/android-packaging.md)，已有/新建马甲的完整接入指南见 [`docs/android-majia-configuration.md`](docs/android-majia-configuration.md)。
 - [`ASC Submit Review`](.github/workflows/asc-submit-review.yml) 使用与构建发布流程相同的仓库内提交脚本，可独立提交现有版本；结果会写入 Job Summary 并保留 30 天 JSON 证据。已提交版本会作为幂等 no-op 返回。
@@ -125,14 +125,16 @@ Apple 自 2027 年 4 月起要求新上传的 iOS / iPadOS 应用使用 27 或�
 
 ## 本地开发
 
-本地 iOS 构建使用 Flutter 3.47.7（Dart 3.13.5）、Xcode 27 或更新版本和 CocoaPods。仓库根目录的 `.fvmrc` 为各应用指定 Flutter 版本，使用 FVM 时可在应用目录运行 `fvm flutter`。归档前可用 `xcrun --sdk iphoneos --show-sdk-version` 核对当前 Xcode 的 SDK 版本。上传前在应用归档的 `Info.plist` 核对 `DTSDKName`（`iphoneos27.0` 或更新版本）和 `MinimumOSVersion`（`15.0` 或更新版本）。
+本地开发、Android 和 iOS 云构建统一使用 Flutter 3.47.7（Dart 3.13.5）。根目录的 [`.fvmrc`](.fvmrc) 指定默认版本。Android Package 和 LangPack Mobile 直接读取该文件。应用自己的 `.fvmrc` 及 iOS 签名构建配置应与它保持一致，升级 iOS 构建工具时还需核对对应的 ARM64 SDK 校验和。
 
-进入上表中的 Flutter 工程目录后，通常使用：
+iOS 构建还需要 Xcode 27 或更新版本和 CocoaPods。归档前可用 `xcrun --sdk iphoneos --show-sdk-version` 核对当前 Xcode 的 SDK 版本。上传前在应用归档的 `Info.plist` 核对 `DTSDKName`（`iphoneos27.0` 或更新版本）和 `MinimumOSVersion`（`15.0` 或更新版本）。
+
+首次使用请在仓库根目录运行 `fvm install`，再进入上表中的 Flutter 工程目录执行以下命令。通过 FVM 调用可避免系统中其他版本的 Flutter 改写依赖锁文件。
 
 ```sh
-flutter pub get
-flutter analyze
-flutter test
+fvm flutter pub get
+fvm flutter analyze
+fvm flutter test
 ```
 
 部分应用还需要代码生成、特定 `--dart-define` 或额外平台验证，请先阅读该应用自己的 README。自动化测试、模拟器和无签名构建均不能替代真机权限、系统分享/打印、通知、网络异常或商店审核验证。
