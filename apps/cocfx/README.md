@@ -8,7 +8,7 @@
 
 ## 运行应用
 
-版本为 1.0.0（1），iOS Bundle ID 与 Android 应用标识均为 `com.cocfx.lite`。iOS 工程支持模拟器，尚未指定发行团队，真机运行前需在 Xcode 中配置签名。
+版本为 1.0.0（1），iOS Bundle ID 与 Android 应用标识均为 `com.cocfx.lite`。iOS 工程支持模拟器，本地真机调试前需在 Xcode 中配置开发签名。云端发行签名由 GitHub Environment 单独管理。
 
 使用 Flutter 3.47.7、Dart 3.13.5、Xcode 27.2、CocoaPods 1.17.0。在 `apps/cocfx/` 中执行以下命令，将 `SIMULATOR_UDID` 替换为目标模拟器的标识。iOS 原生工程入口为 `ios/Runner.xcworkspace`。
 
@@ -17,6 +17,12 @@ fvm flutter pub get
 fvm flutter devices
 fvm flutter run -d SIMULATOR_UDID
 ```
+
+### iOS 正式签名云构建
+
+在仓库根目录执行 `./ios-release apps/cocfx --build --version 1.0.0+1`，由 [CoCFX iOS Release](../../.github/workflows/cocfx-ios-release.yml) 从 `main` 构建签名 IPA。工作流使用 `cocfx-production` 环境和共享的 `Runner` 方案。
+
+上传 App Store Connect 时，请指定未占用的版本和构建号，追加 `--upload`，并按[签名与验收说明](../../docs/ios-packaging.md)提供本机签名资料。上传不会提交审核。IPA、符号文件和验收报告保存在本应用的 `artifacts/ios-release-*/`。
 
 ### Android 本地调试
 
