@@ -194,7 +194,8 @@ module MajiaCI
                       else
                         ["待核实", "—"]
                       end
-      commit = git("log", "-1", "--format=%h %s", revision, "--", "#{app_path}/lib", "#{app_path}/ios/Runner",
+      # Git's default abbreviation length depends on the local object count.
+      commit = git("log", "-1", "--abbrev=8", "--format=%h %s", revision, "--", "#{app_path}/lib", "#{app_path}/ios/Runner",
                    "#{app_path}/android/app/src/main", "#{app_path}/pubspec.yaml").strip
       commit = commit.empty? ? "待核实" : commit.gsub("|", "\\|")
       @details << "| #{name} | #{latest} | #{count} | #{commit} |\n"
