@@ -100,6 +100,58 @@ void main() {
       expect(blocks[2].type, 'list');
       expect(blocks.last.type, 'table-cell');
     });
+    test('正文竖线保留，表格按分隔行识别且支持转义竖线', () {
+      final blocks = documents.splitText(
+        '选项 A | B\n请任选其一\n\n'
+        '名称 | 内容\n:--- | ---:\n| 选择 | 是 \\| 否 |\n\n'
+        '保留 A | B',
+        mode: 'markdown',
+      );
+      expect(blocks.map((block) => block.text), [
+        '选项 A | B\n请任选其一',
+        '名称',
+        '内容',
+        '选择',
+        '是 | 否',
+        '保留 A | B',
+      ]);
+      expect(blocks.first.type, 'paragraph');
+      expect(blocks[4].type, 'table-cell');
+      expect(blocks.last.type, 'paragraph');
+    });
+    test('表格短行后继续按单元格拆分，引用另起正文', () {
+      final blocks = documents.splitText(
+        '甲 | 乙\n--- | ---\n仅有首列\n左 | 右\n> 引用 A | B',
+        mode: 'md',
+      );
+      expect(blocks.map((block) => block.text), [
+        '甲',
+        '乙',
+        '仅有首列',
+        '左',
+        '右',
+        '引用 A | B',
+      ]);
+      expect(
+        blocks.take(5).map((block) => block.type),
+        everyElement('table-cell'),
+      );
+      expect(blocks.last.type, 'paragraph');
+    });
+    test('同一行闭合的三反引号保留为行内代码，不丢失后续正文', () {
+      final blocks = documents.splitText(
+        '```foo``` 示例\n\n下段正文\n\n```dart\n略过代码\n```\n结尾',
+        mode: 'md',
+      );
+      expect(blocks.map((block) => block.text), ['```foo``` 示例', '下段正文', '结尾']);
+    });
+    test('代码围栏需同类、足够长且行尾无正文才能结束', () {
+      final blocks = documents.splitText(
+        '开头\n````md\n```\n示例一\n````dart\n示例二\n~~~~\n示例三\n`````  \n结尾',
+        mode: 'md',
+      );
+      expect(blocks.map((block) => block.text), ['开头', '结尾']);
+    });
     test('支持 UTF-16 BOM 和 UTF-8 BOM', () {
       final units = '中文'.codeUnits;
       final bytes = Uint8List.fromList([

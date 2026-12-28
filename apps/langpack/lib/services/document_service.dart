@@ -112,7 +112,11 @@ class DocumentService {
 
   List<DocumentBlock> _markdown(String text) {
     final result = <DocumentBlock>[];
+    final lines = text.split('\n');
+    final fencePattern = RegExp(r'^\s{0,3}(`{3,}|~{3,})');
+    final dividerCell = RegExp(r'^:?-+:?$');
     var pending = <String>[];
+    var inTable = false;
     String? fence;
     void flush() {
       if (pending.isNotEmpty) {
@@ -121,22 +125,41 @@ class DocumentService {
       }
     }
 
-    for (final line in text.split('\n')) {
-      final mark = RegExp(r'^\s{0,3}(`{3,}|~{3,})').firstMatch(line);
-      if (mark != null) {
-        flush();
-        final kind = mark.group(1)![0];
-        if (fence == null) {
-          fence = kind;
-        } else if (fence == kind) {
+    bool isTableHeader(int index) {
+      if (index + 1 >= lines.length || !lines[index + 1].contains('|')) {
+        return false;
+      }
+      var columns = 0;
+      for (final cell in _markdownCells(lines[index + 1])) {
+        if (!dividerCell.hasMatch(cell)) return false;
+        columns++;
+      }
+      return columns > 0 && columns == _markdownCells(lines[index]).length;
+    }
+
+    for (var index = 0; index < lines.length; index++) {
+      final line = lines[index];
+      final mark = fencePattern.firstMatch(line);
+      if (fence != null) {
+        if (mark != null &&
+            mark.group(1)!.startsWith(fence) &&
+            line.substring(mark.end).trim().isEmpty) {
           fence = null;
         }
         continue;
       }
-      if (fence != null) continue;
+      // A backtick fence cannot contain another backtick in its info string.
+      if (mark != null &&
+          (mark.group(1)!.startsWith('~') || !line.contains('`', mark.end))) {
+        flush();
+        inTable = false;
+        fence = mark.group(1);
+        continue;
+      }
       if (line.trim().isEmpty ||
           RegExp(r'^\s{0,3}(?:[-*_]\s*){3,}$').hasMatch(line)) {
         flush();
+        inTable = false;
         continue;
       }
       final heading = RegExp(
@@ -145,33 +168,48 @@ class DocumentService {
       final item = RegExp(r'^\s*(?:[-+*]|\d+[.)])\s+(.+)$').firstMatch(line);
       if (heading != null || item != null) {
         flush();
+        inTable = false;
         result.add(
           DocumentBlock(
             (heading ?? item)!.group(1)!,
             type: heading != null ? 'heading' : 'list',
           ),
         );
-      } else if (RegExp(
-        r'^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$',
-      ).hasMatch(line)) {
+      } else if (!line.trimLeft().startsWith('>') &&
+          (inTable || (line.contains('|') && isTableHeader(index)))) {
+        // A short body row may consist of only the first cell, with no pipe.
         flush();
-      } else if (line.contains('|')) {
-        flush();
-        result.addAll(
-          line
-              .replaceAll(RegExp(r'^\s*\||\|\s*$'), '')
-              .split('|')
-              .map((cell) => cell.trim())
-              .where((cell) => cell.isNotEmpty)
-              .map((cell) => DocumentBlock(cell, type: 'table-cell')),
-        );
+        if (!inTable) index++; // Skip the divider after the header.
+        inTable = true;
+        for (final cell in _markdownCells(line)) {
+          if (cell.isEmpty) continue;
+          result.add(DocumentBlock(cell, type: 'table-cell'));
+          if (result.length > maxBlocks) _checkBlocks(result);
+        }
       } else {
+        inTable = false;
         pending.add(line.replaceFirst(RegExp(r'^\s*>\s?'), ''));
       }
       if (result.length > maxBlocks) _checkBlocks(result);
     }
     flush();
     return result;
+  }
+
+  Iterable<String> _markdownCells(String line) sync* {
+    final text = line.trim();
+    var start = text.startsWith('|') ? 1 : 0;
+    for (var i = start; i < text.length; i++) {
+      if (text[i] == '\\') {
+        i++; // Escaped pipes belong to the cell.
+      } else if (text[i] == '|') {
+        yield text.substring(start, i).trim().replaceAll(r'\|', '|');
+        start = i + 1;
+      }
+    }
+    if (start < text.length) {
+      yield text.substring(start).trim().replaceAll(r'\|', '|');
+    }
   }
 
   /// Only reads word/document.xml. Checking central-directory metadata before
