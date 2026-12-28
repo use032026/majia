@@ -23,8 +23,8 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
   late final TextEditingController _bodyController;
   late final TextEditingController _questionController;
   late EntryMood _mood;
-  late int _revisitDays;
-  bool _revisitChanged = false;
+  // A null interval keeps an existing schedule, including overdue revisits.
+  int? _revisitDays;
   bool _reopenClosedThread = false;
 
   @override
@@ -37,17 +37,7 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
       text: entry?.futureQuestion ?? '',
     );
     _mood = entry?.mood ?? EntryMood.calm;
-    _revisitDays = _initialRevisitDays(entry);
-  }
-
-  int _initialRevisitDays(DiaryEntry? entry) {
-    final revisit = entry?.revisitAt;
-    if (revisit == null) return 7;
-    final days = revisit.difference(DateTime.now()).inDays;
-    return _revisitDayOptions.firstWhere(
-      (option) => days <= option,
-      orElse: () => _revisitDayOptions.last,
-    );
+    if (entry?.revisitAt == null) _revisitDays = 7;
   }
 
   Future<void> _pickRevisitDays() async {
@@ -65,10 +55,7 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     if (!mounted || selectedDays == null || selectedDays == _revisitDays) {
       return;
     }
-    setState(() {
-      _revisitDays = selectedDays;
-      _revisitChanged = true;
-    });
+    setState(() => _revisitDays = selectedDays);
   }
 
   @override
@@ -88,11 +75,12 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
         existing?.isClosed == true && existing!.futureQuestion.isNotEmpty;
     final shouldSchedule =
         hasQuestion && (!editingClosedThread || _reopenClosedThread);
+    final days = _revisitDays;
     final revisitAt = !shouldSchedule
         ? null
-        : existing?.revisitAt != null && !_revisitChanged
-        ? existing!.revisitAt
-        : DateTime.now().add(Duration(days: _revisitDays));
+        : days == null
+        ? existing?.revisitAt
+        : DateTime.now().add(Duration(days: days));
     final succeeded = existing == null
         ? await widget.controller.createEntry(
                 title: _titleController.text,
@@ -125,6 +113,12 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     final text = AppText.of(context);
     final editing = widget.entry != null;
     final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final days = _revisitDays;
+    final revisitLabel = days == null
+        ? MaterialLocalizations.of(
+            context,
+          ).formatShortDate(widget.entry!.revisitAt!)
+        : text.revisitAfter(days);
     return Scaffold(
       appBar: AppBar(
         title: Text(editing ? text.editEntry : text.newEntry),
@@ -225,8 +219,7 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
               const SizedBox(height: 10),
               Semantics(
                 button: true,
-                label:
-                    '${text.revisitDate}: ${text.revisitAfter(_revisitDays)}',
+                label: '${text.revisitDate}: $revisitLabel',
                 child: ExcludeSemantics(
                   child: InkWell(
                     key: const ValueKey<String>('revisit_dropdown'),
@@ -239,7 +232,7 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
                           Icons.keyboard_arrow_down_rounded,
                         ),
                       ),
-                      child: Text(text.revisitAfter(_revisitDays)),
+                      child: Text(revisitLabel),
                     ),
                   ),
                 ),
@@ -286,7 +279,7 @@ class _RevisitPickerSheet extends StatelessWidget {
   });
 
   final List<int> options;
-  final int selectedDays;
+  final int? selectedDays;
 
   @override
   Widget build(BuildContext context) {

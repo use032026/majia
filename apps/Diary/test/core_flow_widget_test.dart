@@ -510,6 +510,50 @@ void main() {
     expect(controller.entryById(entry.id)!.isDue(DateTime.now()), isTrue);
   });
 
+  testWidgets(
+    'an overdue thread can be moved directly to three days from now',
+    (tester) async {
+      final dueDate = DateTime.now().subtract(const Duration(days: 2));
+      final entry = sampleEntry(revisitAt: dueDate);
+      final controller = await pumpDiary(
+        tester,
+        initial: DiarySnapshot(localeCode: 'zh', entries: <DiaryEntry>[entry]),
+      );
+      await tester.tap(find.text(entry.title).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(const ValueKey<String>('entry_editor_scroll')),
+        const Offset(0, -700),
+      );
+      await tester.pumpAndSettle();
+
+      final dropdown = find.byKey(const ValueKey<String>('revisit_dropdown'));
+      final original = MaterialLocalizations.of(
+        tester.element(dropdown),
+      ).formatShortDate(dueDate);
+      expect(
+        find.descendant(of: dropdown, matching: find.text(original)),
+        findsOne,
+      );
+      await tester.tap(dropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('revisit_option_3')));
+      await tester.pumpAndSettle();
+      expect(find.text('3 天后'), findsOneWidget);
+
+      const interval = Duration(days: 3);
+      final earliest = DateTime.now().add(interval);
+      await tester.tap(find.byKey(const ValueKey<String>('save_entry')));
+      await tester.pumpAndSettle();
+      final scheduled = controller.entryById(entry.id)!.revisitAt!;
+      expect(scheduled.isBefore(earliest), isFalse);
+      expect(scheduled.isAfter(DateTime.now().add(interval)), isFalse);
+      expect(controller.dueEntries(), isEmpty);
+    },
+  );
+
   testWidgets('archive search finds text from a later echo', (tester) async {
     final echo = DiaryEcho(
       id: 'echo-1',
