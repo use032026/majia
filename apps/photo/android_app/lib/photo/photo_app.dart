@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_settings.dart';
 import 'launch_experience.dart';
+import 'photo_crop.dart';
 
 class JufuApp extends StatelessWidget {
   const JufuApp({
@@ -107,7 +108,10 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
   bool _hasPreparedWatermark = false;
 
   double get _ratio => _crop.ratio ?? _sourceRatio;
-  double get _toolCardHeight => 270;
+  PhotoCrop get _cropGeometry =>
+      PhotoCrop(sourceRatio: _sourceRatio, cropRatio: _ratio, zoom: _cropZoom);
+  double get _toolCardHeight =>
+      (MediaQuery.sizeOf(context).height * .36).clamp(180.0, 270.0);
 
   @override
   void dispose() {
@@ -138,6 +142,7 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
     setState(() {
       _photo = file;
       _sourceRatio = image.width / image.height;
+      _cropOffset = _cropGeometry.clampOffset(_cropOffset);
     });
     image.dispose();
     codec.dispose();
@@ -224,36 +229,51 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
 
   Widget _editorLayout() {
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-          child: _header(),
-        ),
-        const SizedBox(height: 12),
-        if (keyboardOpen)
-          const SizedBox(height: 0)
-        else
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+      child: Column(
+        children: [
+          if (!keyboardOpen) ...[_header(), const SizedBox(height: 12)],
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _preview(),
+            key: const ValueKey('editor.workspace'),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final wide = box.maxWidth >= 480 && box.maxHeight < 450;
+                return Flex(
+                  direction: wide ? Axis.horizontal : Axis.vertical,
+                  children: [
+                    if (!keyboardOpen) ...[
+                      Expanded(child: _preview()),
+                      const SizedBox(width: 12, height: 12),
+                    ],
+                    // Keep the same PageView and focused watermark field when
+                    // the keyboard takes over the preview's space.
+                    ConstrainedBox(
+                      key: const ValueKey('editor.tools'),
+                      constraints: BoxConstraints(
+                        maxWidth: wide && !keyboardOpen
+                            ? box.maxWidth * .52
+                            : box.maxWidth,
+                        maxHeight: wide || keyboardOpen
+                            ? box.maxHeight
+                            : box.maxHeight * .65,
+                      ),
+                      child: _controls(),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: _controls(),
-        ),
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: _saveButton(),
-        ),
-        const SizedBox(height: 20),
-      ],
+          if (!keyboardOpen) ...[const SizedBox(height: 12), _saveButton()],
+        ],
+      ),
     );
   }
+
+  bool get _compactHeader =>
+      MediaQuery.sizeOf(context).shortestSide <
+      MediaQuery.textScalerOf(context).scale(440);
 
   Widget _header() => Row(
     children: [
@@ -264,13 +284,18 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  context.l('Jufu'),
-                  style: const TextStyle(
-                    fontSize: 28,
-                    height: 1.1,
-                    fontWeight: FontWeight.w800,
-                    color: AppPalette.ink,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      context.l('Jufu'),
+                      style: const TextStyle(
+                        fontSize: 28,
+                        height: 1.1,
+                        fontWeight: FontWeight.w800,
+                        color: AppPalette.ink,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 3),
@@ -292,40 +317,61 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
                 ),
               ],
             ),
-            const SizedBox(height: 5),
-            Text(
-              context.l('A refined finish for every photo'),
-              style: const TextStyle(fontSize: 13, color: AppPalette.moss),
-            ),
+            if (_photo == null || !_compactHeader) ...[
+              const SizedBox(height: 5),
+              Text(
+                context.l('A refined finish for every photo'),
+                style: const TextStyle(fontSize: 13, color: AppPalette.moss),
+              ),
+            ],
           ],
         ),
       ),
       if (_photo != null) ...[
-        TextButton(
-          onPressed: () => setState(_reset),
-          style: TextButton.styleFrom(
-            foregroundColor: AppPalette.leaf,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        if (_compactHeader)
+          IconButton(
+            tooltip: context.l('Reset'),
+            onPressed: () => setState(_reset),
+            icon: const Icon(Icons.restart_alt_rounded),
+            color: AppPalette.leaf,
+          )
+        else
+          TextButton(
+            onPressed: () => setState(_reset),
+            style: TextButton.styleFrom(
+              foregroundColor: AppPalette.leaf,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+              textStyle: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            child: Text(context.l('Reset')),
           ),
-          child: Text(context.l('Reset')),
-        ),
         const SizedBox(width: 2),
       ],
-      TextButton.icon(
-        onPressed: _pickPhoto,
-        icon: const Icon(Icons.photo_library_outlined, size: 19),
-        label: Text(
-          context.l(_photo == null ? 'Choose Photo' : 'Replace Photo'),
+      if (_compactHeader)
+        IconButton(
+          tooltip: context.l(_photo == null ? 'Choose Photo' : 'Replace Photo'),
+          onPressed: _pickPhoto,
+          icon: const Icon(Icons.photo_library_outlined),
+          style: IconButton.styleFrom(
+            foregroundColor: AppPalette.ink,
+            backgroundColor: AppPalette.mint,
+          ),
+        )
+      else
+        TextButton.icon(
+          onPressed: _pickPhoto,
+          icon: const Icon(Icons.photo_library_outlined, size: 19),
+          label: Text(
+            context.l(_photo == null ? 'Choose Photo' : 'Replace Photo'),
+          ),
+          style: TextButton.styleFrom(
+            foregroundColor: AppPalette.ink,
+            backgroundColor: AppPalette.mint,
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+            shape: const StadiumBorder(),
+            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          ),
         ),
-        style: TextButton.styleFrom(
-          foregroundColor: AppPalette.ink,
-          backgroundColor: AppPalette.mint,
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-          shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-      ),
     ],
   );
 
@@ -446,15 +492,16 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
                           ? PhotoEffect.original.matrix
                           : _effect.matrixAt(_effectIntensity),
                     ),
-                    child: Transform.translate(
-                      offset: Offset(
-                        _cropOffset.dx * box.maxWidth,
-                        _cropOffset.dy * box.maxHeight,
-                      ),
-                      child: Transform.scale(
-                        scale: _cropZoom,
-                        child: Image.file(File(photo.path), fit: BoxFit.cover),
-                      ),
+                    child: Stack(
+                      children: [
+                        Positioned.fromRect(
+                          rect: _cropGeometry.imageRect(
+                            box.biggest,
+                            _cropOffset,
+                          ),
+                          child: Image.file(File(photo.path), fit: BoxFit.fill),
+                        ),
+                      ],
                     ),
                   ),
                   if (_brightness != 0 && !_showOriginal)
@@ -485,18 +532,20 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
                       ),
                       width: markWidth,
                       child: GestureDetector(
-                        onPanUpdate: (event) => setState(
-                          () => _markPosition = Offset(
-                            ((_markPosition.dx * box.maxWidth +
-                                        event.delta.dx) /
-                                    box.maxWidth)
-                                .clamp(.08, .92),
-                            ((_markPosition.dy * box.maxHeight +
-                                        event.delta.dy) /
-                                    box.maxHeight)
-                                .clamp(.08, .92),
-                          ),
-                        ),
+                        onPanUpdate: _toolPage == 2
+                            ? null
+                            : (event) => setState(
+                                () => _markPosition = Offset(
+                                  ((_markPosition.dx * box.maxWidth +
+                                              event.delta.dx) /
+                                          box.maxWidth)
+                                      .clamp(.08, .92),
+                                  ((_markPosition.dy * box.maxHeight +
+                                              event.delta.dy) /
+                                          box.maxHeight)
+                                      .clamp(.08, .92),
+                                ),
+                              ),
                         child: Text(
                           _watermark.text,
                           textAlign: TextAlign.center,
@@ -531,74 +580,80 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
 
   void _updateCropGesture(ScaleUpdateDetails event, BoxConstraints box) {
     if (box.maxWidth <= 0 || box.maxHeight <= 0) return;
+    _updateCrop(
+      _cropZoomAtGestureStart * event.scale,
+      delta: Offset(
+        event.focalPointDelta.dx / box.maxWidth,
+        event.focalPointDelta.dy / box.maxHeight,
+      ),
+    );
+  }
+
+  void _updateCrop(double zoom, {Offset delta = Offset.zero}) {
     setState(() {
-      _cropZoom = (_cropZoomAtGestureStart * event.scale).clamp(1.0, 2.4);
-      _cropOffset = Offset(
-        (_cropOffset.dx + event.focalPointDelta.dx / box.maxWidth).clamp(
-          -.35,
-          .35,
-        ),
-        (_cropOffset.dy + event.focalPointDelta.dy / box.maxHeight).clamp(
-          -.35,
-          .35,
-        ),
-      );
+      _cropZoom = zoom.clamp(1.0, 2.4);
+      _cropOffset = _cropGeometry.clampOffset(_cropOffset + delta);
     });
   }
 
   Widget _controls() => Column(
+    mainAxisSize: MainAxisSize.min,
     children: [
-      AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        height: _toolCardHeight,
-        child: PageView(
-          controller: _toolPages,
-          onPageChanged: (index) => setState(() => _toolPage = index),
+      Flexible(
+        child: SizedBox(
+          height: _toolCardHeight,
+          child: PageView(
+            controller: _toolPages,
+            onPageChanged: (index) => setState(() => _toolPage = index),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: SingleChildScrollView(child: _effectCard()),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: SingleChildScrollView(child: _watermarkCard()),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: SingleChildScrollView(child: _cropCard()),
+              ),
+            ],
+          ),
+        ),
+      ),
+      if (MediaQuery.viewInsetsOf(context).bottom == 0) ...[
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: SingleChildScrollView(child: _effectCard()),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: SingleChildScrollView(child: _watermarkCard()),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: SingleChildScrollView(child: _cropCard()),
+            for (var index = 0; index < 3; index++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: _toolPage == index ? 18 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: _toolPage == index
+                      ? AppPalette.leaf
+                      : AppPalette.sage.withValues(alpha: .38),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                context.l(switch (_toolPage) {
+                  0 => 'Swipe left to edit the watermark',
+                  1 => 'Swipe left to adjust the crop',
+                  _ => 'Swipe right to edit the watermark',
+                }),
+                style: const TextStyle(fontSize: 12, color: AppPalette.moss),
+              ),
             ),
           ],
         ),
-      ),
-      const SizedBox(height: 10),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var index = 0; index < 3; index++)
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: _toolPage == index ? 18 : 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: _toolPage == index
-                    ? AppPalette.leaf
-                    : AppPalette.sage.withValues(alpha: .38),
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
-          const SizedBox(width: 8),
-          Text(
-            context.l(switch (_toolPage) {
-              0 => 'Swipe left to edit the watermark',
-              1 => 'Swipe left to adjust the crop',
-              _ => 'Swipe right to edit the watermark',
-            }),
-            style: const TextStyle(fontSize: 12, color: AppPalette.moss),
-          ),
-        ],
-      ),
+      ],
     ],
   );
 
@@ -615,27 +670,33 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
           children: [
             const Icon(Icons.crop_rounded, size: 19, color: AppPalette.leaf),
             const SizedBox(width: 7),
-            Text(
-              context.l('Crop Photo'),
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: AppPalette.ink,
+            Expanded(
+              child: Text(
+                context.l('Crop Photo'),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppPalette.ink,
+                ),
               ),
             ),
-            const Spacer(),
-            TextButton(
-              onPressed: () => setState(() {
-                _cropOffset = Offset.zero;
-                _cropZoom = _crop == CropPreset.original ? 1 : 1.12;
-              }),
-              style: TextButton.styleFrom(
-                foregroundColor: AppPalette.leaf,
-                padding: EdgeInsets.zero,
-              ),
-              child: Text(
-                context.l('Reset Position'),
-                style: const TextStyle(fontWeight: FontWeight.w700),
+            Flexible(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => setState(() {
+                    _cropOffset = Offset.zero;
+                    _cropZoom = _crop == CropPreset.original ? 1 : 1.12;
+                  }),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppPalette.leaf,
+                    padding: EdgeInsets.zero,
+                  ),
+                  child: Text(
+                    context.l('Reset Position'),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
               ),
             ),
           ],
@@ -690,7 +751,7 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
               _cropZoom,
               1,
               2.4,
-              (value) => setState(() => _cropZoom = value),
+              _updateCrop,
             ),
           ),
         ),
@@ -719,12 +780,14 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
               color: AppPalette.leaf,
             ),
             SizedBox(width: 7),
-            Text(
-              context.l('Photo Effects'),
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: AppPalette.ink,
+            Flexible(
+              child: Text(
+                context.l('Photo Effects'),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppPalette.ink,
+                ),
               ),
             ),
           ],
@@ -846,12 +909,14 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
           children: [
             Icon(Icons.text_fields_rounded, size: 19, color: AppPalette.leaf),
             SizedBox(width: 7),
-            Text(
-              context.l('Text Watermark'),
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: AppPalette.ink,
+            Flexible(
+              child: Text(
+                context.l('Text Watermark'),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppPalette.ink,
+                ),
               ),
             ),
           ],
@@ -969,22 +1034,30 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
     double min,
     double max,
     ValueChanged<double> callback,
-  ) => Row(
-    children: [
-      Icon(icon, color: AppPalette.leaf, size: 19),
-      const SizedBox(width: 8),
-      Text(name, style: const TextStyle(fontSize: 14, color: AppPalette.ink)),
-      const SizedBox(width: 10),
-      Expanded(
-        child: Slider(
-          value: value,
-          min: min,
-          max: max,
-          activeColor: AppPalette.leaf,
-          onChanged: callback,
+  ) => LayoutBuilder(
+    builder: (context, box) => Row(
+      children: [
+        Icon(icon, color: AppPalette.leaf, size: 19),
+        const SizedBox(width: 8),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: box.maxWidth * .45),
+          child: Text(
+            name,
+            style: const TextStyle(fontSize: 14, color: AppPalette.ink),
+          ),
         ),
-      ),
-    ],
+        const SizedBox(width: 10),
+        Expanded(
+          child: Slider(
+            value: value,
+            min: min,
+            max: max,
+            activeColor: AppPalette.leaf,
+            onChanged: callback,
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _saveButton() => FilledButton.icon(
