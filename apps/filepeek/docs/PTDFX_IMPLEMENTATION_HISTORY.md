@@ -6,7 +6,7 @@
 
 | 阶段 | 日期 | 交付范围 | 提交 |
 | --- | --- | --- | --- |
-| 第一版 · iOS 接入富腾 H5 | 2026-12-03 | 独立 iOS 开发包可运行 A 面，正式包启动 B 面 | [`5d3b4ef3`](https://github.com/use032026/majia/commit/5d3b4ef392f295b8286c71c3b1652606751bba58) |
+| 第一版 · iOS 接入富腾 H5 | 2026-12-03 | 独立 iOS 开发包可运行 A 面，正式包只包含 B 面 | [`5d3b4ef3`](https://github.com/use032026/majia/commit/5d3b4ef392f295b8286c71c3b1652606751bba58) |
 | 第二版 · PTDFX 品牌更新 | 2026-12-04 | 双端更名、图标、启动页、配色、商店素材和双语网站 | [`be369a99`](https://github.com/use032026/majia/commit/be369a991d1b133fb73e3636c8fe9b103bfc9058) |
 | 第二版 · App Store 资料 | 2026-12-04 | PTDFX 1.1.0 的英文商店名称、描述、关键词和截图清单 | [`94d19c6d`](https://github.com/use032026/majia/commit/94d19c6ddf6b46455a4ce3f33f1d00faef856f03) |
 | 第三版 · iOS 1.1.1 分流 | 2026-12-05 | iOS 正式启动入口使用线上接口选择 A 或 B | [`96c06f31`](https://github.com/use032026/majia/commit/96c06f3143ad1b3ed3fa1c267dc3bea754f4df4f) |
@@ -42,6 +42,18 @@
 1. 分别用未登录和已登录账号打开三个入口。未登录时应显示当前语言的登录提示，已登录时应能读取当前账号的绑定或认证状态。
 2. 分别验证主站直连和动态 IP 线路。子页应通过可信主站获取会话，代理地址不能直接读取原生会话或存储。
 3. 分别在页面刚打开和停留一段时间后操作，覆盖 WebKit 回收消息对象后的通信。点击左上角返回或使用系统返回后，应回到原来的“我的”页面并保留滚动位置，再次进入仍可正常使用。
+
+### 首次接入 A 面的验收标准 · TripCost iOS 对照
+
+后续应用首次接入 A 面时，应同时验证**正式包包含 H5 容器和宿主、默认启动 B 面、iOS Debug 传参可打开 A 面**。独立开发包可以提前验证网页交互。PTDFX 第一版在独立开发包内接入 H5，第三版才把宿主接入正式工程并启用线上分流。TripCost 在首次接入阶段就完成了主工程集成，线上分流留待后续。
+
+| TripCost 提交日期 | 接入步骤 | 验证结果 |
+| --- | --- | --- |
+| 2026-12-21 | 独立开发包 `com.tripcost.lite.h5dev` 复用 PTDFX 的 V2 会话、同源子页和 WebKit 消息对象回收修复。[`8125c263`](https://github.com/use032026/majia/commit/8125c2635e51a2325217ccf467c2fb1b8db62df2) | iOS 26.5 模拟器登录后，支付宝显示已有审核记录，身份认证显示已保存资料，银行卡显示空列表。切换主站语言后，三个子页均跟随切换。点击左上角返回均保留“我的”滚动位置。 |
+| 2026-12-21 | 修复子页侧滑结束后偶尔取消返回的问题。从屏幕边缘向内滑动至少四分之一屏宽，松手后关闭当前子页。[`8fc75f67`](https://github.com/use032026/majia/commit/8fc75f6760d91f59b3779825431831508c13ee3d) | 独立开发包在 iOS 26.5 模拟器上从已滚动的“我的”依次打开三个入口，侧滑返回后，页面标签位置的测量偏差均为 0 点。 |
+| 2026-12-25 | 将 H5 宿主移入主工程，注册 STMini 并更新 Flutter 和 CocoaPods 锁文件。主工程与独立开发包共用启动逻辑。[`f89409b9`](https://github.com/use032026/majia/commit/f89409b90aa3859750c391649b02b28f6b63b454) | 主工程 `com.tripcost.lite` 在 iOS 18.6 模拟器默认打开原生引导页，传参后加载真实 H5。23 项启动和 Bridge 测试通过，相关文件静态分析通过。 |
+
+TripCost 在 `lib/main.dart` 初始化原生数据库前判断启动路径。仅 iOS Debug 构建显式传入 `TRIPCOST_H5_STARTUP=true` 时启动 A 面。Profile 和 Release 始终启动原生 TripCost。无签名 Release 构建通过，检查到 Runner 链接并内嵌 `stmini_flutter.framework`，Dart AOT 产物包含 `TripCostH5WebHost`、H5 首页地址和子页脚本。Release 启动路径通过源码核对，真机启动仍待验证。 [主工程入口](../../tripcost/lib/main.dart) · [H5 启动页](../../tripcost/lib/features/startup/presentation/h5_startup.dart) · [Bridge 回归测试](../../tripcost/test/stmini_web_host_test.dart)
 
 ## 第二版 · 从 Fylto 更名为 PTDFX
 
