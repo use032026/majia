@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../domain/money.dart';
 import '../../domain/pace_calculator.dart';
@@ -91,16 +90,15 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                       TextField(
                         key: const Key('custom-weekly'),
                         controller: _custom,
+                        // Keep pasted line breaks for amount validation.
+                        minLines: 1,
+                        maxLines: 2,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
                         textInputAction: TextInputAction.done,
                         onChanged: (_) => setState(() {}),
                         onSubmitted: (_) => FocusScope.of(context).unfocus(),
-                        inputFormatters: <TextInputFormatter>[
-                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                          LengthLimitingTextInputFormatter(16),
-                        ],
                         decoration: InputDecoration(
                           labelText: text.get('customWeekly'),
                           errorText:

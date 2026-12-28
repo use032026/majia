@@ -146,6 +146,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('bad pasted amounts cannot turn into valid deposits', (
+    tester,
+  ) async {
+    final repository = FakeGoalRepository()..goal = sampleGoal();
+    final controller = AppController(repository: repository, now: () => now);
+    await controller.initialize();
+    await tester.pumpWidget(PjrfxApp(controller: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('record-week')));
+    await tester.pumpAndSettle();
+
+    final amount = find.byKey(const Key('event-amount'));
+    final save = find.byKey(const Key('save-event'));
+    Future<void> submit(String value) async {
+      await tester.enterText(amount, value);
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+    }
+
+    for (final input in ['-25', '12,34', '12\n34', '1,234,567,890.123']) {
+      await submit(input);
+      expect(repository.saveCalls, 0, reason: input);
+      expect(tester.widget<TextFormField>(amount).controller!.text, input);
+    }
+    await submit('1,234.56');
+    expect(repository.saveCalls, 1);
+    expect(repository.goal!.events.single.amountCents, 123456);
+  });
+
   testWidgets('recovery action appends a plan and returns to pace', (
     tester,
   ) async {

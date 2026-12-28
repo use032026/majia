@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../domain/models.dart';
 import '../../domain/money.dart';
@@ -72,14 +71,13 @@ class _RecordEventSheetState extends State<RecordEventSheet> {
                     key: const Key('event-amount'),
                     controller: _amount,
                     autofocus: false,
+                    // Keep pasted line breaks for amount validation.
+                    minLines: 1,
+                    maxLines: 2,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
                     textInputAction: TextInputAction.next,
-                    inputFormatters: <TextInputFormatter>[
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                      LengthLimitingTextInputFormatter(16),
-                    ],
                     decoration: InputDecoration(labelText: text.get('amount')),
                     validator: (value) {
                       final cents = parseMoneyToCents(value ?? '');

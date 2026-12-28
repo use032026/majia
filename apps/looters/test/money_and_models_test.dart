@@ -8,8 +8,25 @@ void main() {
   group('money parsing', () {
     test('stores exact cents and formats grouped values', () {
       expect(parseMoneyToCents('1,234.5'), 123450);
+      expect(parseMoneyToCents(' 9,999,999,999.99 '), maxMoneyCents);
+      expect(parseMoneyToCents('9999999999.99'), maxMoneyCents);
       expect(parseMoneyToCents('0', allowZero: true), 0);
       expect(formatMoney(-123450, r'$'), r'−$1,234.50');
+    });
+
+    test('rejects malformed grouping before normalizing the amount', () {
+      for (final input in [
+        '12,34',
+        '1,23,456',
+        '1,,234',
+        ',123',
+        '123,',
+        '1234,567',
+        '1.0,1',
+        '10,000,000,000',
+      ]) {
+        expect(parseMoneyToCents(input), isNull, reason: input);
+      }
     });
 
     test('rejects excess precision and upper bound', () {

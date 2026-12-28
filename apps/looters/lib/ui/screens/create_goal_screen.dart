@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../domain/money.dart';
 import '../../l10n/app_text.dart';
@@ -307,12 +306,11 @@ class _MoneyField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      // Single-line fields silently join pasted numbers across line breaks.
+      minLines: 1,
+      maxLines: 2,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textInputAction: TextInputAction.next,
-      inputFormatters: <TextInputFormatter>[
-        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-        LengthLimitingTextInputFormatter(16),
-      ],
       decoration: InputDecoration(labelText: label),
       validator: (value) {
         final raw = value ?? '';

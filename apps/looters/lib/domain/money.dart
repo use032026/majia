@@ -1,11 +1,15 @@
 const int maxMoneyCents = 999999999999;
 
+final _moneyPattern = RegExp(
+  r'^(\d{1,10}|\d{1,3}(?:,\d{3}){1,3})(?:\.(\d{1,2}))?$',
+);
+
 int? parseMoneyToCents(String raw, {bool allowZero = false}) {
-  final normalized = raw.trim().replaceAll(',', '');
-  final match = RegExp(r'^(\d{1,10})(?:\.(\d{1,2}))?$').firstMatch(normalized);
+  final match = _moneyPattern.firstMatch(raw.trim());
   if (match == null) return null;
-  final whole = int.tryParse(match.group(1)!);
-  if (whole == null) return null;
+  final digits = match.group(1)!.replaceAll(',', '');
+  if (digits.length > 10) return null;
+  final whole = int.parse(digits);
   final fractionRaw = match.group(2) ?? '';
   final fraction = fractionRaw.isEmpty
       ? 0
