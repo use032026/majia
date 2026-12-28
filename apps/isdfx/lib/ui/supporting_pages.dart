@@ -603,6 +603,12 @@ class _SettingsPage extends StatelessWidget {
     builder: (context, _) {
       final theme = Theme.of(context);
       final scheme = theme.colorScheme;
+      final version = theme.platform == TargetPlatform.iOS
+          ? const String.fromEnvironment(
+              'IOS_DISPLAY_VERSION',
+              defaultValue: '—',
+            )
+          : '1.1.0';
       return Scaffold(
         appBar: AppBar(title: Text(_text(context, '偏好设置', 'Preferences'))),
         body: _SupportingBody(
@@ -754,7 +760,7 @@ class _SettingsPage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              '$_brandName · 1.1.0',
+              '$_brandName · $version',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),

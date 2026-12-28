@@ -45,6 +45,9 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final version = Theme.of(context).platform == TargetPlatform.iOS
+        ? const String.fromEnvironment('IOS_DISPLAY_VERSION', defaultValue: '—')
+        : '1.0.0 (1)';
     return Scaffold(
       appBar: AppBar(title: Text(text.settings)),
       body: ListenableBuilder(
@@ -175,7 +178,7 @@ class SettingsPage extends StatelessWidget {
                     const SizedBox(height: 22),
                     Center(
                       child: Text(
-                        '${AppText.appName} · 1.0.0 (1)',
+                        '${AppText.appName} · $version',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),

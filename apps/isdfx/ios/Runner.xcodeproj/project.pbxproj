@@ -302,7 +302,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+			shellScript = "ios_version=$(printf %s \"IOS_DISPLAY_VERSION=$FLUTTER_BUILD_NAME\" | base64)\nexport DART_DEFINES=\"${DART_DEFINES:+$DART_DEFINES,}$ios_version\"\n/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
 		};
 		C5782A06D0D8DA205B42A4E7 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;

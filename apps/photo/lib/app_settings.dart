@@ -171,9 +171,14 @@ class SettingsPage extends StatelessWidget {
               children: [
                 ListTile(
                   title: Text(context.l('Version')),
-                  trailing: const Text(
-                    '1.0.0',
-                    style: TextStyle(color: Color(0xFF66576F)),
+                  trailing: Text(
+                    defaultTargetPlatform == TargetPlatform.iOS
+                        ? const String.fromEnvironment(
+                            'IOS_DISPLAY_VERSION',
+                            defaultValue: '—',
+                          )
+                        : '1.0.0',
+                    style: const TextStyle(color: Color(0xFF66576F)),
                   ),
                 ),
                 const Divider(height: 1, color: Color(0xFFE8E1F0)),

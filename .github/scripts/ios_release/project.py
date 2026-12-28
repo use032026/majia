@@ -246,9 +246,14 @@ def scaffold(root: Path, project: Project) -> list[Path]:
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9.+_ -]{0,79}", name):
             name = slug
         source = _read(root / WORKFLOWS / TEMPLATE)
-        replacements = {"apps/langpack": rel, "langpack": slug, "LangPack": name, "TRAFX": name,
-                        'default: "1.0.0"': 'default: "' + project.version.split("+")[0] + '"'}
+        replacements = {"apps/langpack": rel, "langpack": slug, "LangPack": name, "TRAFX": name}
         text = re.sub("|".join(map(re.escape, replacements)), lambda m: replacements[m[0]], source)
+        # The template app's own release version changes independently of new apps.
+        text, count = re.subn(
+            r'(?m)(^      marketing_version:\n(?:^        [^\n]*\n)*?^        default: )"\d+\.\d+\.\d+"$',
+            lambda m: m[1] + '"' + project.version.split("+")[0] + '"', text)
+        if count != 1:
+            raise RuntimeError("无法唯一识别工作流模板的默认版本")
         text = text.replace(MAIN_GUARD, SHA_GUARD).replace(
             "      marketing_version:\n",
             "      expected_sha:\n"

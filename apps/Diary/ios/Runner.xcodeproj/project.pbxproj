@@ -364,7 +364,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+			shellScript = "ios_version=$(printf %s \"IOS_DISPLAY_VERSION=$FLUTTER_BUILD_NAME ($FLUTTER_BUILD_NUMBER)\" | base64)\nexport DART_DEFINES=\"${DART_DEFINES:+$DART_DEFINES,}$ios_version\"\n/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
 		};
 /* End PBXShellScriptBuildPhase section */
 

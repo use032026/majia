@@ -345,7 +345,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+			shellScript = "ios_version=$(printf %s \"IOS_DISPLAY_VERSION=$FLUTTER_BUILD_NAME\" | base64)\nexport DART_DEFINES=\"${DART_DEFINES:+$DART_DEFINES,}$ios_version\"\n/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
 		};
 		A7757624484C1E5A6DEF8DBD /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;

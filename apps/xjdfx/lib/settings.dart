@@ -234,7 +234,9 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
             ),
-            subtitle: 'XJDFX 1.0.0 (1)',
+            subtitle: Platform.isIOS
+                ? "XJDFX ${const String.fromEnvironment('IOS_DISPLAY_VERSION', defaultValue: '—')}"
+                : 'XJDFX 1.0.0 (1)',
           ),
           entry(
             Icons.open_in_new_rounded,
