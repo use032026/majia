@@ -39,6 +39,9 @@ class Words {
     'example': ('填入 example.com', 'Use example.com'),
     'latest': ('最近检测', 'Recent checks'),
     'viewAll': ('查看历史', 'View history'),
+    'searchHistory': ('搜索域名或路径', 'Search domain or path'),
+    'clearSearch': ('清除搜索', 'Clear search'),
+    'noMatches': ('没有匹配的检测记录。', 'No matching checks.'),
     'emptyHistory': (
       '完成第一次检测后，快照会出现在这里。',
       'Your first check will appear here.',

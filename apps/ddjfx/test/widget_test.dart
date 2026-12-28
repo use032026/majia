@@ -184,6 +184,83 @@ void main() {
     expect(find.text('无法打开隐私政策，请重试。'), findsOneWidget);
   });
 
+  testWidgets('history search keeps matching checks together for comparison', (
+    tester,
+  ) async {
+    _device(tester, const [Locale('en')]);
+    final recent = _observedSnapshot();
+    Snapshot copy(String id, String url) => Snapshot.fromJson({
+      ...recent.toJson(),
+      'id': id,
+      'key': url,
+      'url': url,
+      'detectedAt': recent.detectedAt
+          .subtract(const Duration(days: 1))
+          .toIso8601String(),
+    });
+    final other = copy('other', 'https://example.com/status');
+    final repository = _MemoryRepository(
+      preferences: {'onboarded': '1'},
+      snapshots: [recent, copy('previous', recent.url), other],
+    );
+    await _launch(tester, repository);
+    await _tap(tester, _navigation('History'));
+    final search = find.byKey(const Key('history-search'));
+    Future<void> filter(String text) async {
+      await tester.enterText(search, text);
+      await tester.pumpAndSettle();
+    }
+
+    await filter('  EXAMPLE.com  ');
+    expect(find.byType(Checkbox), findsNWidgets(3));
+    await filter('/STATUS');
+    expect(find.text(other.url), findsOneWidget);
+    expect(find.text(recent.url), findsNothing);
+    expect(find.byType(Checkbox), findsOneWidget);
+    await filter('missing');
+    expect(find.text('No matching checks.'), findsOneWidget);
+    await _tap(tester, find.byTooltip('Clear search'));
+    expect(find.byType(Checkbox), findsNWidgets(3));
+    await _tap(tester, find.byType(Checkbox).first);
+    await _tap(tester, find.byType(Checkbox).at(1));
+    await _tap(tester, find.widgetWithText(OutlinedButton, 'Compare'));
+    expect(find.text('Earlier check'), findsWidgets);
+    expect(find.text('Later check'), findsWidgets);
+    expect(repository.preferenceWrites, isEmpty);
+  });
+
+  testWidgets('history matches decoded paths and tolerates invalid escapes', (
+    tester,
+  ) async {
+    _device(tester, const [Locale('en')]);
+    final encoded = Endpoint.parse('https://example.com/检查').url;
+    const invalid = 'https://example.com/%FF';
+    const truncated = 'https://example.com/bad%';
+    final fixture = _observedSnapshot().toJson();
+    final repository = _MemoryRepository(
+      preferences: {'onboarded': '1'},
+      snapshots: [
+        for (final url in [encoded, invalid, truncated])
+          Snapshot.fromJson({...fixture, 'id': url, 'key': url, 'url': url}),
+      ],
+    );
+    await _launch(tester, repository);
+    await _tap(tester, _navigation('History'));
+    final search = find.byKey(const Key('history-search'));
+    for (final query in ['/检查', Uri.encodeComponent('检查').toLowerCase()]) {
+      await tester.enterText(search, query);
+      await tester.pumpAndSettle();
+      expect(find.text(encoded), findsOneWidget);
+      expect(find.byType(Checkbox), findsOneWidget);
+    }
+    await tester.enterText(search, '%ff');
+    await tester.pumpAndSettle();
+    expect(find.text(invalid), findsOneWidget);
+    await tester.enterText(search, 'bad%');
+    await tester.pumpAndSettle();
+    expect(find.text(truncated), findsOneWidget);
+  });
+
   testWidgets(
     'dismissed export and reminder sheets reopen without side effects',
     (tester) async {

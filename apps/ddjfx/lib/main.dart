@@ -337,6 +337,7 @@ class _Home extends StatefulWidget {
 
 class _HomeState extends State<_Home> {
   final _input = TextEditingController();
+  final _historySearch = TextEditingController();
   final _inputFocus = FocusNode();
   final _selection = <String>{};
   List<Snapshot> _snapshots = [];
@@ -362,6 +363,7 @@ class _HomeState extends State<_Home> {
   void dispose() {
     widget.probe.cancel();
     _input.dispose();
+    _historySearch.dispose();
     _inputFocus.dispose();
     super.dispose();
   }
@@ -388,8 +390,9 @@ class _HomeState extends State<_Home> {
       _showCheckResult = false;
       widget.probe.cancel();
     }
-    _inputFocus.unfocus();
+    FocusScope.of(context).unfocus();
     setState(() {
+      _historySearch.clear();
       _selection.clear();
       _tab = value;
     });
@@ -579,6 +582,7 @@ class _HomeState extends State<_Home> {
       if (!mounted) return;
       setState(() {
         _snapshots.removeWhere((item) => item.id == snapshot.id);
+        if (_snapshots.isEmpty) _historySearch.clear();
         _selection.remove(snapshot.id);
       });
     } catch (_) {
@@ -913,16 +917,58 @@ class _HomeState extends State<_Home> {
     );
   }
 
+  bool _matchesHistory(String url, String query) {
+    if (query.isEmpty || url.toLowerCase().contains(query)) return true;
+    if (!url.contains('%')) return false;
+    // Decode the saved, sanitized URL only for matching. Keep its group key.
+    try {
+      return Uri.decodeFull(url).toLowerCase().contains(query);
+    } on ArgumentError {
+      return false; // Incomplete or invalid percent escape.
+    } on FormatException {
+      return false; // Escaped bytes that are not UTF-8.
+    }
+  }
+
   Widget _historyView(BuildContext context, Words words) {
+    final query = _historySearch.text.trim().toLowerCase();
     final groups = <String, List<Snapshot>>{};
     for (final snapshot in _snapshots) {
+      if (!_matchesHistory(snapshot.url, query)) continue;
       (groups[snapshot.key] ??= []).add(snapshot);
     }
     return PageList(
       hasNavigation: true,
       children: [
         PageHeading(words('history'), subtitle: words('pickTwo')),
-        if (groups.isEmpty) Block(child: Text(words('emptyHistory'))),
+        if (_snapshots.isEmpty)
+          Block(child: Text(words('emptyHistory')))
+        else ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: TextField(
+              key: const Key('history-search'),
+              controller: _historySearch,
+              keyboardType: TextInputType.url,
+              textInputAction: TextInputAction.search,
+              autocorrect: false,
+              enableSuggestions: false,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: words('searchHistory'),
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _historySearch.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: words('clearSearch'),
+                        onPressed: () => setState(_historySearch.clear),
+                        icon: const Icon(Icons.clear_rounded),
+                      ),
+              ),
+            ),
+          ),
+          if (groups.isEmpty) Block(child: Text(words('noMatches'))),
+        ],
         for (final group in groups.values)
           Block(
             child: Column(
