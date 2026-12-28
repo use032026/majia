@@ -87,13 +87,16 @@ def deliver(cloud, app, version, build, run_id, *, sha=None, signing=None, team=
         output = work / "verified"
         receipts = {}
 
-        def extract(prefix, status=False):
+        def extract(prefix, status=False, *, ptdfx_check=False):
             item = cloud.artifact(run, prefix)
             print("下载并核验", item["name"], item["size_in_bytes"], "字节", flush=True)
             archive = work / (prefix + ".zip")
-            cloud.download(item, archive)
+            if prefix not in receipts:
+                cloud.download(item, archive)
+            elif receipts[prefix]["id"] != item["id"]:
+                raise RuntimeError("构建产物在核验期间发生变化")
             receipts[prefix] = {k: item[k] for k in ("name", "id", "digest")}
-            return extract_artifact(archive, output, status)
+            return extract_artifact(archive, output, status, ptdfx_check=ptdfx_check)
 
         if run["conclusion"] != "success":
             # Even a failed run can have sent bytes to Apple. Never dispatch to recover it.
@@ -108,7 +111,8 @@ def deliver(cloud, app, version, build, run_id, *, sha=None, signing=None, team=
 
         files = extract("ios-build")
         meta = json.loads(files["metadata"].read_bytes())
-        uploaded = check_metadata(meta, run, version, build, upload)
+        gated = app.environment == "filepeek-production" and meta.get("upload_to_asc") is False
+        uploaded = check_metadata(meta, run, version, build, False if gated else upload)
         result = verify_ipa(files["ipa"], app.bundle, version, build, dsym=files.get("dsym"),
                             **signature(signing, team))
         inspection = json.loads(files["inspection"].read_bytes())
@@ -119,6 +123,14 @@ def deliver(cloud, app, version, build, run_id, *, sha=None, signing=None, team=
             raise RuntimeError("云端 IPA 检查记录与本地验签不一致")
         if log_digest(cloud, run) != result["ipa_sha256"]:
             raise RuntimeError("本地 IPA 与云端导出 SHA-256 不同")
+
+        if gated:
+            check_path = extract("ios-upload-status", ptdfx_check=True)["check"]
+            check = json.loads(check_path.read_bytes())
+            uploaded = check.get("upload_requested")
+            if (check.get("sha256") != result["ipa_sha256"] or check.get("matches") != 0
+                    or not isinstance(uploaded, bool) or (upload is not None and upload != uploaded)):
+                raise RuntimeError("PTDFX 的 IPA 检查或上传请求与构建不符")
 
         result.update(run_id=run_id, run_attempt=run["run_attempt"], source_sha=run["head_sha"],
                       workflow_url=run["html_url"], ipa=files["ipa"].name, archives=receipts,

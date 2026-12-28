@@ -68,10 +68,12 @@ def _extract(archive, entry, path):
     path.chmod(0o700 if (entry.external_attr >> 16) & 0o111 else 0o600)
 
 
-def extract_artifact(archive: Path, dest: Path, upload_status: bool = False) -> dict[str, Path]:
+def extract_artifact(archive: Path, dest: Path, upload_status: bool = False, *, ptdfx_check=False) -> dict[str, Path]:
     """Export only the pinned action's IPA, inspection, metadata, symbols or ASC report."""
     with _archive(archive) as (source, files):
-        if upload_status:
+        if ptdfx_check:
+            selected = {"check": "ptdfx-ipa-check.json"}
+        elif upload_status:
             selected = {"asc": "asc-status.json"}
         else:
             ipas = [n for n in files if re.fullmatch(r"export/[^/]+\.ipa", n)]

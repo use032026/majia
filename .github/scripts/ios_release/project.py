@@ -118,6 +118,20 @@ def _workflow(text, rel, bundles):
     run = prepare["run"]
     action = steps["release"]["with"]
     environment = job["environment"]
+    project_dir = rel
+    if rel == "apps/filepeek":
+        project_dir = rel + "/tool/ios_release"
+        upload = steps["upload"]
+        phases = job["steps"]
+        check = steps["inspect_ipa"]
+        if (action["upload_to_asc"] != "false"
+                or upload.get("if") != "${{ inputs.upload_to_asc }}"
+                or not phases.index(steps["release"]) < phases.index(check) < phases.index(upload)
+                or check.get("if") or check.get("continue-on-error")
+                or "tool/ios_release/check_ipa.py" not in check["run"]
+                or check.get("env", {}).get("IPA_SHA256") != "${{ steps.release.outputs.ipa_sha256 }}"
+                or 'bash "$scripts/upload.sh"' not in upload["run"]):
+            raise RuntimeError("PTDFX 必须先核验签名 IPA 再上传")
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*-production", environment):
         raise RuntimeError("工作流必须使用明确的生产 Environment")
     basic = {"marketing_version", "build_number", "upload_to_asc"}
@@ -134,7 +148,8 @@ def _workflow(text, rel, bundles):
             or "ruby .github/scripts/prepare-environment-ios-release.rb" not in run
             or not basic <= inputs.keys() or inputs.keys() - basic - OPTIONAL - {"release_notes_json", "expected_sha"}
             or inputs["upload_to_asc"]["type"] != "boolean"
-            or any(action.get(k) != "${{ inputs." + k + " }}" for k in basic)
+            or any(action.get(k) != "${{ inputs." + k + " }}" for k in basic
+                   if k != "upload_to_asc" or project_dir == rel)
             or action["submit_to_review"] != "false"
             or any("submit-asc-review.rb" in s.get("run", "") and s.get("if") != "${{ inputs.submit }}"
                    for s in job["steps"])):
@@ -153,7 +168,7 @@ def _workflow(text, rel, bundles):
             or prepare["env"]["IOS_BUNDLE_ID"] != "${{ vars.IOS_BUNDLE_ID }}"):
         raise RuntimeError("工作流签名身份或商店写入开关异常")
     for flag, expected in (("upload-to-asc", '"$UPLOAD_TO_ASC"'), ("marketing-version", '"$MARKETING_VERSION"'),
-                           ("project-directory", rel), ("container-path", rel + "/ios/Runner.xcworkspace"),
+                           ("project-directory", project_dir), ("container-path", project_dir + "/ios/Runner.xcworkspace"),
                            ("metadata-template", rel + "/" + METADATA)):
         if re.findall(rf"--{flag}\s+(\S+)", run) != [expected]:
             raise RuntimeError(f"工作流 {flag} 与目标工程不匹配")
@@ -171,7 +186,8 @@ def _workflow(text, rel, bundles):
 def _discover(root, app):
     path = _directory(root, app)
     rel = path.relative_to(root).as_posix()
-    versions = re.findall(r"(?m)^version:(.*)$", _read(path / "pubspec.yaml"))
+    manifest_dir = path / "tool/ios_release" if rel == "apps/filepeek" else path
+    versions = re.findall(r"(?m)^version:(.*)$", _read(manifest_dir / "pubspec.yaml"))
     version = re.fullmatch(r"""(['"]?)((?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}\+[1-9][0-9]*)\1(?:\s+#.*)?""",
                            versions[0].strip()) if len(versions) == 1 else None
     if not version:
@@ -190,8 +206,8 @@ def _discover(root, app):
     if bundle.lower().startswith("com.example."):
         warnings.append("Release Bundle ID 仍为 com.example.* 占位值，请先确认正式身份")
     podfile = _read(path / "ios/Podfile")
-    pod_lock = _read(path / "ios/Podfile.lock")
-    if ("file_picker:" in _read(path / "pubspec.lock")
+    pod_lock = _read(manifest_dir / "ios/Podfile.lock")
+    if ("file_picker:" in _read(manifest_dir / "pubspec.lock")
             and not info.get("NSPhotoLibraryUsageDescription")
             and ("DKImagePickerController" in pod_lock
                  or not re.search(r"(?m)^\s*Pod::PICKER_MEDIA\s*=\s*false\b", podfile))):
@@ -204,7 +220,7 @@ def _discover(root, app):
         if "--project-directory" in text:
             catalog[file] = text
     matches = [file for file, text in catalog.items() if re.search(
-        rf"(?m)^\s*--project-directory\s+{re.escape(rel)}(?=\s|$)", text)]
+        rf"(?m)^\s*--project-directory\s+{re.escape(manifest_dir.relative_to(root).as_posix())}(?=\s|$)", text)]
     if len(matches) > 1:
         raise RuntimeError(f"多个 iOS 发布工作流引用 {rel}")
     if matches:

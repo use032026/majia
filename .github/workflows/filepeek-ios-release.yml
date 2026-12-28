@@ -1,4 +1,4 @@
-name: Fylto iOS Release
+name: PTDFX iOS Release
 
 on:
   workflow_dispatch:
@@ -37,6 +37,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Check out pinned iOS build engine
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: CherryIce/ios-multi-app-cloud-build-system
+          ref: b2a2e38df4eac58c35d1bf8b5dc7cc987be467d9
+          path: .github/runtime-ios-engine
+          persist-credentials: false
+
+      - name: Prepare file-only iOS project
+        run: python3 apps/filepeek/tool/ios_release/prepare.py
+
       - name: Prepare Environment-backed release inputs
         id: prepare
         shell: bash
@@ -53,9 +64,9 @@ jobs:
         run: |
           ruby .github/scripts/prepare-environment-ios-release.rb \
             --app-key filepeek \
-            --app-name "Fylto" \
-            --project-directory apps/filepeek \
-            --container-path apps/filepeek/ios/Runner.xcworkspace \
+            --app-name "PTDFX" \
+            --project-directory apps/filepeek/tool/ios_release \
+            --container-path apps/filepeek/tool/ios_release/ios/Runner.xcworkspace \
             --targets-json '[{"suffix":"","target":"Runner","profile_alias":"app"}]' \
             --marketing-version "$MARKETING_VERSION" \
             --upload-to-asc "$UPLOAD_TO_ASC" \
@@ -90,14 +101,34 @@ jobs:
           echo "::add-mask::${normalized_p12}"
           echo "p12_base64=${normalized_p12}" >> "$GITHUB_OUTPUT"
 
-      - name: Build, retain, and upload Fylto
+      - name: Resolve PTDFX for upload
+        if: ${{ inputs.upload_to_asc }}
+        shell: bash
+        env:
+          ASC_API_KEY_P8_BASE64: ${{ steps.prepare.outputs.asc_api_key_p8_base64 }}
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          CONFIG: ${{ steps.prepare.outputs.config_path }}
+        run: |
+          set -euo pipefail
+          export IOS_BUILD_SENSITIVE_DIR="$(mktemp -d "$RUNNER_TEMP/ptdfx-asc.XXXXXX")"
+          trap 'rm -rf "$IOS_BUILD_SENSITIVE_DIR"' EXIT
+          scripts=.github/runtime-ios-engine/scripts
+          bash "$scripts/prepare-asc-key.sh"
+          ruby "$scripts/resolve-asc-app.rb" --config "$CONFIG" --upload-to-asc true \
+            --key-id "$ASC_KEY_ID" --issuer-id "$ASC_ISSUER_ID" \
+            --key-path "$IOS_BUILD_SENSITIVE_DIR/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            --output "$CONFIG" --github-output "$GITHUB_OUTPUT"
+          test "$(ruby "$scripts/config-value.rb" "$CONFIG" app.asc_app_id)" = 6825229832
+
+      - name: Build and retain signed PTDFX IPA
         id: release
-        uses: CherryIce/ios-multi-app-cloud-build-system/.github/actions/build-upload@b2a2e38df4eac58c35d1bf8b5dc7cc987be467d9
+        uses: ./.github/runtime-ios-engine/.github/actions/build-upload
         with:
           config_path: ${{ steps.prepare.outputs.config_path }}
           marketing_version: ${{ inputs.marketing_version }}
           build_number: ${{ inputs.build_number }}
-          upload_to_asc: ${{ inputs.upload_to_asc }}
+          upload_to_asc: "false"
           submit_to_review: "false"
           update_asc_text_metadata: "false"
           replace_asc_media: "false"
@@ -108,6 +139,57 @@ jobs:
           asc_key_id: ${{ vars.ASC_KEY_ID }}
           asc_issuer_id: ${{ vars.ASC_ISSUER_ID }}
 
+      - name: Check the signed IPA for startup and H5 code
+        id: inspect_ipa
+        shell: bash
+        env:
+          IPA_PATH: ${{ steps.release.outputs.ipa_path }}
+          IPA_SHA256: ${{ steps.release.outputs.ipa_sha256 }}
+          VERSION: ${{ inputs.marketing_version }}
+          BUILD: ${{ steps.release.outputs.build_number }}
+          UPLOAD_REQUESTED: ${{ inputs.upload_to_asc }}
+        run: |
+          set -euo pipefail
+          python3 apps/filepeek/tool/ios_release/check_ipa.py \
+            "$IPA_PATH" "$IPA_SHA256" "$VERSION" "$BUILD" "$UPLOAD_REQUESTED" | tee "$IOS_BUILD_OUTPUT_DIR/ptdfx-ipa-check.json"
+
+      - name: Upload the inspected IPA and verify ASC processing
+        id: upload
+        if: ${{ inputs.upload_to_asc }}
+        shell: bash
+        env:
+          ASC_API_KEY_P8_BASE64: ${{ steps.prepare.outputs.asc_api_key_p8_base64 }}
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          IOS_IPA_PATH: ${{ steps.release.outputs.ipa_path }}
+          IPA_SHA256: ${{ steps.release.outputs.ipa_sha256 }}
+          VERSION: ${{ inputs.marketing_version }}
+          BUILD: ${{ steps.release.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          export IOS_BUILD_ACTION_PATH="$GITHUB_WORKSPACE/.github/runtime-ios-engine"
+          export IOS_BUILD_SENSITIVE_DIR="$(mktemp -d "$RUNNER_TEMP/ptdfx-upload.XXXXXX")"
+          trap 'rm -rf "$IOS_BUILD_SENSITIVE_DIR"' EXIT
+          scripts="$IOS_BUILD_ACTION_PATH/scripts"
+          bash "$scripts/prepare-asc-key.sh"
+          test "$(shasum -a 256 "$IOS_IPA_PATH" | awk '{print $1}')" = "$IPA_SHA256"
+          bash "$scripts/upload.sh"
+          ruby "$scripts/wait-asc.rb" --app-id 6825229832 --marketing-version "$VERSION" \
+            --build-number "$BUILD" --key-id "$ASC_KEY_ID" --issuer-id "$ASC_ISSUER_ID" \
+            --key-path "$IOS_BUILD_SENSITIVE_DIR/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            --wait-level processing_complete --timeout-minutes 90 --poll-seconds 30 \
+            --output "$IOS_BUILD_OUTPUT_DIR/asc-status.json" --github-output "$GITHUB_OUTPUT"
+
+      - name: Retain IPA checks and ASC evidence
+        if: ${{ always() && steps.release.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ios-upload-status-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.IOS_BUILD_OUTPUT_DIR }}/ptdfx-ipa-check.json
+            ${{ env.IOS_BUILD_OUTPUT_DIR }}/asc-status.json
+          retention-days: 30
+
       - name: Write release evidence summary
         if: ${{ always() }}
         shell: bash
@@ -117,12 +199,12 @@ jobs:
           SOURCE_SHA: ${{ steps.release.outputs.source_sha }}
           RESOLVED_BUILD_NUMBER: ${{ steps.release.outputs.build_number }}
           IPA_SHA256: ${{ steps.release.outputs.ipa_sha256 }}
-          ASC_BUILD_ID: ${{ steps.release.outputs.asc_build_id }}
-          ASC_UPLOAD_STATE: ${{ steps.release.outputs.asc_upload_state }}
-          ASC_PROCESSING_STATE: ${{ steps.release.outputs.asc_processing_state }}
+          ASC_BUILD_ID: ${{ steps.upload.outputs.asc_build_id }}
+          ASC_UPLOAD_STATE: ${{ steps.upload.outputs.asc_upload_state }}
+          ASC_PROCESSING_STATE: ${{ steps.upload.outputs.asc_processing_state }}
         run: |
           {
-            echo "## Fylto iOS release"
+            echo "## PTDFX iOS release"
             echo "- Source SHA: ${SOURCE_SHA:-not-built}"
             echo "- Marketing version: ${REQUESTED_VERSION}"
             echo "- Build number: ${RESOLVED_BUILD_NUMBER:-not-built}"

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:filerecheck/main.dart' as app;
 import 'package:filerecheck/site_update.dart';
 import 'package:filerecheck/web_startup.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stmini_flutter/stmini_flutter.dart';
@@ -34,10 +35,15 @@ void main() {
   const retry = Key('web_home_retry');
 
   testWidgets(
-    'the installed app uses site startup on iOS and Android',
+    'only Android uses site startup',
     (tester) async {
       app.main();
       await tester.pumpAndSettle();
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        expect(find.byType(app.FileRecheckApp), findsOneWidget);
+        expect(find.byType(PtdfxStartup), findsNothing);
+        return;
+      }
       expect(find.byType(PtdfxStartup), findsOneWidget);
       await tester.pump(siteUpdateTimeout);
       await tester.pumpAndSettle();

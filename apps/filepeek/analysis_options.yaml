@@ -15,6 +15,7 @@ analyzer:
     - ios/**
     - packages/stmini_flutter/**
     - tool/h5_dev/**
+    - tool/ios_release/**
 include: package:flutter_lints/flutter.yaml
 
 linter:

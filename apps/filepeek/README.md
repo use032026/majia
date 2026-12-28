@@ -1,6 +1,6 @@
 # PTDFX
 
-PTDFX 的原生文件工具支持 iOS 和 Android。首次进入文件工具会显示三页本机引导，完成或跳过后在设备上记录进度。通过应用内系统文件选择器读取 JSON、CSV、TXT、LOG，查看格式诊断、搜索内容、修正工作副本和比较 JSON。文件和检查报告只有在用户主动使用系统分享时才会导出。iOS 和 Android 都可根据站点配置启动至富腾 H5。
+PTDFX 的原生文件工具支持 iOS 和 Android。首次进入文件工具会显示三页本机引导，完成或跳过后在设备上记录进度。通过应用内系统文件选择器读取 JSON、CSV、TXT、LOG，查看格式诊断、搜索内容、修正工作副本和比较 JSON。文件和检查报告只有在用户主动使用系统分享时才会导出。iOS 正式包直接启动文件工具。Android 保留站点配置分流。
 
 ## 本地运行
 
@@ -12,7 +12,7 @@ flutter test
 flutter run
 ```
 
-核心逻辑位于 `lib/src/domain/filerecheck_document.dart`；系统文件选择与主动导出位于 `lib/src/data/file_gateway.dart`；启动与引导位于 `lib/src/presentation/intro.dart`，隐私说明及政策入口位于 `lib/src/presentation/privacy_note.dart`，其余界面位于 `lib/main.dart`。测试覆盖引导进度、格式边界、工作副本、错误与撤销、比较、分页及编辑草稿保护。
+核心逻辑位于 `lib/src/domain/filerecheck_document.dart`；系统文件选择与主动导出位于 `lib/src/data/file_gateway.dart`；启动与引导位于 `lib/src/presentation/intro.dart`，隐私说明及政策入口位于 `lib/src/presentation/privacy_note.dart`，文件工具界面位于 `lib/file_app.dart`。测试覆盖引导进度、格式边界、工作副本、错误与撤销、比较、分页及编辑草稿保护。
 
 ## 更名说明
 
@@ -20,11 +20,15 @@ flutter run
 
 2026-10-21 将产品显示名统一为 Fylto；`apps/filepeek` 目录、Dart 包名、Bundle ID、Android applicationId、存储键与资源路径保持不变。同日已用 Fylto 调试构建重采 iPhone、iPad 和 Android 中英文截图，更新网站展示图、商店成图及英文描述/关键词/简介。截图通过调试接口载入仓库示例并由原应用界面渲染，不代表系统文件选择器或真机流程的验证；采集说明见 `artifacts/release-kit/CAPTURE_NOTES.md`，历史验证记录保留原样。
 
-## iOS 和 Android 首页分流
+## iOS 正式构建
 
-iOS 和 Android 每次冷启动向 `https://fylto1.com/_zt/check-update` 发送 POST，JSON 请求体只包含实际安装的营销版本 `version`。当前项目版本为 `1.1.1`。返回 `A` 时打开固定的富腾 H5，返回 `B` 时进入原生文件工具。断网、请求失败、响应无效或等待达到 8 秒时进入 B。已经选中 A 后，网页错误由容器展示重试。
+在干净的检出目录中，从 `apps/filepeek` 执行 `python3 tool/ios_release/prepare.py`，再进入 `tool/ios_release` 执行 `flutter pub get` 和 iOS 构建。这个工程独立锁定 Flutter 和 CocoaPods 依赖，只复制文件工具、iOS 工程及品牌素材。云构建会检查签名 IPA 的身份、版本、校验和、文件名及内容，全部通过后才允许上传。
 
-富腾 H5 通过 [`packages/stmini_flutter`](packages/stmini_flutter) 加载。iOS 沿用 Trip Delta 1.0.13 的容器及会话回执修复，Android 使用同一 STMini 快照中的 Android WebView。日常冷启动可用普通入口 `lib/main.dart` 验收。
+## Android 首页分流
+
+Android 每次冷启动向 `https://fylto1.com/_zt/check-update` 发送 POST，JSON 请求体只包含实际安装的营销版本 `version`。当前项目版本为 `1.1.1`。返回 `A` 时打开固定的富腾 H5，返回 `B` 时进入原生文件工具。断网、请求失败、响应无效或等待达到 8 秒时进入 B。已经选中 A 后，网页错误由容器展示重试。
+
+富腾 H5 通过 [`packages/stmini_flutter`](packages/stmini_flutter) 加载。Android 使用 STMini 快照中的 Android WebView。日常冷启动可用普通入口 `lib/main.dart` 验收。
 
 “我的”中的支付宝、身份认证和银行卡各自打开独立 WebView。直连和动态 IP 线路都由主站的 `#/webview` 加载同源 `common` 页面。子页通过 H5 父页面取得当前 CAPI V2 会话和语言，只有主站顶层页面能读写原生会话存储。返回时沿用 H5 的 `__mini_route_child` 标记关闭子窗口，保留“我的”原位置。Android 需使用支持 `DOCUMENT_START_SCRIPT` 的系统 WebView。
 

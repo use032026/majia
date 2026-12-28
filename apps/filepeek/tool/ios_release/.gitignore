@@ -1,0 +1,7 @@
+/assets/
+/lib/
+/ios/*
+!/ios/Podfile.lock
+/.metadata
+/.flutter-plugins-dependencies
+/build/
