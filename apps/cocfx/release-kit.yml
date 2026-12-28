@@ -1,0 +1,56 @@
+schema_version: 2
+identity:
+  app_name: "CoCFX"
+  operator: "独立开发者"
+  bundle_id: "com.cocfx.lite"
+  target_package: "com.cocfx.lite"
+  android_package: "com.cocfx.lite"
+  version: "1.0.0+1"
+contact:
+  support_email: "giangmisinh9022@icloud.com"
+  production_domain: "cocfx.com"
+  published: true
+platforms:
+  ios:
+    iphone: true
+    ipad: true
+  android:
+    phone: true
+    tablets: auto
+listing:
+  shared_full_description: artifacts/app-store-listing/description-en.txt
+  app_store:
+    primary_locale: en-US
+  google_play:
+    primary_locale: en-US
+    localized_graphics: [en-US, zh-CN]
+  tone: clear, specific, trustworthy
+privacy:
+  urls:
+    en: "https://cocfx.com/privacy.html?lang=en"
+    zh-Hans: "https://cocfx.com/privacy.html?lang=zh"
+  effective_date: "2026-12-28"
+  confirmed:
+    - "Local SQLite log, JPEG attachments and drafts. No app account required."
+    - "Manual unencrypted ZIP backups replace existing data on restore."
+    - "Recently deleted readings expire after 30 days at the next cleanup."
+  open_questions:
+    - "Hosting provider, server access logs, support email retention and final store disclosures"
+website:
+  default_locale: en
+  locales:
+    - en
+    - zh-Hans
+screenshots:
+  source_policy: real-runtime-only
+  app_store:
+    locale: en-US
+    locales: [en-US, zh-Hans]
+    spec: artifacts/app-store-previews/preview-spec.json
+    scenes: [pending, entry, point, reports]
+  google_play:
+    locales: [en-US, zh-CN]
+    spec: artifacts/google-play-listing/preview-spec.json
+    scenes: [pending, entry, point, reports]
+paths:
+  app_root: "apps/cocfx"

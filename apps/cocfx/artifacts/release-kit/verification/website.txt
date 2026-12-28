@@ -1,0 +1,3 @@
+PASS 1440 both pages, languages, queries, persistence, metadata, navigation, 3 previews, privacy, overflow and resources
+PASS 390 both pages, languages, queries, persistence, metadata, navigation, 3 previews, privacy, overflow and resources
+PASS 320 both pages, languages, queries, persistence, metadata, navigation, 3 previews, privacy, overflow and resources

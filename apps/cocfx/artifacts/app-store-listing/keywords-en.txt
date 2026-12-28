@@ -1,0 +1,1 @@
+temperature,log,fridge,freezer,kitchen,restaurant,cafe,inspection,checklist,readings,offline,report

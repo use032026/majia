@@ -2,7 +2,7 @@ import XCTest
 
 /// Run only on a fresh simulator installation of the standard app.
 final class LaunchTests: XCTestCase {
-    let app = XCUIApplication(bundleIdentifier: "local.rounds.cocfx")
+    let app = XCUIApplication(bundleIdentifier: "com.cocfx.lite")
     func capture(_ name: String) {
         let photo = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         photo.name = name

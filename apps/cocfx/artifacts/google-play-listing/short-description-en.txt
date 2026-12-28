@@ -1,0 +1,1 @@
+Log kitchen temperatures, track follow-ups and export reports offline

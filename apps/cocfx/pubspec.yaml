@@ -19,12 +19,14 @@ dependencies:
   image: ^4.8.0
   intl: ^0.20.2
   uuid: ^4.5.2
+  url_launcher: ^6.3.2
 dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  url_launcher_platform_interface: ^2.3.2
 flutter:
   config:
     enable-swift-package-manager: false

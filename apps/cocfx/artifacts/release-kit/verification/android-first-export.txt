@@ -1,0 +1,4 @@
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "文件已生成": []>
+#4      main.<anonymous closure> (integration_test/rounds_test.dart:141:9)
+02:50 +2 -1: Some tests failed.

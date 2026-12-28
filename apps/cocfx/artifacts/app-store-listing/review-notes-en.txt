@@ -1,0 +1,9 @@
+CoCFX is a manual temperature log for food businesses. No account, subscription, paired sensor or demo credentials are required.
+
+1. Choose Set up your first checkpoint. Enter a site and checkpoint name. Set your own limits and keep the all-day schedule. Save.
+2. In Today, select the checkpoint and enter a measured value. For a test with sample data, entering a value outside your chosen limits shows the follow-up flow.
+3. Confirm the reading and choose Save for later. Return to the open check from Today, choose a corrective action, enter an optional recheck and select Resolve.
+4. Review the log in History. Use Reports to select a period containing the check and prepare a PDF or CSV.
+5. Settings includes local reminders, app lock, recently deleted records, ZIP backup and data erasure. A backup is unencrypted. Restoring one replaces current data.
+
+The camera, photo picker, notifications and device authentication are used for optional features. Sample values in screenshots illustrate the interface only. The business determines its own limits and actions.

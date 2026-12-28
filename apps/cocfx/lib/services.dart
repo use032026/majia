@@ -50,6 +50,8 @@ Future<bool> scheduleReminders({bool request = false}) async {
     final enabled = db.settings['reminders'] != false;
     final updated = await _call('reminders', {
       'request': request && enabled,
+      'locked': db.settings['locked'] == true,
+      'language': db.settings['language'],
       'items': reminderQueue(db, DateTime.now()),
     });
     return updated && (!request || enabled);

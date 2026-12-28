@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/open.dart';
 
 import 'history.dart';
+import 'privacy_policy.dart';
 import 'reports.dart';
 import 'services.dart';
 import 'settings.dart';
@@ -327,10 +328,18 @@ class Onboarding extends StatelessWidget {
                                 ),
                               ],
                             ),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton.icon(
+                                onPressed: () => openPrivacyPolicy(c),
+                                icon: const Icon(Icons.open_in_new, size: 16),
+                                label: Text(tr(c, '隐私政策', 'Privacy policy')),
+                              ),
+                            ),
                           ],
                         ),
                         Padding(
-                          padding: const EdgeInsets.only(top: 28),
+                          padding: const EdgeInsets.only(top: 12),
                           child: FilledButton(
                             onPressed: replay
                                 ? finish

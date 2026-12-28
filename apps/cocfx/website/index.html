@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta id="page-description" name="description" content="Schedule kitchen rounds, log temperatures offline and keep rechecks with the original reading.">
+  <title>CoCFX — Kitchen temperature log</title>
+  <link rel="icon" href="assets/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-title-en="CoCFX — Kitchen temperature log" data-title-zh="CoCFX — 餐饮温度巡检簿"
+  data-description-en="Schedule kitchen rounds, log temperatures offline and keep rechecks with the original reading." data-description-zh="离线记录餐饮巡检温度，安排检查计划，跟进异常并保留复测记录。">
+<header class="site-header wrap" id="top">
+  <a class="brand" href="index.html" data-local-page><img width="44" height="44" src="assets/app-icon.png" alt="">CoCFX</a>
+  <nav aria-label="Menu / 导航">
+    <a href="index.html#rounds" data-local-page><span data-lang="en">Features</span><span data-lang="zh">功能</span></a>
+    <a href="privacy.html" data-local-page><span data-lang="en">Privacy</span><span data-lang="zh">隐私政策</span></a>
+    <a href="index.html#support" data-local-page><span data-lang="en">Support</span><span data-lang="zh">支持</span></a>
+  </nav>
+  <div class="language-switch" role="group" aria-label="Language / 语言">
+    <button type="button" data-language-option="en" lang="en">EN</button>
+    <button type="button" data-language-option="zh" lang="zh-Hans">中文</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="intro">
+      <div data-lang="en">
+        <p class="eyebrow">Kitchen temperature log</p>
+        <h1>Every check,<br><em>on record.</em></h1>
+        <p class="lede">From the counter fridge to the kitchen freezer, see what’s due, log a reading and follow up on exceptions. CoCFX works offline without an account.</p>
+      </div>
+      <div data-lang="zh">
+        <p class="eyebrow">餐饮温度巡检簿</p>
+        <h1>每次巡检，<br><em>都有记录。</em></h1>
+        <p class="lede">从吧台冷藏柜到后厨冷冻柜，随时查看待检点位，记录实测温度，跟进异常。CoCFX 无需账号，离线也能使用。</p>
+      </div>
+      <div class="views" role="group" aria-label="App previews / 应用预览">
+        <button type="button" data-view="pending" aria-pressed="true" aria-controls="preview"><span data-lang="en">Today</span><span data-lang="zh">今日巡检</span></button>
+        <button type="button" data-view="entry" aria-pressed="false" aria-controls="preview"><span data-lang="en">Quick log</span><span data-lang="zh">快速记录</span></button>
+        <button type="button" data-view="reports" aria-pressed="false" aria-controls="preview"><span data-lang="en">Reports</span><span data-lang="zh">报告</span></button>
+      </div>
+    </div>
+    <div class="stage" id="preview" aria-live="polite">
+      <div class="screen">
+        <div data-shot="pending">
+          <img data-lang="en" width="1206" height="2622" src="assets/pending-en.png" alt="Today with one open check, one due and one done">
+          <img data-lang="zh" width="1206" height="2622" src="assets/pending-zh.png" alt="今日巡检中各有一项待处理、待检查和已完成">
+        </div>
+        <div data-shot="entry" hidden>
+          <img data-lang="en" width="1206" height="2622" src="assets/entry-en.png" alt="Entering a fridge reading of 3.6 °C">
+          <img data-lang="zh" width="1206" height="2622" src="assets/entry-zh.png" alt="录入冷藏柜实测温度 3.6 °C">
+        </div>
+        <div data-shot="reports" hidden>
+          <img data-lang="en" width="1206" height="2622" src="assets/reports-en.png" alt="Daily summary of checks and exceptions">
+          <img data-lang="zh" width="1206" height="2622" src="assets/reports-zh.png" alt="巡检完成率和异常统计">
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="rounds" class="rounds">
+    <div class="wrap" data-lang="en">
+      <p class="eyebrow">A shift with CoCFX</p>
+      <h2>From the first check to handover</h2>
+      <div class="steps">
+        <article><h3>Plan the round</h3><p>Create a checkpoint for each station. Set your own limits in °C or °F and choose the times your team checks it.</p></article>
+        <article><h3>Keep the original reading</h3><p>If a value falls outside your range, record what you did and add a recheck. Save an open issue to pick up later from Today.</p></article>
+        <article><h3>Share the day’s log</h3><p>Filter past readings by checkpoint or operator. Choose a date range for a PDF report or a CSV spreadsheet.</p></article>
+      </div>
+      <p class="note">Your team sets the limits and decides how to respond. CoCFX does not assess food safety or certify compliance.</p>
+    </div>
+    <div class="wrap" data-lang="zh">
+      <p class="eyebrow">用 CoCFX 完成一轮巡检</p>
+      <h2>从开班检查到交接班</h2>
+      <div class="steps">
+        <article><h3>安排巡检</h3><p>为每处设备建立检查点。用摄氏度或华氏度设定门店自己的上下限，再按班次安排检查时间。</p></article>
+        <article><h3>保留原始读数</h3><p>遇到超出范围的读数，记下处理措施并添加复测值。暂时处理不了的事项，可以从「今日」继续跟进。</p></article>
+        <article><h3>分享当日记录</h3><p>按检查点或操作人员筛选历史记录，选择日期范围，生成 PDF 报告或导出 CSV 表格。</p></article>
+      </div>
+      <p class="note">温度范围和处理方式由门店决定。CoCFX 不判断食品是否安全，也不提供合规证明。</p>
+    </div>
+  </section>
+  <section id="support" class="support wrap">
+    <div>
+      <div data-lang="en"><p class="eyebrow">Support</p><h2>Help with your log</h2><p>Include the app version and the step you reached. Please leave out staff names and full backups.</p></div>
+      <div data-lang="zh"><p class="eyebrow">使用支持</p><h2>巡检簿使用帮助</h2><p>来信请说明应用版本和遇到问题的步骤。请勿附上人员姓名或完整备份。</p></div>
+      <a class="mail" href="mailto:giangmisinh9022@icloud.com">giangmisinh9022@icloud.com ↗</a>
+    </div>
+    <div>
+      <div data-lang="en">
+        <details open><summary>How do I move my log to a new device?</summary><p>In Settings, create a ZIP backup and save it privately. It is unencrypted. On the other device, back up any existing records first. Restoring the ZIP replaces them.</p></details>
+        <details><summary>Can I correct a reading?</summary><p>Open the record in History, enter the correction and give a reason. The original and corrected values stay in the revision history.</p></details>
+        <details><summary>Where do deleted readings go?</summary><p>Open Recently deleted in Settings to restore a reading or remove it permanently. The app clears items after 30 days during its next cleanup.</p></details>
+      </div>
+      <div data-lang="zh">
+        <details open><summary>如何把巡检簿迁移到新设备？</summary><p>在「设置」中创建 ZIP 备份。文件未经加密，请妥善保管。恢复会覆盖目标设备的现有记录，操作前请先单独备份这些记录。</p></details>
+        <details><summary>读数填错了怎么办？</summary><p>在「历史」中打开对应记录，输入修正值并填写原因。修正历史会保留修改前后的数值。</p></details>
+        <details><summary>删除的记录在哪里？</summary><p>在「设置」的「最近删除」中可以恢复或提前永久删除记录。记录保留满 30 天后，应用会在下次清理时移除。</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <span>© 2026 CoCFX · <span data-lang="en">Independent developer</span><span data-lang="zh">独立开发者</span></span>
+  <a href="privacy.html" data-local-page><span data-lang="en">Privacy policy</span><span data-lang="zh">隐私政策</span></a>
+  <a href="#top"><span data-lang="en">Back to top ↑</span><span data-lang="zh">返回顶部 ↑</span></a>
+</footer>
+</body>
+</html>

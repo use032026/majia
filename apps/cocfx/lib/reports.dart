@@ -559,6 +559,7 @@ class _ExportState extends State<_ExportPage> {
       } else {
         final ok = await channel.invokeMethod<bool>(action, {
           'path': file.path,
+          'zh': widget.options['zh'],
         });
         if (ok != true) throw const FormatException();
       }

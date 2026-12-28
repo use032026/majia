@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart'
 import 'package:flutter/material.dart';
 
 import 'main.dart' show Onboarding;
+import 'privacy_policy.dart';
 import 'reports.dart' show exportCsv;
 import 'services.dart';
 import 'store.dart';
@@ -379,8 +380,8 @@ class SettingsPage extends StatelessWidget {
                 toast(
                   c,
                   c.s(
-                    '未能验证身份。请检查设备密码或面容 ID 后重试。',
-                    'Authentication failed. Check your device passcode or Face ID and retry.',
+                    '未能验证身份。请检查设备密码或生物识别设置后重试。',
+                    'Authentication failed. Check your device passcode or biometric settings and retry.',
                   ),
                 );
               }
@@ -477,6 +478,7 @@ class SettingsPage extends StatelessWidget {
             () => push(c, Onboarding(replay: true)),
             icon: Icons.explore_outlined,
           ),
+          _privacyTile(c),
           _tile(
             c,
             c.s('帮助、隐私与关于', 'Help, privacy & about'),
@@ -489,6 +491,18 @@ class SettingsPage extends StatelessWidget {
     );
   }
 }
+
+Widget _privacyTile(BuildContext c) => _tile(
+  c,
+  c.s('隐私政策', 'Privacy policy'),
+  () => openPrivacyPolicy(c),
+  icon: Icons.privacy_tip_outlined,
+  trailing: Icon(
+    Icons.open_in_new,
+    size: 18,
+    color: c.palette.onSurfaceVariant,
+  ),
+);
 
 class _About extends StatelessWidget {
   const _About();
@@ -548,6 +562,8 @@ class _About extends StatelessWidget {
           style: const TextStyle(height: 1.55),
         ),
       ),
+      const SizedBox(height: 10),
+      _group([_privacyTile(c)]),
       ...section(
         c.s('记录用途', 'Scope'),
         c.s(

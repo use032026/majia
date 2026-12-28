@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'services.dart';
 import 'store.dart';
@@ -259,12 +260,7 @@ class _EntryState extends State<EntryPage> {
         );
       }
     } finally {
-      if (file != null &&
-          file.path.startsWith('${Directory.systemTemp.path}/')) {
-        try {
-          await File(file.path).delete();
-        } on FileSystemException catch (_) {}
-      }
+      if (file != null) await discardPickerCopy(file.path);
       if (mounted) setState(() => busy = false);
     }
   }
@@ -893,4 +889,23 @@ void savePhoto(String path, String full, String thumb) {
       : img.copyResize(original, height: 300);
   File(full).writeAsBytesSync(img.encodeJpg(original, quality: 95));
   File(thumb).writeAsBytesSync(img.encodeJpg(small, quality: 80));
+}
+
+Future<void> discardPickerCopy(String path) async {
+  try {
+    // Android's picker uses cacheDir, while Dart may use code_cache.
+    final cache = Platform.isAndroid
+        ? await getTemporaryDirectory()
+        : Directory.systemTemp;
+    final root = await cache.resolveSymbolicLinks();
+    final source = File(path);
+    if (await FileSystemEntity.type(path, followLinks: false) !=
+        FileSystemEntityType.file) {
+      return;
+    }
+    final resolved = await source.resolveSymbolicLinks();
+    if (resolved.startsWith('$root/')) await source.delete();
+  } on Exception {
+    // A missing or unavailable cache should not interrupt entry or saving.
+  }
 }

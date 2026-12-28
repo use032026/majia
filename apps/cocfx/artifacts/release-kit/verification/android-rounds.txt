@@ -1,0 +1,16 @@
+00:00 +0: setup, quick checks, corrective action, reports and ZIP on mobile
+CoCFX screen intro
+CoCFX screen point
+CoCFX screen today
+CoCFX screen entry
+CoCFX screen pending
+CoCFX screen follow
+CoCFX screen logged
+CoCFX screen history
+CoCFX screen reports
+CoCFX screen export-pdf
+CoCFX screen export-csv
+CoCFX screen settings
+CoCFX screen dark
+00:37 +1: (tearDownAll)
+00:37 +2: All tests passed!

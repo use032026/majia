@@ -1,0 +1,7 @@
+CoCFX_Kit_35
+OK
+15
+35
+Physical size: 1080x2400
+Physical density: 420
+Override density: 380

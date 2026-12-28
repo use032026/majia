@@ -1,0 +1,4 @@
+PASS external browser foreground · en
+PASS external browser foreground · zh-Hans
+Test Case '-[CoCFXLaunch.PrivacyLinkTests testPrivacyLinks]' passed (38.146 seconds).
+** TEST EXECUTE SUCCEEDED **

@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:url_launcher_platform_interface/link.dart' show LinkDelegate;
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:cocfx/main.dart';
 import 'package:cocfx/store.dart';
 import 'package:cocfx/entry.dart';
@@ -55,6 +58,65 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pumpAndSettle();
   }
+
+  testWidgets('privacy links follow the active app language at every entry', (
+    t,
+  ) async {
+    final original = UrlLauncherPlatform.instance;
+    final browser = _Browser();
+    UrlLauncherPlatform.instance = browser;
+    addTearDown(() => UrlLauncherPlatform.instance = original);
+    t.binding.platformDispatcher.localesTestValue = const [Locale('zh', 'TW')];
+    addTearDown(t.binding.platformDispatcher.clearLocalesTestValue);
+    await start(t);
+    expect(browser.urls, isEmpty);
+    await tap(t, '隐私政策');
+    expect(browser.urls.single, 'https://cocfx.com/privacy.html?lang=zh');
+    expect(db.settings['onboarded'], isNot(true));
+    await tap(t, '跳过');
+    await tap(t, '设置');
+    db.configure({'language': 'en'});
+    await t.pumpAndSettle();
+    await tap(t, 'Privacy policy');
+    expect(browser.urls.last, 'https://cocfx.com/privacy.html?lang=en');
+    await tap(t, 'Help, privacy & about');
+    await tap(t, 'Privacy policy');
+    expect(browser.urls.last, 'https://cocfx.com/privacy.html?lang=en');
+    expect(browser.urls, hasLength(3));
+    await unmount(t);
+  });
+
+  testWidgets('privacy link remains available if a browser cannot launch', (
+    t,
+  ) async {
+    final original = UrlLauncherPlatform.instance;
+    final browser = _Browser()..available = false;
+    UrlLauncherPlatform.instance = browser;
+    addTearDown(() => UrlLauncherPlatform.instance = original);
+    String? copied;
+    final messenger = t.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = call.arguments['text'];
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await start(t);
+    await tap(t, 'Privacy policy');
+    expect(find.text('https://cocfx.com/privacy.html?lang=en'), findsOneWidget);
+    await tap(t, 'Copy link');
+    expect(copied, 'https://cocfx.com/privacy.html?lang=en');
+    expect(find.byType(AlertDialog), findsNothing);
+    browser.fail = true;
+    db.configure({'language': 'zh'});
+    await t.pumpAndSettle();
+    await tap(t, '隐私政策');
+    expect(find.text('https://cocfx.com/privacy.html?lang=zh'), findsOneWidget);
+    await tap(t, '关闭');
+    expect(find.text('跳过'), findsOneWidget);
+    await unmount(t);
+  });
 
   testWidgets(
     'skip survives process restart, replay dismisses, settings follow system',
@@ -228,6 +290,23 @@ void main() {
     expect(t.getBottomLeft(setup).dy, lessThan(568));
     await unmount(t);
   });
+}
+
+class _Browser extends UrlLauncherPlatform {
+  final urls = <String>[];
+  bool available = true;
+  bool fail = false;
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    expect(options.mode, PreferredLaunchMode.externalApplication);
+    urls.add(url);
+    if (fail) throw PlatformException(code: 'unavailable');
+    return available;
+  }
 }
 
 class _WriteFailure extends Store {

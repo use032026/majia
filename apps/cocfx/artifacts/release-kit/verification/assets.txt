@@ -1,0 +1,14 @@
+app-store-previews 16 ['en-US', 'zh-Hans'] RGB all OK, inputs verified against new iOS captures
+google-play-listing 10 ['en-US', 'zh-CN'] RGB all OK, inputs verified against previous Android capture SHA-256 hashes
+website/assets/app-icon.png (1024, 1024) RGB 651522
+artifacts/google-play-listing/icon-512.png (512, 512) RGBA 80648
+description-en.txt 1431 chars 1432 bytes
+description-zh-Hans.txt 481 chars 1343 bytes
+keywords-en.txt 99 chars 99 bytes
+keywords-zh-Hans.txt 34 chars 88 bytes
+name-en.txt 5 chars 5 bytes
+review-notes-en.txt 1067 chars 1067 bytes
+subtitle-en.txt 23 chars 23 bytes
+subtitle-zh-Hans.txt 7 chars 21 bytes
+short-description-en.txt 69 chars 69 bytes
+short-description-zh-CN.txt 36 chars 88 bytes

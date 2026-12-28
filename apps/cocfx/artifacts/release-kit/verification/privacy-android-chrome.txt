@@ -1,0 +1,21 @@
+2026-12-28 | Android 15 (API 35) emulator | Chrome 124.0.6367.219
+CoCFX 1.0.0 (1) | com.cocfx.lite | Android Debug
+APK SHA-256 e719aaa7bf405bcd8fa75ff33c885e05b89506d2d8799a8f6cbc16607bbd9b1f
+
+PASS Introduction (English)
+Chrome address bar cocfx.com/privacy.html?lang=en | Connection is secure
+Privacy policy — CoCFX | Effective December 28, 2026
+Matched all 9 headings and support email. Return to CoCFX verified.
+What stays on your device / Camera and photos / Local reminders / App lock and previews / Reports and sharing / Backups and restore / Keeping and deleting records / Website and email / Changes and contact
+
+PASS Settings (简体中文)
+Chrome address bar cocfx.com/privacy.html?lang=zh | Connection is secure
+隐私政策 — CoCFX | 2026 年 12 月 28 日生效
+Matched all 9 headings and support email. Return to CoCFX verified.
+保存在设备上的资料 / 相机与照片 / 本地提醒 / 应用锁与后台预览 / 报告与分享 / 备份与恢复 / 保留与删除记录 / 网站与电子邮件 / 政策变更与联系方式
+
+PASS About (English)
+Chrome address bar cocfx.com/privacy.html?lang=en | Connection is secure
+Privacy policy — CoCFX | Effective December 28, 2026
+Matched all 9 headings and support email. Return to CoCFX verified.
+What stays on your device / Camera and photos / Local reminders / App lock and previews / Reports and sharing / Backups and restore / Keeping and deleting records / Website and email / Changes and contact

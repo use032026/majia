@@ -1,0 +1,17 @@
+package: name='com.cocfx.lite' versionCode='1' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'30'
+targetSdkVersion:'36'
+application-label:'CoCFX'
+launchable-activity: name='com.cocfx.lite.MainActivity'  label='' icon=''
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Stopping: com.cocfx.lite
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.cocfx.lite/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cocfx.lite/.MainActivity
+TotalTime: 2510
+WaitTime: 2513
+Complete
+ledger.db
+photos

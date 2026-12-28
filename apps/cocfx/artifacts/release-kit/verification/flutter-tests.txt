@@ -1,0 +1,44 @@
+00:00 +0: loading /Users/starburst/majia/apps/cocfx/test/store_test.dart
+00:00 +0: /Users/starburst/majia/apps/cocfx/test/backup_test.dart: restore verified SQLite rows, snapshots, settings, attachments, trash and drafts after reset
+00:01 +1: /Users/starburst/majia/apps/cocfx/test/backup_test.dart: restore verified SQLite rows, snapshots, settings, attachments, trash and drafts after reset
+00:01 +2: /Users/starburst/majia/apps/cocfx/test/backup_test.dart: restore verified SQLite rows, snapshots, settings, attachments, trash and drafts after reset
+00:01 +3: /Users/starburst/majia/apps/cocfx/test/backup_test.dart: restore verified SQLite rows, snapshots, settings, attachments, trash and drafts after reset
+00:01 +4: /Users/starburst/majia/apps/cocfx/test/backup_test.dart: restore verified SQLite rows, snapshots, settings, attachments, trash and drafts after reset
+00:01 +5: /Users/starburst/majia/apps/cocfx/test/backup_test.dart: restore verified SQLite rows, snapshots, settings, attachments, trash and drafts after reset
+00:01 +6: /Users/starburst/majia/apps/cocfx/test/backup_test.dart: restore verified SQLite rows, snapshots, settings, attachments, trash and drafts after reset
+00:01 +7: /Users/starburst/majia/apps/cocfx/test/backup_test.dart: restore verified SQLite rows, snapshots, settings, attachments, trash and drafts after reset
+00:01 +8: /Users/starburst/majia/apps/cocfx/test/backup_test.dart: restore verified SQLite rows, snapshots, settings, attachments, trash and drafts after reset
+00:01 +9: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +10: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +11: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +12: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +13: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +14: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +15: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +16: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +17: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +18: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +19: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +20: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:01 +21: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:02 +22: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:02 +23: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:02 +24: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: First setup validates both limits, translates units without rounding and schedules today
+00:03 +25: /Users/starburst/majia/apps/cocfx/test/widget_test.dart: privacy links follow the active app language at every entry
+00:03 +26: /Users/starburst/majia/apps/cocfx/test/widget_test.dart: privacy links follow the active app language at every entry
+00:03 +27: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: Schedule sheet, date wheel and editor cancel without mutation, then persist two rules
+00:03 +28: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: Schedule sheet, date wheel and editor cancel without mutation, then persist two rules
+00:04 +29: /Users/starburst/majia/apps/cocfx/test/widget_test.dart: skip survives process restart, replay dismisses, settings follow system
+00:04 +30: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: Chinese large dark compact layout supports manual-only points, inactive lock denial and operator creation
+00:04 +31: /Users/starburst/majia/apps/cocfx/test/widget_test.dart: normal signed keypad, persistence after relaunch, undo and re-entry
+00:04 +32: /Users/starburst/majia/apps/cocfx/test/widget_test.dart: normal signed keypad, persistence after relaunch, undo and re-entry
+00:04 +33: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: Switching sites isolates checkpoints, editing limits leaves active task snapshot intact
+00:05 +34: /Users/starburst/majia/apps/cocfx/test/widget_test.dart: out-of-range original, defer, require action, resolve and preserve recheck
+00:05 +35: /Users/starburst/majia/apps/cocfx/test/widget_test.dart: out-of-range original, defer, require action, resolve and preserve recheck
+00:05 +36: /Users/starburst/majia/apps/cocfx/test/widget_test.dart: out-of-range original, defer, require action, resolve and preserve recheck
+00:05 +37: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: Editing a point preserves dates and compares overlapping schedules by civil day
+00:05 +38: /Users/starburst/majia/apps/cocfx/test/settings_test.dart: Editing a point preserves dates and compares overlapping schedules by civil day
+00:05 +39: /Users/starburst/majia/apps/cocfx/test/widget_test.dart: resuming a scheduled draft after disabling and changing units retains the C reading
+00:06 +40: /Users/starburst/majia/apps/cocfx/test/widget_test.dart: missed tasks require actual measurement or a reason, no synthetic records
+00:06 +41: /Users/starburst/majia/apps/cocfx/test/widget_test.dart: failed first-run write stays recoverable on a compact screen
+00:06 +42: All tests passed!

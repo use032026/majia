@@ -1,0 +1,2 @@
+iphone — com.cocfx.lite: 19873 — Both languages passed.
+ipad — com.cocfx.lite: 24831 — Both languages passed.

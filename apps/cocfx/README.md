@@ -1,12 +1,14 @@
 # CoCFX
 
-餐饮小店的离线温度巡检簿。适配 iPhone 和 iPad，最低 iOS 16。支持简体中文、英文、系统深浅色和本地备份。不需要账号、联网或专用温度计。
+餐饮小店的离线温度巡检簿。支持 iPhone、iPad（最低 iOS 16）和 Android（最低 Android 11，API 30）。支持简体中文、英文、系统深浅色和本地备份。巡检不需要账号、联网或专用温度计。在线隐私政策需要联网查看。
 
-[使用帮助与隐私说明](docs/support/index.html)
+[使用帮助](website/index.html) · [隐私政策](https://cocfx.com/privacy.html?lang=zh) · [Privacy policy](https://cocfx.com/privacy.html?lang=en) · [商店素材说明](artifacts/release-kit/README.md)
+
+引导页、设置中的「帮助与说明」以及关于页均可打开隐私政策。应用按当前界面语言交给系统浏览器，浏览器无法启动时提供可复制的网址。链接只含语言参数。
 
 ## 运行应用
 
-版本为 1.0.0（1），开发标识为 `local.rounds.cocfx`，未配置发行团队。工程支持 iOS 模拟器，真机运行前需在 Xcode 中配置签名。
+版本为 1.0.0（1），iOS Bundle ID 与 Android 应用标识均为 `com.cocfx.lite`，未配置发行团队。工程支持 iOS 模拟器，真机运行前需在 Xcode 中配置签名。
 
 使用 Flutter 3.47.7、Dart 3.13.5、Xcode 27.2、CocoaPods 1.17.0。在 `apps/cocfx/` 中执行以下命令，将 `SIMULATOR_UDID` 替换为目标模拟器的标识。iOS 原生工程入口为 `ios/Runner.xcworkspace`。
 
@@ -15,6 +17,19 @@ fvm flutter pub get
 fvm flutter devices
 fvm flutter run -d SIMULATOR_UDID
 ```
+
+### Android 本地调试
+
+包名为 `com.cocfx.lite`，工程位于 `android/`。使用项目固定的 Flutter SDK、Android SDK 36、NDK 28.2.13676358 和 Android Studio 自带的 JDK。选择独立测试模拟器后运行下列命令。该工程没有配置发行签名。
+
+```sh
+fvm flutter pub get
+fvm flutter devices
+fvm flutter run --debug -d ANDROID_DEVICE_ID
+fvm flutter test integration_test/rounds_test.dart -d ANDROID_DEVICE_ID
+```
+
+Android 通过系统相机或图片选择器附图，通过系统文件选择器保存和导入文件。应用锁使用 Android 11 起支持的系统设备凭据或强生物识别。Android 11 和 12 开启后台隐私遮罩时会同时限制截屏。提醒使用系统非精确闹钟，可能受省电策略影响。最近 64 条事件会在打开应用和数据变化时更新。
 
 ## 完成一次巡检
 
@@ -45,3 +60,4 @@ fvm flutter test integration_test/volume_test.dart -d TEST_SIMULATOR_UDID
 - lib/points.dart 与 settings.dart 管理场所、人员、计划、系统偏好和隐私。
 - lib/history.dart、record_page.dart、report_data.dart 和 reports.dart 负责趋势、修正与导出。
 - lib/services.dart、backup.dart 与 reminders.dart 实现本地服务、备份校验和提醒调度。iOS 文件选择、PDF、预览、打印、认证和后台遮罩位于 ios/Runner。
+- `android/app/src/main/kotlin/com/cocfx/lite/` 包含系统认证、文件选择、提醒、报告渲染、预览和打印实现。原生 SQLite 库仅在 Android 引入，供主线程和备份校验 isolate 使用。

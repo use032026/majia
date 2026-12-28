@@ -12,7 +12,7 @@ pid=$!
 data=''
 while kill -0 "$pid" 2>/dev/null; do
   if [[ -z "$data" ]] && grep -q 'CoCFX screen' "$out"; then
-    data=$(xcrun simctl get_app_container "$device" local.rounds.cocfx data 2>/dev/null || true)
+    data=$(xcrun simctl get_app_container "$device" com.cocfx.lite data 2>/dev/null || true)
   fi
   if [[ -n "$data" && -d "$data/Library/Application Support/RoundEvidence" ]]; then
     rsync -a "$data/Library/Application Support/RoundEvidence/" "$folder/" || true

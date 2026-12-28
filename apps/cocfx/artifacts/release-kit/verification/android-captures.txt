@@ -1,0 +1,19 @@
+00:00 +0: CoCFX bilingual rounds
+CoCFX screen en-point
+CoCFX screen en-today
+CoCFX screen en-entry
+CoCFX screen en-pending
+CoCFX screen en-follow
+CoCFX screen en-logged
+CoCFX screen en-history
+CoCFX screen en-reports
+CoCFX screen zh-point
+CoCFX screen zh-today
+CoCFX screen zh-entry
+CoCFX screen zh-pending
+CoCFX screen zh-follow
+CoCFX screen zh-logged
+CoCFX screen zh-history
+CoCFX screen zh-reports
+01:50 +1: setup, quick checks, corrective action, reports and ZIP on mobile
+Both languages passed.

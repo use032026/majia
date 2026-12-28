@@ -1,0 +1,4 @@
+Debug (iphoneos) · Runner = com.cocfx.lite · RunnerTests = com.cocfx.lite.RunnerTests · Runner LaunchAction = Debug
+Profile (iphoneos) · Runner = com.cocfx.lite · RunnerTests = com.cocfx.lite.RunnerTests · Run-Profile LaunchAction = Profile
+Release (iphoneos) · Runner = com.cocfx.lite · RunnerTests = com.cocfx.lite.RunnerTests · Run-Release LaunchAction = Release
+Android · namespace = applicationId = com.cocfx.lite

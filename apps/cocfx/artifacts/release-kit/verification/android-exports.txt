@@ -1,0 +1,6 @@
+PASS PDFKit · 1 page · 南岸咖啡 / 吧台冷藏柜 / 后厨冷冻柜 / 调整设备 / 3.6 / -8.0 / -16.2 / 合规证明
+PASS CSV · UTF-8 BOM · 28 columns · 2 readings · 1 resolved exception · recheck value matched
+PASS ZIP · CRC / manifest SHA-256 / SQLite integrity / JPEG and thumbnail / CSV photo reference matched
+9bb364875ed3f3832330dbed2df564a395d643b7fbd3e6e041911a89df2107d7 sample.pdf 260235 bytes
+0c109e24ccd96277c7be7832c7b6caa72ddf2779400b8c1c0e34922144dd6723 sample.csv 1390 bytes
+6ce26ffe371e22b260abd703c3619bf6e6d482a7c466fdbea7a64ca6db80740c sample.zip 40397 bytes

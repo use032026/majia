@@ -1,0 +1,288 @@
+{
+  "schema_version": 2,
+  "store": "app_store",
+  "app_name": "CoCFX",
+  "font_path": "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+  "qa_dir": "qa",
+  "defaults": {
+    "background_top": "#08664F",
+    "background_bottom": "#042E2B",
+    "text_color": "#FFFFFF",
+    "muted_text_color": "#D4FF9A"
+  },
+  "items": [
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-US/iphone/01-pending.png",
+      "output": "final/en-US/iphone/01-pending.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "Today’s rounds",
+      "subheadline": "See what’s due and what needs attention.",
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+      "background_top": "#08664F",
+      "background_bottom": "#042E2B",
+      "text_color": "#F6FFF8",
+      "muted_text_color": "#D4FF9A"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-US/ipad/01-pending.png",
+      "output": "final/en-US/ipad/01-pending.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "Today’s rounds",
+      "subheadline": "See what’s due and what needs attention.",
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+      "background_top": "#08664F",
+      "background_bottom": "#042E2B",
+      "text_color": "#F6FFF8",
+      "muted_text_color": "#D4FF9A"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-US/iphone/02-entry.png",
+      "output": "final/en-US/iphone/02-entry.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "Log a reading",
+      "subheadline": "Compare it with your own limits.",
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+      "background_top": "#E4F8E9",
+      "background_bottom": "#93D7B3",
+      "text_color": "#063E33",
+      "muted_text_color": "#155348"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-US/ipad/02-entry.png",
+      "output": "final/en-US/ipad/02-entry.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "Log a reading",
+      "subheadline": "Compare it with your own limits.",
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+      "background_top": "#E4F8E9",
+      "background_bottom": "#93D7B3",
+      "text_color": "#063E33",
+      "muted_text_color": "#155348"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-US/iphone/03-point.png",
+      "output": "final/en-US/iphone/03-point.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "Set your limits",
+      "subheadline": "Choose a range and schedule for each stop.",
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+      "background_top": "#16483C",
+      "background_bottom": "#062D2B",
+      "text_color": "#F7FFF9",
+      "muted_text_color": "#D4FF9A"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-US/ipad/03-point.png",
+      "output": "final/en-US/ipad/03-point.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "Set your limits",
+      "subheadline": "Choose a range and schedule for each stop.",
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+      "background_top": "#16483C",
+      "background_bottom": "#062D2B",
+      "text_color": "#F7FFF9",
+      "muted_text_color": "#D4FF9A"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-US/iphone/04-reports.png",
+      "output": "final/en-US/iphone/04-reports.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "Review the day",
+      "subheadline": "Count completed checks and exceptions.",
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+      "background_top": "#CEFF89",
+      "background_bottom": "#7BD5A8",
+      "text_color": "#063D30",
+      "muted_text_color": "#154F39"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "en-US",
+      "source": "source/en-US/ipad/04-reports.png",
+      "output": "final/en-US/ipad/04-reports.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "Review the day",
+      "subheadline": "Count completed checks and exceptions.",
+      "font_path": "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+      "background_top": "#CEFF89",
+      "background_bottom": "#7BD5A8",
+      "text_color": "#063D30",
+      "muted_text_color": "#154F39"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/zh-Hans/iphone/01-pending.png",
+      "output": "final/zh-Hans/iphone/01-pending.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "今日巡检，一目了然",
+      "subheadline": "查看待检点位和需要跟进的读数。",
+      "font_path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+      "background_top": "#08664F",
+      "background_bottom": "#042E2B",
+      "text_color": "#F6FFF8",
+      "muted_text_color": "#D4FF9A"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/zh-Hans/ipad/01-pending.png",
+      "output": "final/zh-Hans/ipad/01-pending.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "今日巡检，一目了然",
+      "subheadline": "查看待检点位和需要跟进的读数。",
+      "font_path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+      "background_top": "#08664F",
+      "background_bottom": "#042E2B",
+      "text_color": "#F6FFF8",
+      "muted_text_color": "#D4FF9A"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/zh-Hans/iphone/02-entry.png",
+      "output": "final/zh-Hans/iphone/02-entry.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "记录实测温度",
+      "subheadline": "按自定范围核对读数。",
+      "font_path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+      "background_top": "#E4F8E9",
+      "background_bottom": "#93D7B3",
+      "text_color": "#063E33",
+      "muted_text_color": "#155348"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/zh-Hans/ipad/02-entry.png",
+      "output": "final/zh-Hans/ipad/02-entry.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "记录实测温度",
+      "subheadline": "按自定范围核对读数。",
+      "font_path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+      "background_top": "#E4F8E9",
+      "background_bottom": "#93D7B3",
+      "text_color": "#063E33",
+      "muted_text_color": "#155348"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/zh-Hans/iphone/03-point.png",
+      "output": "final/zh-Hans/iphone/03-point.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "自定范围和计划",
+      "subheadline": "为每个检查点设置温度范围和巡检时间。",
+      "font_path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+      "background_top": "#16483C",
+      "background_bottom": "#062D2B",
+      "text_color": "#F7FFF9",
+      "muted_text_color": "#D4FF9A"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/zh-Hans/ipad/03-point.png",
+      "output": "final/zh-Hans/ipad/03-point.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "自定范围和计划",
+      "subheadline": "为每个检查点设置温度范围和巡检时间。",
+      "font_path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+      "background_top": "#16483C",
+      "background_bottom": "#062D2B",
+      "text_color": "#F7FFF9",
+      "muted_text_color": "#D4FF9A"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/zh-Hans/iphone/04-reports.png",
+      "output": "final/zh-Hans/iphone/04-reports.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "headline": "回顾当日巡检",
+      "subheadline": "汇总已完成的检查和异常读数。",
+      "font_path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+      "background_top": "#CEFF89",
+      "background_bottom": "#7BD5A8",
+      "text_color": "#063D30",
+      "muted_text_color": "#154F39"
+    },
+    {
+      "kind": "screenshot",
+      "locale": "zh-Hans",
+      "source": "source/zh-Hans/ipad/04-reports.png",
+      "output": "final/zh-Hans/ipad/04-reports.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "headline": "回顾当日巡检",
+      "subheadline": "汇总已完成的检查和异常读数。",
+      "font_path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+      "background_top": "#CEFF89",
+      "background_bottom": "#7BD5A8",
+      "text_color": "#063D30",
+      "muted_text_color": "#154F39"
+    }
+  ],
+  "icon": "../../website/assets/app-icon.png"
+}

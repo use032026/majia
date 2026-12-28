@@ -198,7 +198,10 @@ ThemeData ledgerTheme(Brightness b) {
       space: 1,
     ),
     pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {TargetPlatform.iOS: CupertinoPageTransitionsBuilder()},
+      builders: {
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+      },
     ),
   );
 }

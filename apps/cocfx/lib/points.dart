@@ -972,7 +972,7 @@ class _RuleEditorState extends State<_RuleEditor> {
                 )
               : c.s(
                   '保存检查点后生效。系统提醒数量有限，优先安排最近的任务。请定期打开应用更新提醒。',
-                  'Changes apply when you save the checkpoint. iOS limits queued notifications, so the nearest checks take priority. Open the app regularly to refresh reminders.',
+                  'Changes apply when you save the checkpoint. The number of queued reminders is limited, so the nearest checks take priority. Open the app regularly to refresh reminders.',
                 ),
         ),
         const SizedBox(height: 20),

@@ -18,17 +18,26 @@ Future<J> _unpack(File zip, Directory stage) =>
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
-    'setup, quick checks, corrective action, reports and ZIP on iOS',
+    'setup, quick checks, corrective action, reports and ZIP on mobile',
     (t) async {
       // Isolated fixtures. Never open or replace the product's database.
       final evidence = Directory(
         '${(await getApplicationSupportDirectory()).path}/RoundEvidence',
       )..createSync(recursive: true);
-      final temp = Directory.systemTemp.createTempSync('inspection');
+      // Match the application's private storage, with a fresh test-only root.
+      // Android's Directory.systemTemp can refer to the runtime's code cache.
+      final temp = evidence.parent.createTempSync('inspection-');
+      addTearDown(() {
+        if (temp.existsSync()) temp.deleteSync(recursive: true);
+      });
       db = Store(Directory('${temp.path}/active'));
       db.configure({'language': 'zh', 'theme': 'light'});
       await t.pumpWidget(const app.CoCFX());
       await t.pumpAndSettle();
+      if (Platform.isAndroid) {
+        await binding.convertFlutterSurfaceToImage();
+        await t.pump();
+      }
       Future<void> shot(String name) async {
         await t.pumpAndSettle();
         await t.pump(const Duration(milliseconds: 300));
@@ -119,6 +128,17 @@ void main() {
         db.photo(filename).path,
         db.photo(filename, thumb: true).path,
       );
+      if (Platform.isAndroid) {
+        final cache = await (await getTemporaryDirectory()).createTemp(
+          'picker-',
+        );
+        addTearDown(() => cache.delete(recursive: true));
+        final copy = await original.copy('${cache.path}/picker.png');
+        await discardPickerCopy(copy.path);
+        expect(copy.existsSync(), isFalse);
+        await discardPickerCopy(original.path);
+        expect(original.existsSync(), isTrue);
+      }
       final record = db.records(DateTime.now(), DateTime.now()).first;
       db.put('record', {
         ...record,
@@ -166,7 +186,6 @@ void main() {
       await t.pumpWidget(const SizedBox());
       await t.pumpAndSettle();
       db.dispose();
-      temp.deleteSync(recursive: true);
     },
   );
 }

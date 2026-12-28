@@ -1,0 +1,18 @@
+CoCFX is a temperature log for cafés, kitchens and small food businesses. Open Today to see which checks are due, which are done and which readings still need attention. You can record a round offline without an account.
+
+Plan the round
+Set up checkpoints for a counter fridge, a freezer or a hot holding station. Choose Celsius or Fahrenheit, enter your own limits and schedule checks for the times that suit your team.
+
+Record a reading
+Enter the temperature you measured. Add an operator, a note or a photo for context. An extra reading stays separate from the scheduled round. If you miss a check, you can enter the actual measurement time or explain why the check was unavailable.
+
+Follow up on exceptions
+When a reading falls outside your limits, confirm the value and record what you did. You can save it for later and return from Today. A recheck stays alongside the original reading.
+
+Look back and report
+Search by checkpoint, note or action. Review trends and keep the reason for a correction with the record. Choose a date range for a PDF report or export CSV for a spreadsheet.
+
+Keep a backup
+Your log lives on the device. Save a full ZIP backup in a private location. The archive is unencrypted, and restoring it replaces the current log and settings.
+
+CoCFX supports English and Simplified Chinese. Your business sets the limits and decides how to respond. CoCFX does not determine food safety or certify compliance.
