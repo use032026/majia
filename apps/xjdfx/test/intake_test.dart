@@ -40,6 +40,54 @@ void main() {
   }
 
   testWidgets(
+    'Unassigning a device clears its next intake but keeps the old ticket',
+    (t) async {
+      final ticket = s.save({
+        'type': 'phone',
+        'model': 'Aurora',
+        'problem': 'No power',
+        'customer': 'Customer A',
+        'phone': '13800000001',
+      });
+      final clientId = ticket.s('customerId');
+      final deviceId = ticket.s('deviceId');
+      await t.pumpWidget(Workshop(store: s));
+      await t.pumpAndSettle();
+      await press(t, find.text('Records'));
+      await press(t, find.text('Devices'));
+      await press(t, find.text('Aurora'));
+      await press(t, find.byTooltip('Edit'));
+      await press(t, find.byTooltip('Unassign client'));
+      await press(t, find.text('Confirm'));
+      expect(find.text('Unassigned'), findsOneWidget);
+      expect(s.activeContact('device', deviceId)?.s('customerId'), clientId);
+      await press(t, find.text('Save'));
+      await finish(t);
+
+      s.close();
+      s = Store.open(dir);
+      expect(s.directory('device', customerId: clientId), isEmpty);
+      expect(
+        s.activeContact('customer', clientId)?.s('customer'),
+        'Customer A',
+      );
+      expect(s.ticket(ticket.s('id')), ticket);
+      final edited = s.save({...ticket, 'model': 'Aurora 2'});
+      expect(edited.s('customerId'), clientId);
+      expect(edited.s('deviceId'), deviceId);
+      expect(s.activeContact('device', deviceId)?.s('customerId'), isEmpty);
+      await start(t);
+      await press(t, find.text('Choose saved').first);
+      await press(t, find.text('Aurora 2'));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(s.draft?.s('deviceId'), deviceId);
+      expect(s.draft?.s('customerId'), isEmpty);
+      expect(s.draft?.s('customer'), isEmpty);
+      expect(s.draft?.s('phone'), isEmpty);
+      await finish(t);
+    },
+  );
+  testWidgets(
     'Switching to an unassigned device removes previous client and phone',
     (t) async {
       s.put('customer', {

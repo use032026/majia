@@ -592,11 +592,12 @@ class Store extends ChangeNotifier {
       'createdAt': old?['createdAt'] ?? at,
       'updatedAt': at,
     };
+    final sameContact = before != null && before.s(key) == t.s(key);
     for (final k in fields) {
+      // A historical ticket must not fill a deliberately cleared device owner.
+      if (sameContact && k == 'customerId' && !changed.contains(k)) continue;
       if (old == null ||
-          (before != null &&
-              before.s(key) == t.s(key) &&
-              changed.contains(k)) ||
+          (sameContact && changed.contains(k)) ||
           (entry.s(k).isEmpty && t.s(k).isNotEmpty)) {
         entry[k] = t.s(k);
       }

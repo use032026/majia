@@ -230,7 +230,8 @@ class _ContactFormState extends State<_ContactForm> {
                                   ),
                                 ) &&
                                 mounted) {
-                              setState(() => row.remove('customerId'));
+                              // Store.put merges edits with the saved device.
+                              setState(() => row['customerId'] = '');
                             }
                           },
                           icon: const Icon(Icons.link_off_rounded),
