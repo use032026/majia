@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -10,12 +11,22 @@ import 'data/language_store.dart';
 import 'data/native_csv_gateway.dart';
 import 'data/onboarding_store.dart';
 import 'domain/quality_engine.dart';
+import 'h5_startup.dart';
 import 'state/workbench_controller.dart';
 import 'ui/onboarding_page.dart';
 import 'ui/workbench_home.dart';
 
 Future<void> main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
+  const openH5 = bool.fromEnvironment('ASTFX_H5_STARTUP');
+  if (kDebugMode &&
+      openH5 &&
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.iOS) {
+    runApp(const AstfxH5App());
+    return;
+  }
+
   final languageStore = FileLanguageStore();
   final onboardingStore = FileOnboardingStore();
   final initialLocale = await loadInitialLocale(

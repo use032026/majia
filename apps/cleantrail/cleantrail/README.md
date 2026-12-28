@@ -2,7 +2,7 @@
 
 Offline-first tabular-data quality workbench built with Flutter. It imports CSV, TSV, TXT, or XLSX files through the system picker, confirms the detected format, encoding, or worksheet, detects five common quality problems, lets the user approve or keep every finding, re-inspects after every decision, and exports a CSV plus a compact audit report.
 
-## Product boundary
+## Native workbench (B)
 
 - No account, backend, analytics, ads, or cloud sync. Table processing stays on-device; the optional online privacy page loads only after the user opens it.
 - The original source file is never overwritten.
@@ -28,6 +28,34 @@ flutter test --no-pub --reporter expanded
 ```
 
 The built-in sample exercises every rule without needing an external file. Product, evidence, differentiation, functional-review, and App Store preflight documents live under `docs/`.
+
+## ASTFX iOS startup
+
+The main target uses [lib/main.dart](lib/main.dart) for both modes. By default,
+ASTFX starts the local workbench (B), including its original onboarding flow.
+Only an iOS Debug build with the explicit Dart define below starts Future
+Invest (A). Profile, Release and Android always start B. There is no remote
+startup decision or saved mode switch.
+
+Run these commands from `apps/cleantrail/cleantrail` with Flutter 3.47.7.
+
+```sh
+flutter run --debug -d <ios-device-id> --dart-define=ASTFX_H5_STARTUP=true
+flutter test --no-pub --dart-define=ASTFX_H5_STARTUP=true test/h5_startup_test.dart test/stmini_web_host_test.dart
+```
+
+Rebuild without the define to return to B. The iOS app embeds the
+[STMini Web plugin](packages/stmini_flutter/UPSTREAM.json) and the
+[Future Invest host](lib/stmini_web_host.dart) in Release. The A page opens
+`https://h5.futureinvest.id/polymer/h5app/#/` before any local workbench
+stores are opened. Its bridge reports `com.futureinvest.mt51` to H5. The
+iOS bundle identifier remains `com.astfx.lite`. The same-origin wrapper
+handles Alipay, identity and bank pages. If native initialization or
+presentation fails to respond within 10 seconds per step, ASTFX shows a
+retry in A. STMini waits for `futrenapp:first-content-ready` before hiding the
+launch screen. If H5 fails to signal readiness within 25 seconds, STMini
+offers a page reload. The user
+can also retry after closing the root page. Node.js runs the frame script test.
 
 The iOS bundle identifier and Android application ID are `com.astfx.lite`, confirmed by the developer on 2026-10-28. Distribution signing and store registration still need to be configured and verified before treating a build as a store candidate.
 
