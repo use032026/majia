@@ -27,8 +27,13 @@ module MajiaCI
       "ReaderEdit" => ["apps/ReaderEdit"],
       "Somniloquy" => ["apps/Somniloquy"],
       "Refqo" => ["apps/refqo"],
-      "ISDFX（ID Fixture）" => ["apps/isdfx", "com.isdfx.lite"]
+      "ISDFX（ID Fixture）" => ["apps/isdfx", "com.isdfx.lite"],
+      "DDJFX" => ["apps/ddjfx", "com.ddjfx.lite"],
+      "XJDFX" => ["apps/xjdfx", "com.xdjfx.lite"],
+      "VTRFX" => ["apps/vtrfx", "com.vtrfx.lite"],
+      "CoCFX" => ["apps/cocfx"]
     }.freeze
+    DETAILS = /(?<=<!-- app-evidence:start -->\n).*?(?=<!-- app-evidence:end -->)/m
 
     TABLE = /^\| App \| 可使用状态 \| 可上架状态 \|\r?\n\| --- \| --- \| --- \|\r?\n(?<rows>(?:\|[^\r\n]+\|\r?\n)+)/
     ROW = /^(?<before>\| (?<name>[^|]+?) \| )(?<use>[^|]+?)(?<separator> \| )(?<integration>[^|]+?)(?<after> \|\r?\n)$/
@@ -40,6 +45,16 @@ module MajiaCI
 
     # Current production references. An old integration commit alone is insufficient.
     REFERENCE = {
+      "apps/tripcost" => ["f89409b9", {
+        "lib/main.dart" => [/kDebugMode/, /TRIPCOST_H5_STARTUP/, /runApp\(const TripCostH5App\(/],
+        "lib/features/startup/application/stmini_web_host.dart" => [/StminiFlutter\.openWeb\(/]
+      }],
+      "apps/filepeek" => ["96c06f31", {
+        "lib/main.dart" => [/runApp\(PtdfxStartup\(/],
+        "lib/web_startup.dart" => [/openHome\(/, /StartupSide\.b/, /siteUpdateTimeout/],
+        "lib/stmini_web_host.dart" => [/StminiFlutter\.openWeb\(/, /startup-complete/, /getCustomerPageSession/],
+        "packages/stmini_flutter/ios/Classes/Web/OnlineWebViewController.swift" => [/func webViewWebContentProcessDidTerminate/]
+      }],
       "apps/trip_delta" => ["22a3219", {
         "lib/main.dart" => [/web_startup\.dart/, /TripDeltaStartup/],
         "lib/web_startup.dart" => [/openHome\(/, /SiteUpdate/],
@@ -73,6 +88,11 @@ module MajiaCI
 
       @revision = git("rev-parse", "--verify", "HEAD").strip
       @output.puts "检查 Git #{revision[0, 7]}#{dry_run ? '（预览）' : ''}"
+      @apps = APPS.dup
+      @details = []
+      @previous_details = original[DETAILS].to_s.lines
+      @show_details = original.match?(DETAILS)
+      append_projects(rows, names)
       changes = 0
       verified = 0
       updated_rows = rows.map do |row|
@@ -80,19 +100,15 @@ module MajiaCI
         verified += 1 if use || integration
         use ||= row[:use]
         integration ||= row[:integration]
-        changes += 1 if use != row[:use] || integration != row[:integration]
+        changes += 1 if !names.include?(row[:name]) || use != row[:use] || integration != row[:integration]
         "#{row[:before]}#{use}#{row[:separator]}#{integration}#{row[:after]}"
       end.join
-      missing = APPS.keys - names
-      @output.puts "未登记到表格的已知应用：#{missing.join('、')}" unless missing.empty?
-      unregistered = Dir.glob(File.join(@root, "apps", "*")).select { |path| File.directory?(path) }
-      known_directories = APPS.values.map { |app_path, _| app_path.split('/')[1] }
-      unregistered.map { |path| File.basename(path) }.difference(known_directories).sort.each do |directory|
-        @output.puts "apps/#{directory}：新增目录尚未映射，请先确认 App 名称及商店身份"
-      end
-
       updated = original.dup
       updated[table.begin(:rows)...table.end(:rows)] = updated_rows
+      if @show_details
+        header = "| App | iOS 商店版本 | 首发后更新次数 | 最近项目提交 |\n| --- | --- | --- | --- |\n"
+        updated.sub!(DETAILS) { header + @details.join }
+      end
       if verified.positive?
         date = now.getlocal("+08:00")
         label = "核对日期为 #{date.year} 年 #{date.month} 月 #{date.day} 日（北京时间）。"
@@ -115,6 +131,31 @@ module MajiaCI
 
     attr_reader :revision
 
+    def append_projects(rows, names)
+      directories = git("ls-tree", "-d", "--name-only", revision, "--", "apps/").lines.map do |line|
+        line.strip.delete_prefix("apps/")
+      end
+      known = APPS.values.map { |path, _| path.split("/")[1] }
+      (directories - known).each do |directory|
+        path = "apps/#{directory}"
+        next unless reference_matches?(path, "pubspec.yaml", [/^name:/])
+
+        # Only use an unambiguous candidate, then verify its identity against Apple.
+        project, found = git_process("show", "#{revision}:#{path}/ios/Runner.xcodeproj/project.pbxproj")
+        ids = project.scan(/PRODUCT_BUNDLE_IDENTIFIER = "?(com\.[\w.-]+)"?;/).flatten.uniq
+        ids.reject! { |id| id.match?(/\Acom\.example\.|\.(?:RunnerTests|widget)\z/i) }
+        bundle_id = ids.first if found.success? && ids.one?
+        @apps[directory] ||= [path, bundle_id]
+      end
+      @apps.each do |name, (path, _)|
+        next if names.include?(name) || !directories.include?(path.split("/")[1])
+
+        row = "| #{name} | 待核实 | 不可上架#{rows.first[:after]}"
+        rows << row.match(ROW)
+        @output.puts "新增登记 #{name}（#{path}）"
+      end
+    end
+
     def check_row(row)
       name = row[:name]
       if name == "Deynu" || (row[:use] == "—" && row[:integration] == "—")
@@ -122,7 +163,7 @@ module MajiaCI
         return [nil, nil]
       end
 
-      app_path, bundle_id = APPS[name]
+      app_path, bundle_id = @apps[name]
       unless app_path
         @output.puts "#{name}：缺少应用映射，沿用登记"
         return [nil, nil]
@@ -134,6 +175,7 @@ module MajiaCI
                end
       use = self.class.use_status(result)
       integration, evidence = integration_status(app_path)
+      record_detail(name, app_path, result[:versions]) if @show_details
       release_detail = result[:detail]
       if result[:versions]&.any?
         release_detail = "#{result[:versions].length} 个已发布版本，#{release_detail}"
@@ -143,7 +185,23 @@ module MajiaCI
       [use, integration]
     end
 
+    def record_detail(name, app_path, versions)
+      previous = @previous_details.find { |line| line.start_with?("| #{name} |") }
+      latest, count = if versions&.any?
+                        [versions.last, versions.length - 1]
+                      elsif versions.nil? && previous
+                        previous.split(" | ")[1, 2]
+                      else
+                        ["待核实", "—"]
+                      end
+      commit = git("log", "-1", "--format=%h %s", revision, "--", "#{app_path}/lib", "#{app_path}/ios/Runner",
+                   "#{app_path}/android/app/src/main", "#{app_path}/pubspec.yaml").strip
+      commit = commit.empty? ? "待核实" : commit.gsub("|", "\\|")
+      @details << "| #{name} | #{latest} | #{count} | #{commit} |\n"
+    end
+
     def integration_status(app_path)
+      anchor, files = REFERENCE[app_path]
       history = git("log", "--no-merges", "--extended-regexp", "--regexp-ignore-case", "--grep=#{HISTORY_PREFILTER}",
                     "--format=%H%x1f%s%x1f%(trailers:key=App-Integration,valueonly,separator=%x2C)%x1e",
                     revision, "--", app_path)
@@ -152,13 +210,15 @@ module MajiaCI
         decision = integration_decision(subject.to_s, trailer.to_s)
         next unless decision && runtime_changed?(sha, app_path)
 
+        break if anchor && git_process("merge-base", "--is-ancestor", sha, anchor).last.success?
         return ["不可上架", "部分接入提交 #{sha[0, 7]}"] if decision == :partial
-        return [nil, "已移除或回滚接入，当前两种接入标签均不适用，提交 #{sha[0, 7]}"] if decision == :removed
+        return [nil, "已移除或回滚接入，提交 #{sha[0, 7]}"] if decision == :removed
         return ["可上架", "完整接入提交 #{sha[0, 7]}"]
       end
 
-      anchor, files = REFERENCE[app_path]
       if anchor && ancestor?(anchor) && files.all? { |file, patterns| reference_matches?(app_path, file, patterns) }
+        return ["不可上架", "部分接入 #{anchor}，H5 仅在 iOS Debug 启用"] if app_path == "apps/tripcost"
+
         return ["可上架", "当前生产入口与容器核验通过，提交 #{anchor}"]
       end
 
@@ -217,17 +277,19 @@ module MajiaCI
 end
 
 if $PROGRAM_NAME == __FILE__
-  require_relative "lib/available_apps_store"
   options = {}
+  root = MajiaCI::AvailableApps::ROOT
   parser = OptionParser.new do |cli|
-    cli.banner = "Usage: ruby .github/scripts/update-available-apps.rb [--dry-run]"
+    cli.banner = "Usage: ruby .github/scripts/update-available-apps.rb [--dry-run] [--root PATH]"
+    cli.on("--root PATH", "指定需要核对的 Git 工作树") { |path| root = File.expand_path(path) }
     cli.on("--dry-run", "检查并报告，不写入 Markdown") { options[:dry_run] = true }
   end
   begin
     parser.parse!
     raise OptionParser::InvalidArgument, ARGV.join(" ") unless ARGV.empty?
 
-    MajiaCI::AvailableApps.new(store: MajiaCI::AvailableAppsStore.new).run(**options)
+    require File.join(root, ".github/scripts/lib/available_apps_store")
+    MajiaCI::AvailableApps.new(root: root, store: MajiaCI::AvailableAppsStore.new).run(**options)
   rescue OptionParser::ParseError, ArgumentError, IOError, SystemCallError => error
     warn error.message
     exit 1

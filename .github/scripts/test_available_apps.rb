@@ -67,6 +67,31 @@ class AvailableAppsTest < Minitest::Test
     end
   end
 
+  def test_new_app_is_discovered_in_sparse_checkout_and_versions_are_preserved
+    with_repository do |root, path|
+      app = File.join(root, "apps/ddjfx")
+      FileUtils.mkdir_p(app)
+      File.write(File.join(app, "pubspec.yaml"), "name: ddjfx\n")
+      File.write(path, File.read(path) + "\n<!-- app-evidence:start -->\n<!-- app-evidence:end -->\n")
+      commit(root, "添加 DDJFX")
+      git(root, "sparse-checkout", "set", "--no-cone", "/docs/available-apps.md")
+      refute Dir.exist?(app)
+      store = Object.new
+      store.define_singleton_method(:check) do |bundle_id|
+        versions = ["1.0"] if bundle_id == "com.ddjfx.lite"
+        { versions: versions, detail: "fixture" }
+      end
+      runner = AppCheck.new(root: root, store: store, output: StringIO.new)
+      runner.run(now: NOW)
+      assert_includes File.read(path), "| DDJFX | 不可使用 | 不可上架 |"
+      assert_includes File.read(path), "| DDJFX | 1.0 | 0 |"
+      previous = File.read(path)
+      store.define_singleton_method(:check) { |_| { detail: "未核实" } }
+      assert_equal 0, runner.run(now: NOW)
+      assert_equal previous, File.read(path)
+    end
+  end
+
   def test_only_relevant_runtime_commits_change_integration_status
     with_repository do |root, path|
       store = Object.new
