@@ -53,8 +53,8 @@ class ASCJufuIsolatedSubmissionTest < Minitest::Test
       @calls << [:get, path, query]
       raise MajiaCI::ASCStatusError, "REMOTE_PRIVATE_CANARY" if @fail_at == path
       value = case path
-              when BuildLink then @build_link
-              when BuildPath then @build
+              when BuildLink, "/v1/appStoreVersions/#{S::JUFU_104.version_id}/relationships/build" then @build_link
+              when BuildPath, "/v1/builds/#{S::JUFU_104.build_id}" then @build
               else
                 raise "unexpected GET endpoint"
               end
@@ -74,7 +74,7 @@ class ASCJufuIsolatedSubmissionTest < Minitest::Test
                    id = payload.dig("data", "relationships", "reviewSubmission", "data", "id")
                    raise "unsafe attach" unless id == @create_id
                    item = { "type" => "reviewSubmissionItems", "id" => NewItem, "attributes" => { "state" => "READY_FOR_REVIEW" },
-                            "relationships" => S::RELATIONS.to_h { |name| [name, { "data" => name == "appStoreVersion" ? { "type" => "appStoreVersions", "id" => S::VERSION_ID } : nil }] } }
+                            "relationships" => S::RELATIONS.to_h { |name| [name, { "data" => name == "appStoreVersion" ? { "type" => "appStoreVersions", "id" => payload.dig("data", "relationships", "appStoreVersion", "data", "id") } : nil }] } }
                    @items[id] << item
                    item
                  else raise "unexpected post"
@@ -198,6 +198,41 @@ class ASCJufuIsolatedSubmissionTest < Minitest::Test
     assert_equal ["PARAMETER_ERROR.INVALID"], error.evidence.dig("failed_request", "apple_error_codes")
     assert_empty mutations(client)
     refute_includes JSON.generate(error.evidence), "PRIVATE_CANARY"
+  end
+
+  def test_104_uses_its_exact_build_and_leaves_both_existing_drafts_alone
+    client = fixture_104
+    before = Marshal.dump([client.batches, client.items])
+    assert S.run_104(client: client).fetch("ready_to_submit")
+    assert_empty mutations(client)
+    result = S.run_104(client: client, execute: true)
+    assert_equal "submitted", result.fetch("phase")
+    assert_equal "2", result.dig("after", "build_number")
+    assert_equal S::JUFU_104.build_id, result.dig("after", "build_id")
+    assert_equal NewBatch, result.dig("review_submission", "id")
+    assert_equal before, Marshal.dump([client.batches.slice(*S::JUFU_104.excluded), client.items.slice(*S::JUFU_104.excluded)])
+    assert S.run_104(client: client, execute: true).fetch("no_op")
+    assert_equal 3, mutations(client).length
+  end
+
+  def test_104_rejects_wrong_build_or_legacy_entrypoint
+    client = fixture_104
+    rejected(client)
+    client.build_link["id"] = S::BUILD_ID
+    assert_raises(MajiaCI::ASCJufuIsolatedSubmissionError) { S.run_104(client: client, execute: true) }
+    assert_empty mutations(client)
+    assert_raises(MajiaCI::ASCJufuIsolatedSubmissionError) { S.run_104(client: fixture, execute: true) }
+  end
+
+  def test_104_stops_when_another_target_draft_appears_before_submit
+    client = fixture_104
+    client.on_mutation = lambda do |c, path|
+      next unless path == "/v1/reviewSubmissionItems"
+      c.batches["other"] = batch("other")
+      c.items["other"] = Marshal.load(Marshal.dump(c.items.fetch(NewBatch)))
+    end
+    assert_raises(MajiaCI::ASCJufuIsolatedSubmissionError) { S.run_104(client: client, execute: true) }
+    refute mutations(client).any? { |method, _, _| method == :patch }
   end
 
   def test_default_dry_run_reads_all_batches_and_never_mutates_unrelated_nonempty_draft
@@ -527,6 +562,19 @@ class ASCJufuIsolatedSubmissionTest < Minitest::Test
     assert_empty mutations(client)
     refute error.evidence.fetch("review_submitted")
     error
+  end
+
+  def fixture_104
+    client = fixture
+    release = S::JUFU_104
+    client.version["id"] = release.version_id
+    client.version["attributes"]["versionString"] = "1.0.4"
+    client.build["id"] = client.build_link["id"] = release.build_id
+    client.build["attributes"]["version"] = "2"
+    id = release.excluded.last
+    client.batches[id] = batch(id)
+    client.items[id] = [event_item.merge("id" => "second-event")]
+    client
   end
 
   def fixture

@@ -46,13 +46,32 @@ begin
   )
   key = MajiaCI::ASCReviewStatus.normalize_private_key(required_environment("ASC_API_KEY_P8"))
   client = MajiaCI::ASCClient.new(key: key, key_id: key_id, issuer_id: issuer_id)
-  summary = MajiaCI::ASCReviewSubmission.submit(
-    client: client,
-    bundle_id: options.fetch(:bundle_id),
-    marketing_version: options.fetch(:marketing_version),
-    resubmit_review_id: options[:resubmit_review_id],
-    expected_build_number: options[:expected_build_number]
-  )
+  if options[:bundle_id] == "com.lunelle.lite" && options[:marketing_version] == "1.0.4"
+    # This version shares the app with unrelated review drafts. Never reuse them.
+    require_relative "lib/asc_jufu_isolated_submission"
+    if options[:resubmit_review_id] || options[:expected_build_number]
+      raise MajiaCI::ASCSubmissionError, "Jufu 1.0.4 requires its own isolated submission"
+    end
+    begin
+      summary = MajiaCI::ASCJufuIsolatedSubmission.run_104(client: client, execute: true)
+    rescue MajiaCI::ASCJufuIsolatedSubmissionError => e
+      write_json(options.fetch(:output), e.evidence)
+      warn "Jufu isolated submission stopped. Inspect the protected receipt before retrying."
+      exit 1
+    end
+    summary["app"]["name"] = "Jufu"
+    summary["version"]["app_version_state"] = summary.dig("before", "version_state")
+    summary["submitted_at"] = summary.fetch("checked_at")
+    summary["no_op_reason"] = "already_submitted" if summary.fetch("no_op")
+  else
+    summary = MajiaCI::ASCReviewSubmission.submit(
+      client: client,
+      bundle_id: options.fetch(:bundle_id),
+      marketing_version: options.fetch(:marketing_version),
+      resubmit_review_id: options[:resubmit_review_id],
+      expected_build_number: options[:expected_build_number]
+    )
+  end
 
   write_json(options.fetch(:output), summary)
   File.open(options.fetch(:github_summary), "a", 0o600) do |file|

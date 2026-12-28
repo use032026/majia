@@ -25,6 +25,12 @@ module MajiaCI
     BUILD_ID = "7f7413e2-fcaa-43a8-a1f3-5dbf7ce5f290"
     BUILD_NUMBER = "1"
     EXCLUDED_SUBMISSION_ID = "c13cf1c4-5190-44b2-9457-01185ad0e1c9"
+    Release = Struct.new(:version, :version_id, :build_number, :build_id, :excluded, keyword_init: true)
+    JUFU_103 = Release.new(version: MARKETING_VERSION, version_id: VERSION_ID, build_number: BUILD_NUMBER,
+                           build_id: BUILD_ID, excluded: [EXCLUDED_SUBMISSION_ID].freeze).freeze
+    JUFU_104 = Release.new(version: "1.0.4", version_id: "cffc34d5-7c83-437f-89c3-3372a885e279", build_number: "2",
+                           build_id: "900c630f-d4da-4f05-9afe-3e2bcfe5c227",
+                           excluded: [EXCLUDED_SUBMISSION_ID, "378e9550-06f1-48f1-99f5-072d837f19e3"].freeze).freeze
     RESOURCE_ID = /\A[A-Za-z0-9_-]{1,128}\z/
     STATES = %w[READY_FOR_REVIEW WAITING_FOR_REVIEW IN_REVIEW UNRESOLVED_ISSUES CANCELING COMPLETING COMPLETE].freeze
     ACCEPTED_STATES = %w[WAITING_FOR_REVIEW IN_REVIEW COMPLETING COMPLETE].freeze
@@ -36,7 +42,8 @@ module MajiaCI
     # Keep only fixed templates: no IDs, pagination URLs, query values or remote
     # messages are copied into the diagnostic fields.
     class DiagnosticClient
-      def initialize(client, summary)
+      def initialize(client, summary, release = JUFU_103)
+        @release = release
         @client = client
         @summary = summary
       end
@@ -63,8 +70,8 @@ module MajiaCI
         template = case path
                    when "/v1/apps" then "/v1/apps"
                    when "/v1/apps/#{APP_ID}/appStoreVersions" then "/v1/apps/{fixed_app}/appStoreVersions"
-                   when "/v1/appStoreVersions/#{VERSION_ID}/relationships/build" then "/v1/appStoreVersions/{fixed_version}/relationships/build"
-                   when "/v1/builds/#{BUILD_ID}" then "/v1/builds/{fixed_build}"
+                   when "/v1/appStoreVersions/#{@release.version_id}/relationships/build" then "/v1/appStoreVersions/{fixed_version}/relationships/build"
+                   when "/v1/builds/#{@release.build_id}" then "/v1/builds/{fixed_build}"
                    when "/v1/apps/#{APP_ID}/reviewSubmissions" then "/v1/apps/{fixed_app}/reviewSubmissions"
                    when %r{\A/v1/reviewSubmissions/[A-Za-z0-9_-]{1,128}/items\z} then "/v1/reviewSubmissions/{submission}/items"
                    when "/v1/reviewSubmissions" then "/v1/reviewSubmissions"
@@ -92,21 +99,29 @@ module MajiaCI
     end
 
     def run(client:, execute: false, checked_at: Time.now.utc, clock: -> { Time.now.utc })
+      run_release(JUFU_103, client: client, execute: execute, checked_at: checked_at, clock: clock)
+    end
+
+    def run_104(client:, execute: false, checked_at: Time.now.utc, clock: -> { Time.now.utc })
+      run_release(JUFU_104, client: client, execute: execute, checked_at: checked_at, clock: clock)
+    end
+
+    def run_release(release, client:, execute:, checked_at:, clock:)
       summary = {
         "schema_version" => 1, "checked_at" => checked_at.utc.iso8601, "execute" => execute == true,
         "app" => { "id" => APP_ID, "bundle_id" => BUNDLE_ID },
-        "version" => { "id" => VERSION_ID, "version_string" => MARKETING_VERSION, "platform" => "IOS" },
-        "build" => { "id" => BUILD_ID, "version" => BUILD_NUMBER },
-        "excluded_submission_id" => EXCLUDED_SUBMISSION_ID,
+        "version" => { "id" => release.version_id, "version_string" => release.version, "platform" => "IOS" },
+        "build" => { "id" => release.build_id, "version" => release.build_number },
+        "excluded_submission_id" => release.excluded.first, "excluded_submission_ids" => release.excluded,
         "ready_to_submit" => false, "review_submitted" => false, "no_op" => false,
         "phase" => "preflight", "requests" => [], "errors" => [],
         "evidence_boundary" => "One fixed Jufu version only. Existing empty or unrelated review batches are never modified. Does not build, upload, change metadata, release or prove approval."
       }
       check!([true, false].include?(execute), "invalid_execute")
-      client = DiagnosticClient.new(client, summary)
-      target = read_target!(client)
+      client = DiagnosticClient.new(client, summary, release)
+      target = read_target!(client, release)
       summary["before"] = target
-      inventory = read_inventory!(client)
+      inventory = read_inventory!(client, release)
       summary["inventory"] = inventory.map { |row| row.reject { |key, _| key == "resource" } }
       candidate = select_candidate!(inventory, target)
       if candidate && ACCEPTED_STATES.include?(candidate.fetch("state"))
@@ -132,12 +147,12 @@ module MajiaCI
         }).fetch("data")
         check!(resource?(response, "reviewSubmissions") && response.dig("attributes", "state") == "READY_FOR_REVIEW" &&
                response.dig("attributes", "platform") == "IOS" && scoped?(response) &&
-               response["id"] != EXCLUDED_SUBMISSION_ID && inventory.none? { |row| row["id"] == response["id"] },
+               !release.excluded.include?(response["id"]) && inventory.none? { |row| row["id"] == response["id"] },
                "created_batch_identity_unverified")
         id = response.fetch("id")
         summary["created_submission_id"] = id
         summary["requests"].last.merge!("outcome" => "created", "id" => id)
-        created_inventory = read_inventory!(client)
+        created_inventory = read_inventory!(client, release)
         created = created_inventory.select { |row| row["id"] == id }
         check!(created.length == 1 && created.first["state"] == "READY_FOR_REVIEW" && created.first["item_count"].zero? &&
                !created.first["direct_target"], "new_batch_not_verified_empty")
@@ -147,7 +162,7 @@ module MajiaCI
         item = client.post_created("/v1/reviewSubmissionItems", {
           "data" => { "type" => "reviewSubmissionItems", "relationships" => {
             "reviewSubmission" => { "data" => { "type" => "reviewSubmissions", "id" => id } },
-            "appStoreVersion" => { "data" => { "type" => "appStoreVersions", "id" => VERSION_ID } }
+            "appStoreVersion" => { "data" => { "type" => "appStoreVersions", "id" => release.version_id } }
           } }
         }).fetch("data")
         check!(resource?(item, "reviewSubmissionItems"), "created_item_identity_unverified")
@@ -157,12 +172,12 @@ module MajiaCI
       end
 
       summary["phase"] = "final_preflight"
-      current = read_target!(client)
+      current = read_target!(client, release)
       check!(EDITABLE_STATES.include?(current.fetch("version_state")), "version_changed_before_submit")
-      inventory = read_inventory!(client)
+      inventory = read_inventory!(client, release)
       selected = inventory.select { |row| row["id"] == candidate.fetch("id") }
       check!(selected.length == 1 && selected.first["state"] == "READY_FOR_REVIEW" && selected.first["target_only"], "candidate_not_unique_target_only")
-      check_no_blocker!(inventory, candidate.fetch("id"))
+      check!(select_candidate!(inventory, current) == selected.first, "target_draft_changed_before_submit")
       candidate = selected.first
       if summary["created_item_id"]
         check!(candidate["item_id"] == summary["created_item_id"], "created_item_readback_mismatch")
@@ -170,7 +185,7 @@ module MajiaCI
       summary["pre_submit"] = current
       summary["review_submission"] = candidate_receipt(candidate)
       id = candidate.fetch("id")
-      check!(id != EXCLUDED_SUBMISSION_ID, "excluded_batch_must_never_change")
+      check!(!release.excluded.include?(id), "excluded_batch_must_never_change")
       ensure_submission_day!(clock)
       summary["ready_to_submit"] = false
       summary["phase"] = "submitting_isolated_batch"
@@ -180,11 +195,12 @@ module MajiaCI
       })
       summary["requests"].last["outcome"] = "accepted_response"
       summary["phase"] = "verifying_acceptance"
-      after = read_target!(client)
-      inventory = read_inventory!(client)
+      after = read_target!(client, release)
+      inventory = read_inventory!(client, release)
       observed = inventory.select { |row| row["id"] == id }
       check!(observed.length == 1 && observed.first["target_only"] && ACCEPTED_STATES.include?(observed.first["state"]) &&
              SUBMITTED_VERSION_STATES.include?(after["version_state"]), "formal_acceptance_not_confirmed")
+      check!(select_candidate!(inventory, after) == observed.first, "submitted_target_not_unique")
       summary.merge!("after" => after, "review_submission" => candidate_receipt(observed.first),
                      "ready_to_submit" => false, "review_submitted" => true, "phase" => "submitted")
       summary
@@ -206,6 +222,8 @@ module MajiaCI
                              "error_class" => error_class }
       raise ASCJufuIsolatedSubmissionError.new("Jufu isolated submission stopped; inspect the saved phase receipt", evidence: summary)
     end
+
+    private_class_method :run_release
 
     def ensure_submission_day!(clock)
       instant = clock.call
@@ -238,35 +256,35 @@ module MajiaCI
     end
     private_class_method :scoped?
 
-    def read_target!(client)
+    def read_target!(client, release)
       apps = client.paginate("/v1/apps", { "filter[bundleId]" => BUNDLE_ID, "fields[apps]" => "bundleId", "limit" => "2" })
       check!(apps.is_a?(Array) && apps.length == 1 && resource?(apps.first, "apps") && apps.first["id"] == APP_ID && apps.first.dig("attributes", "bundleId") == BUNDLE_ID,
              "fixed_app_identity_mismatch")
       versions = client.paginate("/v1/apps/#{APP_ID}/appStoreVersions", {
-        "filter[platform]" => "IOS", "filter[versionString]" => MARKETING_VERSION,
+        "filter[platform]" => "IOS", "filter[versionString]" => release.version,
         "fields[appStoreVersions]" => "platform,versionString,appVersionState,releaseType", "limit" => "200"
       })
       check!(versions.is_a?(Array) && versions.length == 1, "fixed_version_not_unique")
       version = versions.first
-      check!(resource?(version, "appStoreVersions") && scoped?(version) && version["id"] == VERSION_ID &&
-             version.dig("attributes", "platform") == "IOS" && version.dig("attributes", "versionString") == MARKETING_VERSION,
+      check!(resource?(version, "appStoreVersions") && scoped?(version) && version["id"] == release.version_id &&
+             version.dig("attributes", "platform") == "IOS" && version.dig("attributes", "versionString") == release.version,
              "fixed_version_identity_mismatch")
       state = version.dig("attributes", "appVersionState")
       check!((EDITABLE_STATES + SUBMITTED_VERSION_STATES).include?(state), "version_state_not_authorized")
       check!(version.dig("attributes", "releaseType") == "AFTER_APPROVAL", "release_type_must_remain_after_approval")
-      link = client.get("/v1/appStoreVersions/#{VERSION_ID}/relationships/build").fetch("data")
-      check!(link == { "type" => "builds", "id" => BUILD_ID }, "attached_build_identity_mismatch")
-      build = client.get("/v1/builds/#{BUILD_ID}", { "fields[builds]" => "version,processingState,expired" }).fetch("data")
-      check!(resource?(build, "builds") && scoped?(build) && build["id"] == BUILD_ID && build.dig("attributes", "version") == BUILD_NUMBER &&
+      link = client.get("/v1/appStoreVersions/#{release.version_id}/relationships/build").fetch("data")
+      check!(link == { "type" => "builds", "id" => release.build_id }, "attached_build_identity_mismatch")
+      build = client.get("/v1/builds/#{release.build_id}", { "fields[builds]" => "version,processingState,expired" }).fetch("data")
+      check!(resource?(build, "builds") && scoped?(build) && build["id"] == release.build_id && build.dig("attributes", "version") == release.build_number &&
              build.dig("attributes", "processingState") == "VALID" && build.dig("attributes", "expired") == false,
              "attached_build_must_be_exact_valid_unexpired")
-      { "checked_at" => Time.now.utc.iso8601, "version_id" => VERSION_ID, "version_state" => state,
-        "release_type" => "AFTER_APPROVAL", "build_id" => BUILD_ID, "build_number" => BUILD_NUMBER,
+      { "checked_at" => Time.now.utc.iso8601, "version_id" => release.version_id, "version_state" => state,
+        "release_type" => "AFTER_APPROVAL", "build_id" => release.build_id, "build_number" => release.build_number,
         "processing_state" => "VALID", "expired" => false }
     end
     private_class_method :read_target!
 
-    def read_inventory!(client)
+    def read_inventory!(client, release)
       rows = client.paginate("/v1/apps/#{APP_ID}/reviewSubmissions", {
         "filter[platform]" => "IOS", "fields[reviewSubmissions]" => "platform,state,appStoreVersionForReview",
         "include" => "appStoreVersionForReview", "limit" => "200"
@@ -278,7 +296,7 @@ module MajiaCI
         id = resource.fetch("id")
         seen[id] = true
         direct = resource.dig("relationships", "appStoreVersionForReview", "data")
-        direct_target = direct == { "type" => "appStoreVersions", "id" => VERSION_ID }
+        direct_target = direct == { "type" => "appStoreVersions", "id" => release.version_id }
         items = read_items!(client, id)
         target_items = items.select do |item|
           check!(resource?(item, "reviewSubmissionItems"), "review_item_scope_unverified")
@@ -293,15 +311,15 @@ module MajiaCI
               name != "appStoreVersion" && RELATIONS.include?(name) && relation.is_a?(Hash) && relation["data"].is_a?(Hash)
             end, "item_material_identity_unverified")
           end
-          data == { "type" => "appStoreVersions", "id" => VERSION_ID }
+          data == { "type" => "appStoreVersions", "id" => release.version_id }
         end
         contains = direct_target || !target_items.empty?
-        check!(!(id == EXCLUDED_SUBMISSION_ID && contains), "excluded_batch_has_target_binding")
+        check!(!(release.excluded.include?(id) && contains), "excluded_batch_has_target_binding")
         target_only = false
         if contains
-          check!(direct.nil? || direct == { "type" => "appStoreVersions", "id" => VERSION_ID }, "target_batch_direct_link_conflicts")
+          check!(direct.nil? || direct == { "type" => "appStoreVersions", "id" => release.version_id }, "target_batch_direct_link_conflicts")
           check!(items.length == 1 && target_items.length == 1, "target_batch_must_contain_only_one_target_item")
-          verify_target_item!(client, target_items.first)
+          verify_target_item!(client, target_items.first, release)
           target_only = true
         end
         { "id" => id, "state" => resource.dig("attributes", "state"), "item_count" => items.length,
@@ -331,7 +349,7 @@ module MajiaCI
     end
     private_class_method :check_no_blocker!
 
-    def verify_target_item!(client, item)
+    def verify_target_item!(client, item, release)
       relations = item.fetch("relationships")
       check!(relations.is_a?(Hash) && (relations.keys - RELATIONS).empty?, "target_item_has_unknown_material_relation")
       check!(relations.key?("appStoreVersion"), "required_item_version_relation_missing")
@@ -339,7 +357,7 @@ module MajiaCI
       # Optional absent associations are not invented or fetched via unsupported endpoints.
       relations.each do |name, relation|
         data = relationship_data(client, item, name, relation)
-        expected = name == "appStoreVersion" ? { "type" => "appStoreVersions", "id" => VERSION_ID } : nil
+        expected = name == "appStoreVersion" ? { "type" => "appStoreVersions", "id" => release.version_id } : nil
         check!(data == expected, "target_item_contains_other_or_unknown_material")
       end
     end
