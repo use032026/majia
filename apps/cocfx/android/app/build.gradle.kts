@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -19,6 +21,26 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    val signingPropertiesFile = rootProject.file("key.properties")
+    val releaseSigning = if (signingPropertiesFile.exists()) {
+        val properties = Properties().apply {
+            signingPropertiesFile.inputStream().use { load(it) }
+        }
+        signingConfigs.create("release") {
+            keyAlias = properties.getProperty("keyAlias")
+            keyPassword = properties.getProperty("keyPassword")
+            storeFile = file(properties.getProperty("storeFile"))
+            storePassword = properties.getProperty("storePassword")
+        }
+    } else null
+
+    buildTypes {
+        release {
+            // The debug fallback is for internal builds without credentials.
+            signingConfig = releaseSigning ?: signingConfigs.getByName("debug")
+        }
     }
 }
 

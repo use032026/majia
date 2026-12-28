@@ -31,6 +31,12 @@
       "secret_prefix": "CLEANTRAIL",
       "application_id": "com.example.cleantrail"
     },
+    "cocfx": {
+      "display_name": "CoCFX",
+      "path": "apps/cocfx",
+      "secret_prefix": "COCFX",
+      "application_id": "com.cocfx.lite"
+    },
     "ddjfx": {
       "display_name": "DDJFX",
       "path": "apps/ddjfx",

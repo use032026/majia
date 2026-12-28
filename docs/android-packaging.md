@@ -54,6 +54,7 @@
 | ReaderEdit | `READEREDIT` |
 | Somniloquy | `SOMNILOQUY` |
 | CleanTrail | `CLEANTRAIL` |
+| CoCFX | `COCFX` |
 | Fylto (apps/filepeek) | `FILEPEEK` |
 | LAURUS / Hearthio | `HEARTHIO` |
 | TRAFX | `LANGPACK` |

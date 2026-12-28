@@ -8,7 +8,7 @@
 
 ## 运行应用
 
-版本为 1.0.0（1），iOS Bundle ID 与 Android 应用标识均为 `com.cocfx.lite`，未配置发行团队。工程支持 iOS 模拟器，真机运行前需在 Xcode 中配置签名。
+版本为 1.0.0（1），iOS Bundle ID 与 Android 应用标识均为 `com.cocfx.lite`。iOS 工程支持模拟器，尚未指定发行团队，真机运行前需在 Xcode 中配置签名。
 
 使用 Flutter 3.47.7、Dart 3.13.5、Xcode 27.2、CocoaPods 1.17.0。在 `apps/cocfx/` 中执行以下命令，将 `SIMULATOR_UDID` 替换为目标模拟器的标识。iOS 原生工程入口为 `ios/Runner.xcworkspace`。
 
@@ -20,7 +20,7 @@ fvm flutter run -d SIMULATOR_UDID
 
 ### Android 本地调试
 
-包名为 `com.cocfx.lite`，工程位于 `android/`。使用项目固定的 Flutter SDK、Android SDK 36、NDK 28.2.13676358 和 Android Studio 自带的 JDK。选择独立测试模拟器后运行下列命令。该工程没有配置发行签名。
+包名为 `com.cocfx.lite`，工程位于 `android/`。使用项目固定的 Flutter SDK、Android SDK 36、NDK 28.2.13676358 和 Android Studio 自带的 JDK。选择独立测试模拟器后运行下列命令。
 
 ```sh
 fvm flutter pub get
@@ -30,6 +30,12 @@ fvm flutter test integration_test/rounds_test.dart -d ANDROID_DEVICE_ID
 ```
 
 Android 通过系统相机或图片选择器附图，通过系统文件选择器保存和导入文件。应用锁使用 Android 11 起支持的系统设备凭据或强生物识别。Android 11 和 12 开启后台隐私遮罩时会同时限制截屏。提醒使用系统非精确闹钟，可能受省电策略影响。最近 64 条事件会在打开应用和数据变化时更新。
+
+### Android 正式签名云构建
+
+在仓库根目录执行 `./android-release apps/cocfx --build --version 1.0.0+1`，从远端 `main` 构建并验收 AAB。工作流按本项目的 `.fvmrc` 选择 Flutter，用四项 `COCFX_ANDROID_*` 仓库 Secrets 生成临时签名配置。验收通过后，AAB 和验证报告保存在本地 `artifacts/android-release-*/`，不会上传 Google Play。
+
+本地缺少 `android/key.properties` 时，Release 构建使用调试密钥，仅供内部验证。详见 [Android 打包说明](../../docs/android-packaging.md)。
 
 ## 完成一次巡检
 
