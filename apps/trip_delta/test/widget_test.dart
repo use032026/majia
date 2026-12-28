@@ -797,6 +797,70 @@ void main() {
     },
   );
 
+  test('expense previews match ledger order and preserve the source', () {
+    final costs = List.generate(
+      120,
+      (i) => Expense(
+        id: '$i',
+        title: 'Entry $i',
+        category: i.isEven ? BudgetCategory.food : BudgetCategory.stay,
+        amountMinor: 200 - i,
+        currency: 'CNY',
+        rate: 1,
+        bookedMinor: 200 - i,
+        settledMinor: i % 3 == 0 ? null : i,
+        recordedAt: DateTime(2026, 10, 1 + i % 5),
+      ),
+    );
+    final trip = Trip(
+      id: 'preview',
+      title: 'Preview',
+      baseCurrency: 'CNY',
+      budgets: const {},
+      stage: TripStage.active,
+      createdAt: DateTime(2026, 10),
+      expenses: List.unmodifiable(costs),
+    );
+    final all = recentTripExpenses(trip);
+    expect(recentExpensePreview(trip), all.take(3));
+    expect(
+      recentExpensePreview(trip, estimatesOnly: true),
+      all.where((item) => item.isEstimate).take(1),
+    );
+    expect(
+      recentTripExpenses(
+        trip,
+        category: BudgetCategory.food,
+        estimatesOnly: true,
+        range: DateTimeRange(
+          start: DateTime(2026, 10, 2),
+          end: DateTime(2026, 10, 3),
+        ),
+      ),
+      all.where(
+        (e) =>
+            e.isEstimate &&
+            e.category == BudgetCategory.food &&
+            [2, 3].contains(e.recordedAt.day),
+      ),
+    );
+    expect(mainExpenses(trip, BudgetCategory.stay).map((e) => e.id), [
+      '3',
+      '9',
+      '15',
+    ]);
+    expect(mainExpenses(trip, null).map((e) => e.id), ['0', '3', '6']);
+    expect(recentExpensePreview(trip.copyWith(expenses: [])), isEmpty);
+    expect(
+      recentExpensePreview(
+        trip.copyWith(expenses: [costs[1]]),
+        estimatesOnly: true,
+      ),
+      isEmpty,
+    );
+    expect(trip.expenses, costs);
+  });
+
   testWidgets('detail keeps three recent entries and links to full records', (
     tester,
   ) async {

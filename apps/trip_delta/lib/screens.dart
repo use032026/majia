@@ -1552,9 +1552,10 @@ class TripDetailPage extends StatelessWidget {
                   if (trip.estimatedCount > 0) ...[
                     const SizedBox(height: 12),
                     Text(l('settleBeforeReview')),
-                    for (final expense in recentTripExpenses(
+                    for (final expense in recentExpensePreview(
                       trip,
-                    ).where((item) => item.isEstimate).take(1))
+                      estimatesOnly: true,
+                    ))
                       TextButton.icon(
                         key: Key('settle_${expense.id}'),
                         onPressed: controller.busy
@@ -1653,7 +1654,7 @@ class TripDetailPage extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),
-                  for (final expense in recentTripExpenses(trip).take(3)) ...[
+                  for (final expense in recentExpensePreview(trip)) ...[
                     ExpenseRecordTile(
                       key: Key('expense_${expense.id}'),
                       expense: expense,
@@ -1697,13 +1698,55 @@ class TripDetailPage extends StatelessWidget {
   }
 }
 
-List<Expense> recentTripExpenses(Trip trip) {
-  final indexed = trip.expenses.asMap().entries.toList()
+// The detail page only shows one or three entries. Keep a bounded,
+// stable selection instead of sorting the entire ledger for each preview.
+List<Expense> _expensePreview(
+  Iterable<Expense> expenses,
+  Comparator<Expense> compare,
+  int limit,
+) {
+  final result = <Expense>[];
+  for (final expense in expenses) {
+    var index = 0;
+    while (index < result.length && compare(expense, result[index]) >= 0) {
+      index++;
+    }
+    if (index == limit) continue;
+    if (result.length == limit) result.removeLast();
+    result.insert(index, expense);
+  }
+  return result;
+}
+
+List<Expense> recentExpensePreview(Trip trip, {bool estimatesOnly = false}) {
+  final newestFirst = trip.expenses.reversed;
+  return _expensePreview(
+    estimatesOnly ? newestFirst.where((item) => item.isEstimate) : newestFirst,
+    (a, b) => b.recordedAt.compareTo(a.recordedAt),
+    estimatesOnly ? 1 : 3,
+  );
+}
+
+List<Expense> recentTripExpenses(
+  Trip trip, {
+  BudgetCategory? category,
+  DateTimeRange? range,
+  bool estimatesOnly = false,
+}) {
+  // Filtering yields reverse insertion order, including for tied timestamps.
+  final filtered = filterTripExpenses(
+    trip,
+    category: category,
+    startDate: range?.start,
+    endDate: range?.end,
+  );
+  if (estimatesOnly) filtered.removeWhere((item) => !item.isEstimate);
+  final indexed = filtered.indexed.toList()
     ..sort((a, b) {
-      final byDate = b.value.recordedAt.compareTo(a.value.recordedAt);
-      return byDate == 0 ? b.key.compareTo(a.key) : byDate;
+      final byDate = b.$2.recordedAt.compareTo(a.$2.recordedAt);
+      return byDate == 0 ? a.$1.compareTo(b.$1) : byDate;
     });
-  return indexed.map((entry) => entry.value).toList();
+  return [for (final entry in indexed) entry.$2];
 }
 
 String expenseDay(Expense expense) =>
@@ -1887,17 +1930,12 @@ class _ExpenseLedgerState extends State<ExpenseLedger> {
   Widget build(BuildContext context) {
     final trip = widget.trip;
     final l = loc(context);
-    final filtered = filterTripExpenses(
+    final visible = recentTripExpenses(
       trip,
       category: _category,
-      startDate: _range?.start,
-      endDate: _range?.end,
+      range: _range,
+      estimatesOnly: _estimatesOnly,
     );
-    final matchingIds = filtered.map((expense) => expense.id).toSet();
-    final visible = recentTripExpenses(trip)
-        .where((expense) => matchingIds.contains(expense.id))
-        .where((expense) => !_estimatesOnly || expense.isEstimate)
-        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2012,14 +2050,14 @@ BudgetCategory? largestOverCategory(Trip trip) {
   return largest;
 }
 
-List<Expense> mainExpenses(Trip trip) {
-  final largest = largestOverCategory(trip);
-  final items = trip.expenses
-      .where((item) => largest == null || item.category == largest)
-      .toList();
-  items.sort((a, b) => b.effectiveMinor.compareTo(a.effectiveMinor));
-  return items.take(3).toList();
-}
+List<Expense> mainExpenses(Trip trip, BudgetCategory? largest) =>
+    _expensePreview(
+      trip.expenses.where(
+        (item) => largest == null || item.category == largest,
+      ),
+      (a, b) => b.effectiveMinor.compareTo(a.effectiveMinor),
+      3,
+    );
 
 class ComparisonSection extends StatelessWidget {
   const ComparisonSection({super.key, required this.trip, required this.l});
@@ -2062,7 +2100,7 @@ class ComparisonSection extends StatelessWidget {
         if (trip.expenses.isNotEmpty) ...[
           const SizedBox(height: 14),
           Text(l('mainExpenses'), style: theme.textTheme.titleMedium),
-          for (final expense in mainExpenses(trip))
+          for (final expense in mainExpenses(trip, largest))
             Text(
               '${expense.title.isEmpty ? l.category(expense.category) : expense.title} · ${moneyText(expense.effectiveMinor, trip.baseCurrency)} · ${expense.isEstimate ? l('estimate') : l('confirmed')}',
             ),
