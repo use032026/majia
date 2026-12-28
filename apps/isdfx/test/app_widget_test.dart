@@ -496,6 +496,45 @@ void main() {
   );
 
   testWidgets(
+    'mainland search combines region and code and excludes hidden selections',
+    (tester) async {
+      await launch(
+        tester,
+        settings: await settingsForTest(),
+        services: FakeServices(),
+      );
+      await tapKey(tester, 'address.select');
+      final search = find.byKey(const ValueKey('address.search'));
+      final confirm = find.byKey(const ValueKey('address.confirm'));
+      final result = find.byKey(const ValueKey('address.code.440106'));
+      Future<void> filter(String query) async {
+        await tester.enterText(search, query);
+        await tester.pumpAndSettle();
+      }
+
+      await filter('  天河  4401  广州  ');
+      expect(result, findsOneWidget);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tapKey(tester, 'address.code.440106');
+      await filter('北京 440106');
+      expect(find.text('没有匹配的地区'), findsOneWidget);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await filter('广东省广州市天河区');
+      expect(result, findsOneWidget);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+      await tapKey(tester, 'address.search.clear');
+      await tapKey(tester, 'address.group.110000');
+      await filter('广州 天河');
+      await tapKey(tester, 'address.code.440106');
+      await tapKey(tester, 'address.search.clear');
+      expect(find.text('广东省 / 广州市'), findsOneWidget);
+      expect(result, findsOneWidget);
+      await tapKey(tester, 'address.confirm');
+      expect(selectionValue(tester, 'address.select'), contains('440106'));
+    },
+  );
+
+  testWidgets(
     'mainland navigation commits only a confirmed leaf and overlays reopen',
     (tester) async {
       await launch(

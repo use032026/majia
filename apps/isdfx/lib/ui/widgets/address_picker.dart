@@ -30,6 +30,7 @@ class _AddressPicker extends StatefulWidget {
 class _AddressPickerState extends State<_AddressPicker> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
+  final _searchLabels = <AddressCode, String>{};
   String? _group;
   String? _parent;
   late String _draft;
@@ -71,37 +72,45 @@ class _AddressPickerState extends State<_AddressPicker> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
-  bool _matches(AddressCode entry, String query) =>
-      '${entry.code} ${entry.nameZh} ${entry.nameEn} '
-              '${entry.groupNameZh} ${entry.groupNameEn} '
-              '${entry.parentNameZh} ${entry.parentNameEn}'
-          .toLowerCase()
-          .contains(query);
+  bool _matches(AddressCode entry, List<String> terms) {
+    if (terms.isEmpty) return true;
+    final label = _searchLabels.putIfAbsent(entry, () {
+      final names =
+          '${entry.code} ${entry.nameZh} ${entry.nameEn} '
+          '${entry.groupNameZh} ${entry.groupNameEn} '
+          '${entry.parentNameZh} ${entry.parentNameEn}';
+      if (widget.profile.id != 'cn-id') return names.toLowerCase();
+      final parent = entry.parentCode == entry.groupCode
+          ? ''
+          : entry.parentNameZh;
+      return '$names ${entry.groupNameZh}$parent${entry.nameZh}'.toLowerCase();
+    });
+    return terms.every(label.contains);
+  }
 
-  List<Widget> _rows() {
-    final query = _search.text.trim().toLowerCase();
+  (List<Widget>, List<AddressCode>) _rows(List<String> terms) {
     final pool = _taiwan
         ? _codes.where((entry) => entry.current != _historical).toList()
         : _codes;
     // Mainland search reaches a code directly. Vietnam retains the current
     // province group before showing the historical coding-area subset.
     if (!_hierarchical ||
-        (!_vietnam && query.isNotEmpty) ||
+        (!_vietnam && terms.isNotEmpty) ||
         (_group != null && (_vietnam || _parent != null))) {
       final visible = pool.where((entry) {
-        if (_hierarchical && (_vietnam || query.isEmpty)) {
+        if (_hierarchical && (_vietnam || terms.isEmpty)) {
           if (entry.groupCode != _group) return false;
           if (!_vietnam && entry.parentCode != _parent) return false;
         }
-        return query.isEmpty || _matches(entry, query);
+        return _matches(entry, terms);
       });
-      return [for (final entry in visible) _codeRow(entry)];
+      return (const [], visible.toList());
     }
     final grouped = <String, AddressCode>{};
     final direct = <AddressCode>[];
     for (final entry in pool) {
       if (_group != null && entry.groupCode != _group) continue;
-      if (query.isNotEmpty && !_matches(entry, query)) continue;
+      if (!_matches(entry, terms)) continue;
       if (_group != null &&
           (entry.parentCode.isEmpty || entry.parentCode == _group)) {
         direct.add(entry);
@@ -112,7 +121,7 @@ class _AddressPickerState extends State<_AddressPicker> {
         );
       }
     }
-    return [
+    final groups = [
       for (final item in grouped.entries)
         _rowSurface(
           ListTile(
@@ -144,8 +153,22 @@ class _AddressPickerState extends State<_AddressPicker> {
             }),
           ),
         ),
-      for (final entry in direct) _codeRow(entry),
     ];
+    return (groups, direct);
+  }
+
+  // A short search can match thousands of codes. Build tiles on demand.
+  Widget _results(List<AddressCode> codes, {required List<Widget> header}) {
+    return ListView.builder(
+      key: const ValueKey('address.results'),
+      controller: _scroll,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+      itemCount: header.length + codes.length,
+      itemBuilder: (context, index) => index < header.length
+          ? header[index]
+          : _codeRow(codes[index - header.length]),
+    );
   }
 
   String _codeDescription(AddressCode entry) {
@@ -190,7 +213,17 @@ class _AddressPickerState extends State<_AddressPicker> {
             : null,
         onTap: () {
           FocusScope.of(context).unfocus();
-          setState(() => _draft = entry.code);
+          setState(() {
+            _draft = entry.code;
+            // Mainland search spans all groups. Clearing it should return to
+            // the chosen area when the user was browsing a different branch.
+            if (widget.profile.id == 'cn-id' && _group != null) {
+              _group = entry.groupCode;
+              _parent = entry.parentCode == _group || entry.parentCode.isEmpty
+                  ? null
+                  : entry.parentCode;
+            }
+          });
         },
       ),
       selected: selected,
@@ -293,8 +326,17 @@ class _AddressPickerState extends State<_AddressPicker> {
     // for results above the keyboard. Keep its placement stable during typing.
     final pinSearch = size.height >= 620;
     final showSelection = inset == 0 && height >= 340;
-    final searching = _search.text.trim().isNotEmpty;
-    final selected = _codes.where((entry) => entry.code == _draft).firstOrNull;
+    final mainland = widget.profile.id == 'cn-id';
+    final query = _search.text.trim().toLowerCase();
+    final searching = query.isNotEmpty;
+    final terms = !searching
+        ? const <String>[]
+        : mainland
+        ? query.split(RegExp(r'\s+'))
+        : [query];
+    final selected = _codes
+        .where((entry) => entry.code == _draft && _matches(entry, terms))
+        .firstOrNull;
     final group = _codes
         .where((entry) => entry.groupCode == _group)
         .firstOrNull;
@@ -303,10 +345,9 @@ class _AddressPickerState extends State<_AddressPicker> {
           (entry) => entry.parentCode == _parent && entry.groupCode == _group,
         )
         .firstOrNull;
-    final rows = _rows();
+    final (groups, codes) = _rows(terms);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final mainland = widget.profile.id == 'cn-id';
     final scopeHint = _vietnam
         ? _t(
             context,
@@ -316,11 +357,11 @@ class _AddressPickerState extends State<_AddressPicker> {
         : mainland
         ? _t(
             context,
-            '按省、市、区县浏览，或直接搜索地名与代码。',
-            'Browse province, city and county, or search a name or code.',
+            '按省、市、区县浏览，或用空格组合搜索，例如“广州 天河”。',
+            'Browse by area or combine names and codes with spaces, e.g. 广州 4401.',
           )
         : null;
-    final hierarchy = group == null
+    final hierarchy = group == null || (mainland && searching)
         ? null
         : parent == null
         ? _groupName(group)
@@ -420,13 +461,9 @@ class _AddressPickerState extends State<_AddressPicker> {
                         height: 1.4,
                       ),
                     ),
-                    child: ListView(
-                      key: const ValueKey('address.results'),
-                      controller: _scroll,
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
-                      children: [
+                    child: _results(
+                      codes,
+                      header: [
                         if (!pinSearch) ...[
                           _searchField(scheme),
                           const SizedBox(height: 10),
@@ -471,7 +508,7 @@ class _AddressPickerState extends State<_AddressPicker> {
                           ),
                         ],
                         const SizedBox(height: 16),
-                        if (rows.isEmpty)
+                        if (groups.isEmpty && codes.isEmpty)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 20),
                             child: Text(
@@ -482,7 +519,7 @@ class _AddressPickerState extends State<_AddressPicker> {
                               textAlign: TextAlign.center,
                             ),
                           ),
-                        ...rows,
+                        ...groups,
                       ],
                     ),
                   ),
