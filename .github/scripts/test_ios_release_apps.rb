@@ -9,9 +9,10 @@ class IOSReleaseAppsTest < Minitest::Test
 
   def test_registry_covers_every_release_environment_and_existing_paths
     expected = %w[
-      almanac-production cleantrail-production filepeek-production hearthio-production photo-production photoreport-production plotproof_lab-production
-      sdpacket-production steady-production
-      tripcost-production tripdelta-production
+      almanac-production cleantrail-production ddjfx-production diary-production filepeek-production
+      hearthio-production isdfx-production langpack-production looters-production photo-production
+      photoreport-production plotproof_lab-production sdpacket-production steady-production
+      tripcost-production tripdelta-production xjdfx-production
     ]
     assert_equal expected, Registry::APPS.keys.sort
 
@@ -20,6 +21,25 @@ class IOSReleaseAppsTest < Minitest::Test
       assert File.file?(app.fetch("metadata_template"))
       assert app.fetch("container_path").start_with?("#{app.fetch('project_directory')}/")
       refute_empty app.fetch("targets")
+    end
+  end
+
+  def test_update_routes_match_their_signing_workflows
+    routes = %w[asc-review-status asc-existing-build-release asc-submit-review].map do |name|
+      workflow = YAML.load_file(".github/workflows/#{name}.yml")
+      trigger = workflow.fetch(true) { workflow.fetch("on") }
+      trigger.fetch("workflow_dispatch").fetch("inputs").fetch("app_environment").fetch("options")
+    end
+    %w[ddjfx diary isdfx langpack looters xjdfx].each do |key|
+      environment = "#{key}-production"
+      routes.each { |options| assert_equal 1, options.count(environment) }
+      app = Registry.fetch(environment)
+      workflow = File.read(".github/workflows/#{key}-ios-release.yml")
+      assert_includes workflow, "environment: #{environment}"
+      assert_includes workflow, "--project-directory #{app.fetch('project_directory')} "
+      assert_includes workflow, "--app-key #{app.fetch('app_key')} "
+      assert_includes workflow, "--container-path #{app.fetch('container_path')} "
+      assert_includes workflow, "--targets-json '#{Registry.targets_json(app)}'"
     end
   end
 

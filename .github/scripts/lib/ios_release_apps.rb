@@ -7,6 +7,54 @@ module MajiaCI
     module_function
 
     APPS = {
+      "ddjfx-production" => {
+        "app_key" => "ddjfx",
+        "app_name" => "DDJFX",
+        "project_directory" => "apps/ddjfx",
+        "container_path" => "apps/ddjfx/ios/Runner.xcworkspace",
+        "targets" => [{ "suffix" => "", "target" => "Runner", "profile_alias" => "app" }],
+        "metadata_template" => "apps/ddjfx/app-store/metadata.yml"
+      },
+      "diary-production" => {
+        "app_key" => "diary",
+        "app_name" => "DIAFX",
+        "project_directory" => "apps/Diary",
+        "container_path" => "apps/Diary/ios/Runner.xcworkspace",
+        "targets" => [{ "suffix" => "", "target" => "Runner", "profile_alias" => "app" }],
+        "metadata_template" => "apps/Diary/app-store/metadata.yml"
+      },
+      "isdfx-production" => {
+        "app_key" => "isdfx",
+        "app_name" => "ISDFX",
+        "project_directory" => "apps/isdfx",
+        "container_path" => "apps/isdfx/ios/Runner.xcworkspace",
+        "targets" => [{ "suffix" => "", "target" => "Runner", "profile_alias" => "app" }],
+        "metadata_template" => "apps/isdfx/app-store/metadata.yml"
+      },
+      "langpack-production" => {
+        "app_key" => "langpack",
+        "app_name" => "TRAFX",
+        "project_directory" => "apps/langpack",
+        "container_path" => "apps/langpack/ios/Runner.xcworkspace",
+        "targets" => [{ "suffix" => "", "target" => "Runner", "profile_alias" => "app" }],
+        "metadata_template" => "apps/langpack/app-store/metadata.yml"
+      },
+      "looters-production" => {
+        "app_key" => "looters",
+        "app_name" => "PJRFX",
+        "project_directory" => "apps/looters",
+        "container_path" => "apps/looters/ios/Runner.xcworkspace",
+        "targets" => [{ "suffix" => "", "target" => "Runner", "profile_alias" => "app" }],
+        "metadata_template" => "apps/looters/app-store/metadata.yml"
+      },
+      "xjdfx-production" => {
+        "app_key" => "xjdfx",
+        "app_name" => "XJDFX",
+        "project_directory" => "apps/xjdfx",
+        "container_path" => "apps/xjdfx/ios/Runner.xcworkspace",
+        "targets" => [{ "suffix" => "", "target" => "Runner", "profile_alias" => "app" }],
+        "metadata_template" => "apps/xjdfx/app-store/metadata.yml"
+      },
       "photoreport-production" => {
         "app_key" => "photoreport",
         "app_name" => "JOVFX",

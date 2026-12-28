@@ -12,6 +12,12 @@ on:
           - cleantrail-production
           - filepeek-production
           - photo-production
+          - ddjfx-production
+          - diary-production
+          - isdfx-production
+          - langpack-production
+          - looters-production
+          - xjdfx-production
           - photoreport-production
           - hearthio-production
           - tripcost-production

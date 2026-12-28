@@ -16,6 +16,11 @@ on:
           - sdpacket-production
           - steady-production
           - photo-production
+          - ddjfx-production
+          - diary-production
+          - isdfx-production
+          - looters-production
+          - xjdfx-production
           - photoreport-production
           - plotproof_lab-production
           - cleantrail-production
