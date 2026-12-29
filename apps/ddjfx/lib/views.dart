@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import 'comparison_summary.dart';
 import 'domain.dart';
 import 'repository.dart';
 import 'words.dart';
@@ -553,6 +554,7 @@ class ComparePage extends StatefulWidget {
 
 class _ComparePageState extends State<ComparePage> {
   late final changes = compareSnapshots(widget.older, widget.newer);
+  late final summary = ComparisonSummary(changes);
   bool sharing = false;
 
   Future<void> _share() async {
@@ -567,10 +569,8 @@ class _ComparePageState extends State<ComparePage> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final active = changes.where((item) => item.kind != 'same').toList();
-    final unchanged = changes.where((item) => item.kind == 'same').toList();
     final groups = <String, List<SnapshotChange>>{};
-    for (final change in active) {
+    for (final change in summary.differences) {
       (groups[change.group] ??= []).add(change);
     }
     return Scaffold(
@@ -581,7 +581,7 @@ class _ComparePageState extends State<ComparePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(words('compareLead')),
+                Text(words.comparisonSummary(summary)),
                 const SizedBox(height: 12),
                 SelectableText(
                   widget.newer.url,
@@ -600,7 +600,6 @@ class _ComparePageState extends State<ComparePage> {
               ],
             ),
           ),
-          if (active.isEmpty) Block(child: Text(words('noChanges'))),
           for (final entry in groups.entries)
             Block(
               child: Column(
@@ -610,14 +609,26 @@ class _ComparePageState extends State<ComparePage> {
                     words(entry.key),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  for (final change in entry.value) _ChangeRow(change),
+                  for (final change in entry.value)
+                    _ChangeRow(change, widget.older, widget.newer),
                 ],
               ),
             ),
-          if (unchanged.isNotEmpty)
+          if (summary.unavailable.isNotEmpty)
+            DetailBlock(
+              title: words('unavailableFields'),
+              children: [
+                for (final change in summary.unavailable)
+                  _ChangeRow(change, widget.older, widget.newer),
+              ],
+            ),
+          if (summary.unchanged.isNotEmpty)
             DetailBlock(
               title: words('sameFields'),
-              children: [for (final change in unchanged) _ChangeRow(change)],
+              children: [
+                for (final change in summary.unchanged)
+                  _ChangeRow(change, widget.older, widget.newer),
+              ],
             ),
         ],
       ),
@@ -626,7 +637,10 @@ class _ComparePageState extends State<ComparePage> {
 }
 
 class _ChangeRow extends StatelessWidget {
-  const _ChangeRow(this.change);
+  const _ChangeRow(this.change, this.older, this.newer);
+
+  final Snapshot older;
+  final Snapshot newer;
 
   final SnapshotChange change;
 
@@ -639,18 +653,6 @@ class _ChangeRow extends StatelessWidget {
         : change.field.substring(0, separator);
     final suffix = separator < 0 ? '' : change.field.substring(separator + 1);
     final name = suffix.isEmpty ? words(field) : '${words(field)} · $suffix';
-    String value(String? raw) {
-      if (raw == null) {
-        return words(change.kind == 'unavailable' ? 'unknown' : 'absent');
-      }
-      if (field == 'durationMs') return '$raw ms';
-      if (field == 'expiresAt') {
-        final date = DateTime.tryParse(raw);
-        if (date != null) return words.date(date);
-      }
-      return raw;
-    }
-
     final before = int.tryParse(change.before ?? '');
     final after = int.tryParse(change.after ?? '');
     final delta =
@@ -670,7 +672,10 @@ class _ChangeRow extends StatelessWidget {
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 6),
-          _ComparedValues(value(change.before), value(change.after)),
+          _ComparedValues(
+            words.comparisonValue(change, older, change.before),
+            words.comparisonValue(change, newer, change.after),
+          ),
         ],
       ),
     );

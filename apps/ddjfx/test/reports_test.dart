@@ -37,6 +37,27 @@ void main() {
     },
   );
 
+  test('partial comparisons retain unavailable values for export', () async {
+    final before = _snapshot('first', durationMs: 140);
+    final after = Snapshot.fromJson({
+      ..._snapshot('second', durationMs: 90).toJson(),
+      'status': 'partial',
+      'dnsObserved': false,
+      'ipv4': <String>[],
+      'ipv6': <String>[],
+    });
+    final pair = [before, after];
+    final json = jsonDecode(utf8.decode(await reports.buildJson(pair)));
+    final changes = (json['changes'] as List).cast<Map<String, dynamic>>();
+    final dns = changes.where((item) => item['group'] == 'dns');
+    expect(dns, hasLength(2));
+    expect(dns.map((item) => item['kind']), everyElement('unavailable'));
+    expect(dns.map((item) => item['before']), contains('192.0.2.16'));
+    expect(dns.map((item) => item['after']), everyElement(isNull));
+    final pdf = await reports.buildPdf(pair, chinese: false);
+    expect(latin1.decode(pdf), startsWith('%PDF-'));
+  });
+
   test('embedded Chinese font supports paginated comparison PDFs', () async {
     final saved = _snapshot('first', durationMs: 140, longHeader: true);
     final newer = _snapshot('second', durationMs: 90, longHeader: true);

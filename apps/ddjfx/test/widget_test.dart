@@ -262,6 +262,68 @@ void main() {
   });
 
   testWidgets(
+    'partial history separates unavailable fields from matching values',
+    (tester) async {
+      _device(tester, const [Locale('en')]);
+      final before = _observedSnapshot();
+      await _compareHistory(tester, before, _partialSnapshot(before));
+
+      expect(
+        find.text(
+          'The comparable fields match. 7 fields could not be compared.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('HTTP status · Unavailable'), findsNothing);
+      await _tap(tester, find.text('Show unavailable fields'));
+      expect(find.text('HTTP status · Unavailable'), findsOneWidget);
+      expect(find.text('200'), findsOneWidget);
+      expect(find.text('IPv4 · Unchanged'), findsNothing);
+    },
+  );
+
+  testWidgets('comparison only counts observed differences in Chinese', (
+    tester,
+  ) async {
+    _device(tester, const [Locale('zh')]);
+    final before = _observedSnapshot();
+    final after = Snapshot.fromJson({
+      ..._partialSnapshot(before).toJson(),
+      'ipv6': <String>[],
+    });
+    await _compareHistory(tester, before, after, chinese: true);
+    expect(find.text('可比较的 2 项中有 1 项发生变化。另有 7 项不可比。'), findsOneWidget);
+    expect(find.text('IPv6 · 移除'), findsOneWidget);
+    expect(find.text('查看不可比字段'), findsOneWidget);
+    expect(find.text('HTTP 状态码 · 不可比'), findsNothing);
+  });
+
+  testWidgets('a failed check without observations never reports a match', (
+    tester,
+  ) async {
+    _device(tester, const [Locale('en')]);
+    final before = Snapshot.fromJson({
+      ..._observedSnapshot().toJson(),
+      'ipv6': <String>[],
+    });
+    final after = Snapshot.fromJson({
+      ..._partialSnapshot(before).toJson(),
+      'status': 'failed',
+      'dnsObserved': false,
+      'ipv4': <String>[],
+      'ipv6': <String>[],
+    });
+    await _compareHistory(tester, before, after);
+    expect(find.text('No fields could be compared.'), findsOneWidget);
+    expect(find.text('Show unavailable fields'), findsOneWidget);
+    expect(find.text('Show unchanged fields'), findsNothing);
+    await _tap(tester, find.text('Show unavailable fields'));
+    expect(find.text('IPv6 · Unavailable'), findsOneWidget);
+    // The first check completed DNS but returned no IPv6 address.
+    expect(find.text('Absent'), findsOneWidget);
+  });
+
+  testWidgets(
     'dismissed export and reminder sheets reopen without side effects',
     (tester) async {
       _device(tester, const [Locale('en')]);
@@ -368,6 +430,44 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }
+
+Future<void> _compareHistory(
+  WidgetTester tester,
+  Snapshot before,
+  Snapshot after, {
+  bool chinese = false,
+}) async {
+  await _launch(
+    tester,
+    _MemoryRepository(
+      preferences: {'onboarded': '1'},
+      snapshots: [after, before],
+    ),
+  );
+  await _tap(tester, _navigation(chinese ? '历史' : 'History'));
+  await _tap(tester, find.byType(Checkbox).first);
+  await _tap(tester, find.byType(Checkbox).last);
+  await _tap(
+    tester,
+    find.widgetWithText(OutlinedButton, chinese ? '对比' : 'Compare'),
+  );
+}
+
+Snapshot _partialSnapshot(Snapshot before) => Snapshot.fromJson({
+  ...before.toJson(),
+  'id': 'partial',
+  'detectedAt': before.detectedAt
+      .add(const Duration(minutes: 1))
+      .toIso8601String(),
+  'status': 'partial',
+  'error': 'timeout',
+  'statusCode': null,
+  'durationMs': null,
+  'finalUrl': null,
+  'hops': [],
+  'certificates': [],
+  'headers': <String, dynamic>{},
+});
 
 Finder _navigation(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));

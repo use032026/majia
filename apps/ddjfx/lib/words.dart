@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
+import 'comparison_summary.dart';
+import 'domain.dart';
+
 class Words {
   const Words(this.chinese);
 
@@ -18,6 +21,44 @@ class Words {
     'yyyy-MM-dd HH:mm:ss',
     chinese ? 'zh_CN' : 'en',
   ).format(value.toLocal());
+
+  String comparisonValue(
+    SnapshotChange change,
+    Snapshot source,
+    String? value, {
+    String Function(DateTime)? formatDate,
+  }) {
+    if (value == null) {
+      // One DNS check can have an empty result while the other never ran.
+      final observed = change.group == 'dns'
+          ? source.dnsObserved
+          : change.kind != 'unavailable';
+      return call(observed ? 'absent' : 'unknown');
+    }
+    if (change.field == 'durationMs') return '$value ms';
+    if (change.field == 'expiresAt' || change.field.startsWith('expiresAt:')) {
+      final parsed = DateTime.tryParse(value);
+      if (parsed != null) return (formatDate ?? date)(parsed);
+    }
+    return value;
+  }
+
+  String comparisonSummary(ComparisonSummary summary) {
+    final changed = summary.differences.length;
+    final comparable = changed + summary.unchanged.length;
+    final unavailable = summary.unavailable.length;
+    if (comparable == 0) return call('noComparable');
+    final result = switch (changed) {
+      0 => call('noChanges'),
+      _ when chinese => '可比较的 $comparable 项中有 $changed 项发生变化。',
+      _ when comparable == 1 => 'The only comparable field changed.',
+      _ => '$changed of $comparable comparable fields changed.',
+    };
+    if (unavailable == 0) return result;
+    return chinese
+        ? '$result另有 $unavailable 项不可比。'
+        : '$result $unavailable ${unavailable == 1 ? 'field' : 'fields'} could not be compared.';
+  }
 
   static const _copy = <String, (String, String)>{
     'check': ('检测', 'Check'),
@@ -98,6 +139,8 @@ class Words {
       'The request timed out. Available observations were retained.',
     ),
     'dns': ('DNS 解析', 'DNS resolution'),
+    'ipv4': ('IPv4', 'IPv4'),
+    'ipv6': ('IPv6', 'IPv6'),
     'dnsError': (
       '域名解析失败。请检查地址或网络。',
       'DNS lookup failed. Check the address or network.',
@@ -129,10 +172,6 @@ class Words {
     'hopHeaders': ('此跳响应头', 'Headers for this hop'),
     'emptyHeaders': ('没有可展示的响应头。', 'No headers to display.'),
     'http': ('HTTP 响应', 'HTTP response'),
-    'compareLead': (
-      '查看同一端点在两次检测之间的变化。',
-      'Review changes between two checks of the same endpoint.',
-    ),
     'previous': ('较早快照', 'Earlier check'),
     'current': ('较晚快照', 'Later check'),
     'changed': ('变化', 'Changed'),
@@ -141,6 +180,8 @@ class Words {
     'unavailable': ('不可比', 'Unavailable'),
     'same': ('无变化', 'Unchanged'),
     'noChanges': ('两次可比较的字段一致。', 'The comparable fields match.'),
+    'noComparable': ('两次检测没有可比较的字段。', 'No fields could be compared.'),
+    'unavailableFields': ('查看不可比字段', 'Show unavailable fields'),
     'sameFields': ('查看未变化字段', 'Show unchanged fields'),
     'reminders': ('证书提醒', 'Certificate reminders'),
     'setReminder': ('设置到期提醒', 'Set expiry reminder'),

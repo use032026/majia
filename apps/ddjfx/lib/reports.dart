@@ -9,6 +9,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+import 'comparison_summary.dart';
 import 'domain.dart';
 import 'words.dart';
 
@@ -93,7 +94,11 @@ class ReportService {
     }
     if (comparison) {
       panels.addAll(
-        _comparisonDetails(_reportChanges(snapshots, changes), words),
+        _comparisonDetails(
+          snapshots,
+          _reportChanges(snapshots, changes),
+          words,
+        ),
       );
     }
     document.addPage(
@@ -215,22 +220,41 @@ class ReportService {
   ];
 
   List<pw.Widget> _comparisonDetails(
+    List<Snapshot> snapshots,
     List<SnapshotChange> changes,
     Words words,
   ) {
     final before = words.chinese ? '原值' : 'Before';
     final after = words.chinese ? '新值' : 'After';
-    final differences = changes.where((change) => change.kind != 'same');
+    final summary = ComparisonSummary(changes);
     return [
       _heading(words('compare')),
-      if (differences.isEmpty) _text(words('noChanges')),
-      for (final change in differences) ...[
+      _text(words.comparisonSummary(summary)),
+      for (final change in summary.differences.followedBy(
+        summary.unavailable,
+      )) ...[
         _heading(
           '${words(change.group)}  ·  ${_changeField(change.field, words)}  ·  ${words(change.kind)}',
           small: true,
         ),
-        _line(before, _changeValue(change, change.before, words)),
-        _line(after, _changeValue(change, change.after, words)),
+        _line(
+          before,
+          words.comparisonValue(
+            change,
+            snapshots.first,
+            change.before,
+            formatDate: _date,
+          ),
+        ),
+        _line(
+          after,
+          words.comparisonValue(
+            change,
+            snapshots.last,
+            change.after,
+            formatDate: _date,
+          ),
+        ),
       ],
     ];
   }
@@ -239,18 +263,6 @@ class ReportService {
     final separator = field.indexOf(':');
     if (separator == -1) return words(field);
     return '${words(field.substring(0, separator))}  ·  ${field.substring(separator + 1)}';
-  }
-
-  String _changeValue(SnapshotChange change, String? value, Words words) {
-    if (value == null) {
-      return words(change.kind == 'unavailable' ? 'unknown' : 'absent');
-    }
-    if (change.field == 'durationMs') return '$value ms';
-    if (change.field == 'expiresAt' || change.field.startsWith('expiresAt:')) {
-      final parsed = DateTime.tryParse(value);
-      if (parsed != null) return _date(parsed);
-    }
-    return value;
   }
 
   String _date(DateTime value) {
