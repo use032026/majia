@@ -55,7 +55,7 @@ void main() {
   });
 
   testWidgets(
-    'preview survives rotation and editing the watermark on a small screen',
+    'original preview blocks saving and recovers on release or tool change',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(667, 375);
@@ -97,14 +97,41 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getSize(preview).height, greaterThan(100));
 
+      final mark = find.byWidgetPredicate(
+        (widget) => widget is Text && widget.data == 'Shine in your own way',
+      );
+      final saveButton = find.ancestor(
+        of: find.text('Save to Photos'),
+        matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+      );
+      bool canSave() =>
+          tester.widget<FilledButton>(saveButton).onPressed != null;
+      expect(canSave(), isTrue);
+      final hold = await tester.startGesture(tester.getCenter(preview));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump();
+      expect(mark, findsNothing);
+      expect(canSave(), isFalse);
+      await hold.up();
+      await tester.pumpAndSettle();
+      expect(mark, findsOneWidget);
+      expect(canSave(), isTrue);
+
       tester.view.physicalSize = const Size(320, 568);
       await tester.pumpAndSettle();
+      final secondHold = await tester.startGesture(tester.getCenter(preview));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump();
+      expect(canSave(), isFalse);
       final tools = tester.getTopLeft(find.byType(PageView));
       await tester.dragFrom(
         tools + const Offset(200, 32),
         const Offset(-260, 0),
       );
       await tester.pumpAndSettle();
+      expect(canSave(), isTrue);
+      expect(mark, findsOneWidget);
+      await secondHold.up();
       final field = find.byType(TextField);
       await tester.showKeyboard(field);
       tester.view.viewInsets = const FakeViewPadding(bottom: 290);

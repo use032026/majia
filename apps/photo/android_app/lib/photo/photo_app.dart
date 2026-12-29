@@ -162,7 +162,11 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
     _crop = CropPreset.original;
   }
 
+  // The original preview shares the export canvas and includes a comparison badge.
+  bool get _canSave => !_saving && !_showOriginal;
+
   Future<void> _save() async {
+    if (!_canSave) return;
     final boundary = _captureKey.currentContext?.findRenderObject();
     if (boundary is! RenderRepaintBoundary) return;
     setState(() => _saving = true);
@@ -453,6 +457,7 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
 
   Widget _previewCanvas() {
     final photo = _photo!;
+    final tint = _showOriginal ? null : _effect.tintAt(_effectIntensity);
     return RepaintBoundary(
       key: _captureKey,
       child: ClipRRect(
@@ -509,12 +514,7 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
                       color: (_brightness > 0 ? Colors.white : Colors.black)
                           .withValues(alpha: _brightness.abs() * .24),
                     ),
-                  if (_effect.tint != null && !_showOriginal)
-                    ColoredBox(
-                      color: _effect.tint!.withValues(
-                        alpha: (_effect.tint!.a / 255) * _effectIntensity,
-                      ),
-                    ),
+                  if (tint != null) ColoredBox(color: tint),
                   if (_showOriginal)
                     Align(
                       alignment: Alignment.topCenter,
@@ -604,7 +604,10 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
           height: _toolCardHeight,
           child: PageView(
             controller: _toolPages,
-            onPageChanged: (index) => setState(() => _toolPage = index),
+            onPageChanged: (index) => setState(() {
+              _toolPage = index;
+              _showOriginal = false;
+            }),
             children: [
               Padding(
                 padding: const EdgeInsets.only(right: 10),
@@ -1061,7 +1064,7 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
   );
 
   Widget _saveButton() => FilledButton.icon(
-    onPressed: _saving ? null : _save,
+    onPressed: _canSave ? _save : null,
     icon: _saving
         ? const SizedBox(
             width: 20,
@@ -1102,6 +1105,12 @@ enum PhotoEffect {
   final Color? tint;
 
   String label(BuildContext context) => context.l(localizationKey);
+
+  Color? tintAt(double intensity) {
+    final color = tint;
+    if (color == null || intensity == 0) return null;
+    return color.withValues(alpha: color.a * intensity);
+  }
 
   List<double> matrixAt(double intensity) => List<double>.generate(
     matrix.length,
