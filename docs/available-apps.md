@@ -1,6 +1,6 @@
 # majia App 可使用和可上架状态
 
-核对日期为 2026 年 12 月 28 日（北京时间）。
+核对日期为 2026 年 12 月 29 日（北京时间）。
 
 | App | 可使用状态 | 可上架状态 |
 | --- | --- | --- |
@@ -47,27 +47,27 @@ Fylto 对应 PTDFX，RhinoSmart 对应 TripCost，LangPack 对应 TRAFX。商店
 <!-- app-evidence:start -->
 | App | iOS 商店版本 | 首发后更新次数 | 最近项目提交 |
 | --- | --- | --- | --- |
-| Fylto | 1.1.0 | 10 | 39c809c9 修复 PTDFX iOS 子页在 WebKit 回收消息对象后通信和返回失效的问题 |
-| Jufu | 1.0.3 | 3 | d9c46ba7 修复 Jufu 相册选图失败并同步 1.0.4 版本 |
-| Hearthio | 1.0.12 | 12 | d8e74b04 适配全部 iOS 应用至 SDK 27 |
-| RhinoSmart | 1.0.8 | 7 | f89409b9 将富腾 H5 接入 TripCost iOS 主工程并默认启动原生首页 |
-| Trip Delta | 1.0.13 | 13 | b81a4cbf 移除 Trip Delta 已替换的旧启动图 @3x |
-| Steady21 | 1.0.9 | 9 | d8e74b04 适配全部 iOS 应用至 SDK 27 |
-| KIFXPRO | 待核实 | — | d8e74b04 适配全部 iOS 应用至 SDK 27 |
-| PlotProof Lab | 待核实 | — | d8e74b04 适配全部 iOS 应用至 SDK 27 |
-| ASTFX | 1.0.9 | 8 | d8e74b04 适配全部 iOS 应用至 SDK 27 |
-| LangPack | 1.0 | 0 | ab8bb84e 为 TRAFX 添加 iOS 出口合规声明 |
-| JOVFX | 1.0.8 | 8 | 76b9fab3 修复 JOVFX 大项目照片加载并同步 1.0.8 版本 |
-| PJRFX | 1.0 | 0 | dff879bb 更新 PJRFX 品牌、隐私入口与上架资料 |
-| DIAFX | 1.0 | 0 | 47618fae 为 DIAFX 首次引导和设置接入中英文隐私政策并同步审核说明 |
-| ReaderEdit | 待核实 | — | d8e74b04 适配全部 iOS 应用至 SDK 27 |
-| Somniloquy | 待核实 | — | d8e74b04 适配全部 iOS 应用至 SDK 27 |
-| Refqo | 待核实 | — | d8e74b04 适配全部 iOS 应用至 SDK 27 |
-| ISDFX（ID Fixture） | 1.0 | 0 | d8e74b04 适配全部 iOS 应用至 SDK 27 |
-| DDJFX | 1.0 | 0 | 7bd3c5cc 接入 DDJFX iOS 云构建和 ASC 上传 |
-| XJDFX | 1.0 | 0 | d0989efd 修复 XJDFX iOS 授权弹窗白屏并补充后台遮罩和应用锁回归测试 |
-| VTRFX | 待核实 | — | a4b5db39 移除 VTRFX 双端外部分享导入及 iOS ShareExtension |
-| CoCFX | 待核实 | — | 51dcfc9c 在 apps/cocfx 下新增 CoCFX 离线温度巡检 iOS 应用 |
+| Fylto | 1.1.0 | 10 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| Jufu | 1.0.4 | 4 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| Hearthio | 1.0.12 | 12 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| RhinoSmart | 1.0.8 | 7 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| Trip Delta | 1.0.14 | 14 | b8319719 优化 Trip Delta 支出预览和账本筛选，升级至 1.0.15 |
+| Steady21 | 1.0.9 | 9 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| KIFXPRO | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| PlotProof Lab | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| ASTFX | 1.0.9 | 8 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| LangPack | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| JOVFX | 1.0.8 | 8 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| PJRFX | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| DIAFX | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| ReaderEdit | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| Somniloquy | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| Refqo | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| ISDFX（ID Fixture） | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| DDJFX | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| XJDFX | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| VTRFX | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| CoCFX | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 <!-- app-evidence:end -->
 
 ## 自动核对
