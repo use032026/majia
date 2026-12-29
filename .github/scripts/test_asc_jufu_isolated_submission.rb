@@ -53,8 +53,9 @@ class ASCJufuIsolatedSubmissionTest < Minitest::Test
       @calls << [:get, path, query]
       raise MajiaCI::ASCStatusError, "REMOTE_PRIVATE_CANARY" if @fail_at == path
       value = case path
-              when BuildLink, "/v1/appStoreVersions/#{S::JUFU_104.version_id}/relationships/build" then @build_link
-              when BuildPath, "/v1/builds/#{S::JUFU_104.build_id}" then @build
+              when BuildLink, "/v1/appStoreVersions/#{S::JUFU_104.version_id}/relationships/build",
+                   "/v1/appStoreVersions/#{S::JUFU_105.version_id}/relationships/build" then @build_link
+              when BuildPath, "/v1/builds/#{S::JUFU_104.build_id}", "/v1/builds/#{S::JUFU_105.build_id}" then @build
               else
                 raise "unexpected GET endpoint"
               end
@@ -198,6 +199,31 @@ class ASCJufuIsolatedSubmissionTest < Minitest::Test
     assert_equal ["PARAMETER_ERROR.INVALID"], error.evidence.dig("failed_request", "apple_error_codes")
     assert_empty mutations(client)
     refute_includes JSON.generate(error.evidence), "PRIVATE_CANARY"
+  end
+
+  def test_105_submits_only_its_own_build_once_without_touching_existing_drafts
+    client = fixture_for_release(S::JUFU_105)
+    before = Marshal.dump([client.batches, client.items])
+    assert S.run_105(client: client).fetch("ready_to_submit")
+    assert_empty mutations(client)
+    result = S.run_105(client: client, execute: true)
+    assert_equal "submitted", result.fetch("phase")
+    assert_equal "1.0.5", result.dig("version", "version_string")
+    assert_equal "1", result.dig("after", "build_number")
+    assert_equal S::JUFU_105.build_id, result.dig("after", "build_id")
+    assert_equal S::JUFU_105.version_id, client.items.fetch(NewBatch).fetch(0).dig("relationships", "appStoreVersion", "data", "id")
+    assert_equal before, Marshal.dump([client.batches.slice(*S::JUFU_105.excluded), client.items.slice(*S::JUFU_105.excluded)])
+    assert S.run_105(client: client, execute: true).fetch("no_op")
+    assert_equal 3, mutations(client).length
+  end
+
+  def test_105_rejects_previous_version_and_unexpected_build_before_writes
+    wrong_build = fixture_for_release(S::JUFU_105)
+    wrong_build.build_link["id"] = S::JUFU_104.build_id
+    [fixture_104, wrong_build].each do |client|
+      assert_raises(MajiaCI::ASCJufuIsolatedSubmissionError) { S.run_105(client: client, execute: true) }
+      assert_empty mutations(client)
+    end
   end
 
   def test_104_uses_its_exact_build_and_leaves_both_existing_drafts_alone
@@ -565,12 +591,15 @@ class ASCJufuIsolatedSubmissionTest < Minitest::Test
   end
 
   def fixture_104
+    fixture_for_release(S::JUFU_104)
+  end
+
+  def fixture_for_release(release)
     client = fixture
-    release = S::JUFU_104
     client.version["id"] = release.version_id
-    client.version["attributes"]["versionString"] = "1.0.4"
+    client.version["attributes"]["versionString"] = release.version
     client.build["id"] = client.build_link["id"] = release.build_id
-    client.build["attributes"]["version"] = "2"
+    client.build["attributes"]["version"] = release.build_number
     id = release.excluded.last
     client.batches[id] = batch(id)
     client.items[id] = [event_item.merge("id" => "second-event")]
