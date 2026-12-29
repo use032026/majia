@@ -2,7 +2,11 @@ name: Refresh available apps
 
 on:
   schedule:
+    # Recheck after delayed or missed triggers and incomplete store lookups.
+    # The publisher compares against current main before committing.
     - cron: '30 1 * * *' # 09:30 Beijing time (UTC+8)
+    - cron: '17 2 * * *' # 10:17 Beijing time
+    - cron: '43 3 * * *' # 11:43 Beijing time
   workflow_dispatch:
 
 permissions:
