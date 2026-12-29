@@ -275,6 +275,43 @@ void main() {
     await _finish(tester, controller);
   });
 
+  testWidgets('cleared translations are pending without a replace prompt', (
+    tester,
+  ) async {
+    final translator = _ModalTranslator();
+    final controller = await _controller(translator);
+    final project = controller.createProject('补译项目');
+    controller.setLocales(['en']);
+    controller.addBlocks([DocumentBlock('登录')]);
+    final entry = project.entries.single;
+    controller.editTranslation(entry, 'en', 'Manual translation');
+    await _mount(tester, controller);
+    await _tap(tester, find.text('补译项目'));
+    await _tap(tester, find.text('校对'));
+    final field = find.descendant(
+      of: find.byKey(ValueKey('translation-${entry.id}-en')),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(field, '');
+    await tester.pumpAndSettle();
+    expect(find.text('待翻译'), findsOneWidget);
+    expect(find.text('该语言译文尚未补全。'), findsOneWidget);
+
+    await _tap(tester, find.text('EN'));
+    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('This translation is missing.'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(field).decoration!.hintText,
+      'Enter a translation here or translate again.',
+    );
+    await _tap(tester, find.byKey(const ValueKey('review-retranslate')));
+    expect(find.byType(CupertinoAlertDialog), findsNothing);
+    expect(translator.translationCalls, 1);
+    expect(entry.value('en').text, 'Fresh translation');
+    expect(tester.takeException(), isNull);
+    await _finish(tester, controller);
+  });
+
   testWidgets('desktop keeps Material forms, menus and confirmation dialogs', (
     tester,
   ) async {

@@ -229,24 +229,31 @@ class TranslationValue {
     if (model != null) 'model': model,
   };
   factory TranslationValue.fromJson(Map<String, dynamic> data) {
+    // Older saves treated cleared fields as protected manual edits.
+    final text = data['text'] as String? ?? '';
+    final hasText = text.trim().isNotEmpty;
+    final provider = data['provider'] as String? ?? '';
     var status = TranslationStatus.values.firstWhere(
       (value) => value.name == data['status'],
       orElse: () => TranslationStatus.pending,
     );
-    if (status == TranslationStatus.translating) {
+    if (status == TranslationStatus.translating ||
+        (!hasText && status == TranslationStatus.done)) {
       status = TranslationStatus.pending;
     }
+    final keepOrigin =
+        hasText || (status == TranslationStatus.failed && provider != '人工编辑');
     return TranslationValue(
-      text: data['text'] as String? ?? '',
-      provider: data['provider'] as String? ?? '',
-      reviewed: data['reviewed'] == true,
-      edited: data['edited'] == true,
+      text: text,
+      provider: keepOrigin ? provider : '',
+      reviewed: hasText && data['reviewed'] == true,
+      edited: hasText && data['edited'] == true,
       status: status,
       error: data['error'] as String? ?? '',
       revision: data['revision'] as int? ?? 0,
       sourceText: data['sourceText'] as String?,
       sourceRevision: data['sourceRevision'] as int?,
-      model: data['model'] as String?,
+      model: keepOrigin ? data['model'] as String? : null,
     );
   }
 }

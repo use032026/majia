@@ -420,6 +420,91 @@ void main() {
     expect(entry.value('en').reviewed, isTrue);
   });
 
+  test('a cleared translation rejoins the next incremental batch', () async {
+    controller.setLocales(['en', 'ja']);
+    final entry = project.entries.single;
+    entry.value('en').model = 'fixture-model';
+    controller.editTranslation(entry, 'en', 'Sign in');
+    expect(entry.value('en').model, 'fixture-model');
+    controller.reviewTranslation(entry, 'en', true);
+    controller.editTranslation(entry, 'ja', 'ログイン');
+    controller.editTranslation(entry, 'en', '  ');
+
+    expect(entry.value('en').status, TranslationStatus.pending);
+    expect(entry.value('en').edited, isFalse);
+    expect(entry.value('en').reviewed, isFalse);
+    expect(entry.value('en').provider, isEmpty);
+    expect(entry.value('en').model, isNull);
+    expect(controller.validate().single.type, 'missing');
+    final plan = controller.incrementalPlan();
+    expect(plan.pending, 1);
+    expect(plan.retained, 1);
+
+    final task = controller.startTranslation();
+    expect(translator.locales, ['en']);
+    translator.complete(0, 'Login');
+    await task;
+    expect(entry.value('en').text, 'Login');
+    expect(entry.value('ja').text, 'ログイン');
+    expect(controller.validate(), isEmpty);
+  });
+
+  test('empty edits in older saves can reuse a matching translation', () async {
+    final first = controller.startTranslation();
+    translator.complete(0, 'Login');
+    await first;
+    controller.addBlocks([DocumentBlock('登录')]);
+    project.entries.last.translations['en'] = TranslationValue.fromJson({
+      'text': '',
+      'edited': true,
+      'provider': '人工编辑',
+      'status': 'pending',
+    });
+
+    expect(controller.incrementalPlan().reusable, 1);
+    await controller.startTranslation();
+    expect(translator.requests, hasLength(1));
+    expect(controller.reused, 1);
+    expect(project.entries.last.value('en').text, 'Login');
+    expect(controller.validate(), isEmpty);
+  });
+
+  test('empty saved values drop stale flags and keep failure details', () {
+    final empty = TranslationValue.fromJson({
+      'text': '  ',
+      'edited': true,
+      'reviewed': true,
+      'provider': '人工编辑',
+      'model': 'old-model',
+      'status': 'done',
+    });
+    expect(empty.status, TranslationStatus.pending);
+    expect(empty.edited, isFalse);
+    expect(empty.reviewed, isFalse);
+    expect(empty.provider, isEmpty);
+    expect(empty.model, isNull);
+
+    final failed = TranslationValue.fromJson({
+      'status': 'failed',
+      'provider': 'MyMemory',
+      'error': 'Network error',
+    });
+    expect(failed.status, TranslationStatus.failed);
+    expect(failed.provider, 'MyMemory');
+    expect(failed.error, 'Network error');
+  });
+
+  test('clearing a field still invalidates a pending response', () async {
+    final entry = project.entries.single;
+    final task = controller.startTranslation();
+    controller.editTranslation(entry, 'en', 'Sign in');
+    controller.editTranslation(entry, 'en', '');
+    translator.complete(0, 'Stale');
+    await task;
+    expect(entry.value('en').text, isEmpty);
+    expect(controller.incrementalPlan().pending, 1);
+  });
+
   test(
     'same-batch duplicates use one request and keep independent values',
     () async {

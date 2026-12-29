@@ -260,6 +260,7 @@ class _WorkspaceState extends State<_Workspace> {
       '请先选择文案及目标语言。': 'Select source strings and target languages first.',
       '请至少选择一条文案。': 'Select at least one source string.',
       '请至少选择一种目标语言。': 'Select at least one target language.',
+      '该语言译文尚未补全。': 'This translation is missing.',
       '中文原文不能为空。': 'Source text cannot be empty.',
       '英文原文不能为空。': 'Source text cannot be empty.',
       '没有待翻译文案，已保留成功及人工校对的结果。':
@@ -3747,6 +3748,10 @@ class _WorkspaceState extends State<_Workspace> {
                 _TranslationEditor(
                   key: ValueKey('translation-${entry.id}-$_locale'),
                   text: value.text,
+                  hint: _t(
+                    '在这里编辑译文，或点击重新翻译。',
+                    'Enter a translation here or translate again.',
+                  ),
                   label: _t(
                     '${languageName(_locale)}译文',
                     '${_localeLabel(_locale)} translation',
@@ -5945,10 +5950,12 @@ class _TranslationEditor extends StatefulWidget {
   const _TranslationEditor({
     super.key,
     required this.text,
+    required this.hint,
     required this.label,
     required this.onChanged,
   });
   final String text;
+  final String hint;
   final String label;
   final ValueChanged<String> onChanged;
   @override
@@ -5984,7 +5991,7 @@ class _TranslationEditorState extends State<_TranslationEditor> {
     maxLines: 16,
     decoration: InputDecoration(
       labelText: widget.label,
-      hintText: '在这里编辑译文，或点击重新翻译。',
+      hintText: widget.hint,
       alignLabelWithHint: true,
     ),
     style: const TextStyle(fontSize: 15, height: 1.8),

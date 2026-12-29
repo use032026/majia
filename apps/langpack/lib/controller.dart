@@ -311,17 +311,17 @@ class AppController extends ChangeNotifier {
 
   void editTranslation(Entry entry, String locale, String text) {
     final value = entry.value(locale);
+    final hasText = text.trim().isNotEmpty;
     value
       ..text = text
-      ..edited = true
+      ..edited = hasText
       ..reviewed = false
-      ..provider = '人工编辑'
+      ..provider = hasText ? '人工编辑' : ''
       ..sourceText = entry.source
       ..sourceRevision = entry.sourceRevision
       ..error = ''
-      ..status = (text.trim().isEmpty
-          ? TranslationStatus.pending
-          : TranslationStatus.done);
+      ..status = hasText ? TranslationStatus.done : TranslationStatus.pending;
+    if (!hasText) value.model = null;
     value.revision++;
     _changed();
   }
