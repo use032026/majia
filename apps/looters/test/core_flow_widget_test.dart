@@ -92,6 +92,105 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  final finishedGoal = sampleGoal(
+    targetCents: 20000,
+    events: [
+      SavingsEvent(
+        id: 'last-deposit',
+        type: SavingsEventType.deposit,
+        amountCents: 10000,
+        occurredAt: now,
+      ),
+    ],
+  );
+
+  testWidgets('pace shortcuts open the current goal after browsing history', (
+    tester,
+  ) async {
+    final repository = FakeGoalRepository()..goal = finishedGoal;
+    final controller = AppController(repository: repository, now: () => now);
+    await controller.initialize();
+    await tester.pumpWidget(PjrfxApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    final records = find.byIcon(Icons.history_outlined);
+    final pace = find.byIcon(Icons.route_outlined);
+    final current = find.byKey(
+      const PageStorageKey<String>('goal-timeline-goal-1'),
+    );
+    await tap(records);
+    await tap(find.text('已完成 (0)'));
+    await tap(pace);
+    await tap(records);
+    expect(find.text('完成目标后，成果会保存在这里。'), findsOneWidget);
+
+    await tap(pace);
+    await tap(find.text('查看全部'));
+    expect(current, findsOneWidget);
+
+    await controller.setLocaleCode('en');
+    await tester.pumpAndSettle();
+    await tap(find.text('Completed (0)'));
+    expect(current, findsNothing);
+    await tap(pace);
+    await tap(find.text('View review'));
+    expect(current, findsOneWidget);
+    expect(repository.saveCalls, 0);
+  });
+
+  testWidgets(
+    'a new goal becomes the default timeline after a history-only launch',
+    (tester) async {
+      final repository = FakeGoalRepository()..completedGoals = [finishedGoal];
+      final controller = AppController(repository: repository, now: () => now);
+      await controller.initialize();
+      await tester.pumpWidget(PjrfxApp(controller: controller));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.history_outlined));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('completed-goal-goal-1')), findsOneWidget);
+      final segments = find.byType(CupertinoSlidingSegmentedControl<int>);
+      expect(
+        tester
+            .widget<CupertinoSlidingSegmentedControl<int>>(segments)
+            .disabledChildren,
+        contains(0),
+      );
+
+      await tester.tap(find.byIcon(Icons.route_outlined));
+      await tester.pumpAndSettle();
+      expect(
+        await controller.createGoal(
+          CreateGoalInput(
+            name: 'Next goal',
+            currency: '¥',
+            targetCents: 100000,
+            startingCents: 0,
+            weeklyCents: 10000,
+            targetDate: now.add(const Duration(days: 90)),
+          ),
+        ),
+        isTrue,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.history_outlined));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(Key('copy-summary-${controller.goal!.id}')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('已完成 (1)'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('completed-goal-goal-1')), findsOneWidget);
+    },
+  );
+
   testWidgets('language switch keeps unsubmitted form input', (tester) async {
     final repository = FakeGoalRepository();
     final controller = AppController(repository: repository, now: () => now);

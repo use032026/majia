@@ -20,6 +20,15 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _index = 0;
+  // Keep the segment choice across tab switches, but not across goals.
+  String? _historySelectedForGoalId;
+
+  void _openCurrentTimeline() {
+    setState(() {
+      _historySelectedForGoalId = null;
+      _index = 1;
+    });
+  }
 
   @override
   void initState() {
@@ -65,9 +74,17 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           ? EmptyGoalContent(onCreate: () => _openCreate(context))
           : PaceScreen(
               controller: widget.controller,
-              openTimeline: () => setState(() => _index = 1),
+              openTimeline: _openCurrentTimeline,
             ),
-      TimelineScreen(controller: widget.controller),
+      TimelineScreen(
+        controller: widget.controller,
+        showCompleted: _historySelectedForGoalId == widget.controller.goal?.id,
+        onShowCompletedChanged: (showCompleted) => setState(() {
+          _historySelectedForGoalId = showCompleted
+              ? widget.controller.goal?.id
+              : null;
+        }),
+      ),
       SettingsScreen(controller: widget.controller, isActive: _index == 2),
     ];
 

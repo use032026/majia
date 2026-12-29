@@ -6,29 +6,23 @@ import '../../domain/money.dart';
 import '../../l10n/app_text.dart';
 import '../../state/app_controller.dart';
 
-class TimelineScreen extends StatefulWidget {
-  const TimelineScreen({super.key, required this.controller});
+class TimelineScreen extends StatelessWidget {
+  const TimelineScreen({
+    super.key,
+    required this.controller,
+    required this.showCompleted,
+    required this.onShowCompletedChanged,
+  });
 
   final AppController controller;
-
-  @override
-  State<TimelineScreen> createState() => _TimelineScreenState();
-}
-
-class _TimelineScreenState extends State<TimelineScreen> {
-  late int _section;
-
-  @override
-  void initState() {
-    super.initState();
-    _section = widget.controller.goal == null ? 1 : 0;
-  }
+  final bool showCompleted;
+  final ValueChanged<bool> onShowCompletedChanged;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final activeGoal = widget.controller.goal;
-    final section = activeGoal == null ? 1 : _section;
+    final activeGoal = controller.goal;
+    final section = activeGoal == null || showCompleted ? 1 : 0;
     return SafeArea(
       top: false,
       child: Column(
@@ -51,6 +45,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       width: double.infinity,
                       child: CupertinoSlidingSegmentedControl<int>(
                         groupValue: section,
+                        disabledChildren: activeGoal == null
+                            ? const <int>{0}
+                            : const <int>{},
                         children: <int, Widget>{
                           0: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -60,12 +57,12 @@ class _TimelineScreenState extends State<TimelineScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
                               '${text.get('completedGoals')} '
-                              '(${widget.controller.completedGoals.length})',
+                              '(${controller.completedGoals.length})',
                             ),
                           ),
                         },
                         onValueChanged: (value) {
-                          if (value != null) setState(() => _section = value);
+                          if (value != null) onShowCompletedChanged(value == 1);
                         },
                       ),
                     ),
@@ -76,11 +73,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
           ),
           Expanded(
             child: section == 0 && activeGoal != null
-                ? _GoalTimelineView(
-                    goal: activeGoal,
-                    controller: widget.controller,
-                  )
-                : _CompletedGoalsView(controller: widget.controller),
+                ? _GoalTimelineView(goal: activeGoal, controller: controller)
+                : _CompletedGoalsView(controller: controller),
           ),
         ],
       ),
