@@ -583,6 +583,57 @@ void main() {
     expect(find.text('No matching threads found.'), findsNothing);
   });
 
+  testWidgets(
+    'archive separates journal pages from closed threads during search',
+    (tester) async {
+      final closedAt = DateTime(2026, 10, 7);
+      final controller = await pumpDiary(
+        tester,
+        initial: DiarySnapshot(
+          localeCode: 'zh',
+          entries: <DiaryEntry>[
+            sampleEntry(id: 'waiting'),
+            sampleEntry(id: 'closed', closedAt: closedAt),
+            sampleEntry(id: 'plain', question: '', closedAt: closedAt),
+            sampleEntry(
+              id: 'older',
+              title: 'Trail notes',
+              question: '',
+            ).copyWith(clearRevisitAt: true),
+            sampleEntry(
+              id: 'trash',
+              question: '',
+              closedAt: closedAt,
+              deletedAt: closedAt,
+            ),
+          ],
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.auto_stories_outlined));
+      await tester.pumpAndSettle();
+
+      Future<void> checkFilter(String label, List<String> ids) async {
+        await tester.tap(find.widgetWithText(ChoiceChip, label));
+        await tester.pumpAndSettle();
+        final cards = tester.widgetList<EntryCard>(find.byType(EntryCard));
+        expect(cards.map((card) => card.entry.id), unorderedEquals(ids));
+      }
+
+      await checkFilter('完成', ['closed']);
+      await checkFilter('等待', ['waiting']);
+      await checkFilter('普通日记页', ['plain', 'older']);
+      await checkFilter('全部', ['closed', 'waiting', 'plain', 'older']);
+
+      await controller.setLocale('en');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('search_field')), 'TRAIL');
+      await tester.pumpAndSettle();
+      await checkFilter('Closed', []);
+      expect(find.text('No matching threads found.'), findsOneWidget);
+      await checkFilter('Journal page', ['older']);
+    },
+  );
+
   testWidgets('restore failure is visible and keeps the item in trash', (
     tester,
   ) async {

@@ -381,7 +381,7 @@ class _RevisitScreen extends StatelessWidget {
   }
 }
 
-enum _ArchiveFilter { all, waiting, closed }
+enum _ArchiveFilter { all, waiting, closed, plain }
 
 class _ArchiveScreen extends StatefulWidget {
   const _ArchiveScreen({required this.controller, required this.onOpen});
@@ -406,12 +406,15 @@ class _ArchiveScreenState extends State<_ArchiveScreen> {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final entries = widget.controller.activeEntries.where((entry) {
+    final activeEntries = widget.controller.activeEntries;
+    final entries = activeEntries.where((entry) {
       if (!entry.matches(_searchController.text)) return false;
       return switch (_filter) {
         _ArchiveFilter.all => true,
         _ArchiveFilter.waiting => entry.hasOpenThread,
-        _ArchiveFilter.closed => !entry.hasOpenThread,
+        _ArchiveFilter.closed =>
+          entry.futureQuestion.isNotEmpty && entry.isClosed,
+        _ArchiveFilter.plain => entry.futureQuestion.isEmpty,
       };
     }).toList();
     return ListView(
@@ -444,24 +447,17 @@ class _ArchiveScreenState extends State<_ArchiveScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: <Widget>[
-                  ChoiceChip(
-                    label: Text(text.all),
-                    selected: _filter == _ArchiveFilter.all,
-                    onSelected: (_) =>
-                        setState(() => _filter = _ArchiveFilter.all),
-                  ),
-                  ChoiceChip(
-                    label: Text(text.waiting),
-                    selected: _filter == _ArchiveFilter.waiting,
-                    onSelected: (_) =>
-                        setState(() => _filter = _ArchiveFilter.waiting),
-                  ),
-                  ChoiceChip(
-                    label: Text(text.completed),
-                    selected: _filter == _ArchiveFilter.closed,
-                    onSelected: (_) =>
-                        setState(() => _filter = _ArchiveFilter.closed),
-                  ),
+                  for (final filter in _ArchiveFilter.values)
+                    ChoiceChip(
+                      label: Text(switch (filter) {
+                        _ArchiveFilter.all => text.all,
+                        _ArchiveFilter.waiting => text.waiting,
+                        _ArchiveFilter.closed => text.completed,
+                        _ArchiveFilter.plain => text.plainPage,
+                      }),
+                      selected: _filter == filter,
+                      onSelected: (_) => setState(() => _filter = filter),
+                    ),
                   ActionChip(
                     avatar: const Icon(
                       Icons.restore_from_trash_outlined,
@@ -483,12 +479,10 @@ class _ArchiveScreenState extends State<_ArchiveScreen> {
               if (entries.isEmpty)
                 EmptyState(
                   icon: Icons.auto_stories_outlined,
-                  title: widget.controller.activeEntries.isEmpty
+                  title: activeEntries.isEmpty
                       ? text.noEntriesTitle
                       : text.noResults,
-                  body: widget.controller.activeEntries.isEmpty
-                      ? text.noEntriesBody
-                      : '',
+                  body: activeEntries.isEmpty ? text.noEntriesBody : '',
                 )
               else
                 ...entries.map(
