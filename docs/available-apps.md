@@ -48,7 +48,7 @@ Fylto 对应 PTDFX，RhinoSmart 对应 TripCost，LangPack 对应 TRAFX。商店
 | App | iOS 商店版本 | 首发后更新次数 | 最近项目提交 |
 | --- | --- | --- | --- |
 | Fylto | 1.1.0 | 10 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| Jufu | 1.0.4 | 4 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| Jufu | 1.0.4 | 4 | fb73a055 修复 Jufu 双端滤镜叠色强度，防止原图预览被保存 |
 | Hearthio | 1.0.12 | 12 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | RhinoSmart | 1.0.8 | 7 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | Trip Delta | 1.0.14 | 14 | b8319719 优化 Trip Delta 支出预览和账本筛选，升级至 1.0.15 |
@@ -56,16 +56,16 @@ Fylto 对应 PTDFX，RhinoSmart 对应 TripCost，LangPack 对应 TRAFX。商店
 | KIFXPRO | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | PlotProof Lab | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | ASTFX | 1.0.9 | 8 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| LangPack | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| LangPack | 1.0.1 | 1 | 55b44caf 修复 LangPack 清空译文后无法补译的问题并兼容旧存档 |
 | JOVFX | 1.0.8 | 8 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| PJRFX | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| DIAFX | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| PJRFX | 1.0.1 | 1 | fc2ed32b 修正 PJRFX 首页快捷入口和新建目标后的记录页选择 |
+| DIAFX | 1.0.1 | 1 | 16fb5c13 区分 DIAFX 普通日记和已完成线索的筛选结果 |
 | ReaderEdit | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | Somniloquy | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | Refqo | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| ISDFX（ID Fixture） | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| DDJFX | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| XJDFX | 1.0.1 | 1 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
+| ISDFX（ID Fixture） | 1.0.1 | 1 | 0f5b0387 优化 ISDFX 结果分页计数并支持返回结果顶部 |
+| DDJFX | 1.0.1 | 1 | 8d4cb02f 区分 DDJFX 快照变化和不可比字段，统一页面与报告显示 |
+| XJDFX | 1.0.1 | 1 | 6fb0bc8d 分离 XJDFX 记录页搜索与筛选并支持带井号的工单号 |
 | VTRFX | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | CoCFX | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 <!-- app-evidence:end -->
