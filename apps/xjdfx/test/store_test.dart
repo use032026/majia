@@ -72,6 +72,24 @@ void main() {
     expect(s.save(_intake)['number'], endsWith('-003'));
   });
 
+  test('pasted ticket numbers accept both list and detail prefixes', () {
+    s.configure({'prefix': 'Fix-'});
+    final first = s.save(_intake);
+    final number = first.s('number');
+    s.save({..._intake, 'problem': 'See $number for #parts'});
+    for (final query in [
+      '#$number',
+      '# ${number.toUpperCase()}',
+      '＃ $number',
+    ]) {
+      expect(s.find(search: query).single.s('id'), first.s('id'));
+      expect(s.find(search: query, status: 5), isEmpty);
+    }
+    expect(s.find(search: '#parts').single.s('problem'), contains('#parts'));
+    expect(s.find(search: '#'), hasLength(1));
+    expect(s.find(search: '#%'), isEmpty);
+  });
+
   test('ledger recalculates, invalid charge or payment never commits', () {
     var t = s.save(_full);
     expect(quote(t), 20520);

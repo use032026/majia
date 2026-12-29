@@ -428,7 +428,8 @@ class _Records extends StatefulWidget {
 }
 
 class _RecordsState extends State<_Records> {
-  final input = TextEditingController();
+  final _inputs = List.generate(3, (_) => TextEditingController());
+  TextEditingController get input => _inputs[tab];
   Store get store => widget.store;
   int tab = 0, limit = 50;
   late int? status = widget.initial == -1 ? null : widget.initial;
@@ -440,7 +441,9 @@ class _RecordsState extends State<_Records> {
   String l(String z, String e) => tr(context, z, e);
   @override
   void dispose() {
-    input.dispose();
+    for (final controller in _inputs) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -452,9 +455,16 @@ class _RecordsState extends State<_Records> {
       start != null ||
       end != null ||
       sort != 'updated';
-  void reset() {
+  void clearSearch() {
     setState(() {
       input.clear();
+      limit = 50;
+    });
+  }
+
+  void resetFilters({bool clearQuery = false}) {
+    setState(() {
+      if (clearQuery) input.clear();
       limit = 50;
       status = null;
       lateOnly = false;
@@ -494,8 +504,8 @@ class _RecordsState extends State<_Records> {
         children: [
           if (filtering)
             IconButton(
-              tooltip: l('重置', 'Reset'),
-              onPressed: reset,
+              tooltip: l('重置筛选', 'Reset filters'),
+              onPressed: resetFilters,
               icon: const Icon(Icons.filter_alt_off_outlined),
             ),
           chip(
@@ -633,7 +643,6 @@ class _RecordsState extends State<_Records> {
                   onSelectionChanged: (value) => setState(() {
                     tab = value.first;
                     limit = 50;
-                    input.clear();
                   }),
                 ),
                 const SizedBox(height: 12),
@@ -646,11 +655,11 @@ class _RecordsState extends State<_Records> {
                         ? l('工单号、客户、设备或电话', 'Ticket, client, device or phone')
                         : l('搜索资料', 'Search records'),
                     prefixIcon: const Icon(Icons.search),
-                    suffixIcon: q.isEmpty
+                    suffixIcon: input.text.isEmpty
                         ? null
                         : IconButton(
-                            tooltip: l('清除', 'Clear'),
-                            onPressed: reset,
+                            tooltip: l('清除搜索', 'Clear search'),
+                            onPressed: clearSearch,
                             icon: const Icon(Icons.clear),
                           ),
                   ),
@@ -665,10 +674,15 @@ class _RecordsState extends State<_Records> {
                     l('没有匹配的记录', 'No matching records'),
                     textAlign: TextAlign.center,
                   ),
-                  if (q.isNotEmpty || filtering)
+                  if (tab == 0 && filtering)
                     TextButton(
-                      onPressed: reset,
+                      onPressed: () => resetFilters(clearQuery: true),
                       child: Text(l('清除搜索和筛选', 'Clear search and filters')),
+                    )
+                  else if (q.isNotEmpty)
+                    TextButton(
+                      onPressed: clearSearch,
+                      child: Text(l('清除搜索', 'Clear search')),
                     )
                   else if (tab != 0)
                     TextButton(

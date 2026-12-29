@@ -129,6 +129,69 @@ void main() {
     },
   );
 
+  testWidgets('Clearing a ticket search keeps the desk filter and vice versa', (
+    tester,
+  ) async {
+    store.configure({'onboarded': true, 'language': 'en'});
+    final repair = store.save({'type': 'phone', 'problem': 'Screen repair'});
+    store.save({...repair, 'status': 4});
+    store.save({'type': 'phone', 'problem': 'Battery check'});
+    await launch(tester);
+    await tester.tap(find.text('Repairing').first);
+    await tester.pumpAndSettle();
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'screen');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.clear));
+    await tester.pumpAndSettle();
+    expect(find.text('Screen repair'), findsOneWidget);
+    expect(find.text('Battery check'), findsNothing);
+    await tester.enterText(field, 'battery');
+    await tester.pumpAndSettle();
+    expect(find.text('No matching records'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.filter_alt_off_outlined));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, 'battery');
+    expect(find.text('Battery check'), findsOneWidget);
+    expect(find.text('Screen repair'), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('Each records tab keeps its own search and empty-state action', (
+    tester,
+  ) async {
+    store.configure({'onboarded': true, 'language': 'en'});
+    store.save({'type': 'phone', 'problem': 'No power'});
+    await launch(tester);
+    await press(tester, 'Overdue 0');
+    final field = find.byType(TextField);
+    String query() => tester.widget<TextField>(field).controller!.text;
+    await tester.enterText(field, 'power');
+    await tester.pumpAndSettle();
+    await press(tester, 'Clients');
+    expect(query(), isEmpty);
+    expect(find.text('Add record'), findsOneWidget);
+    await tester.enterText(field, 'Alice');
+    await tester.pumpAndSettle();
+    await press(tester, 'Devices');
+    expect(query(), isEmpty);
+    await tester.enterText(field, 'tablet');
+    await tester.pumpAndSettle();
+    await press(tester, 'Clients');
+    expect(query(), 'Alice');
+    await press(tester, 'Clear search');
+    expect(query(), isEmpty);
+    await press(tester, 'Tickets');
+    expect(query(), 'power');
+    expect(find.text('No power'), findsNothing);
+    await press(tester, 'Clear search and filters');
+    expect(query(), isEmpty);
+    expect(find.text('No power'), findsOneWidget);
+    await press(tester, 'Devices');
+    expect(query(), 'tablet');
+    await finish(tester);
+  });
+
   testWidgets('Locked scanner route does not mount a camera', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: AppPrivacy(locked: true, child: ScannerPage())),

@@ -368,8 +368,22 @@ class Store extends ChangeNotifier {
       }
     }
 
-    if (search.trim().isNotEmpty)
-      where('instr(search,?)>0', search.trim().toLowerCase());
+    final query = search.trim().toLowerCase();
+    if (query.isNotEmpty) {
+      final number = query.startsWith('#') || query.startsWith('＃')
+          ? query.substring(1).trimLeft()
+          : '';
+      if (number.isEmpty) {
+        where('instr(search,?)>0', query);
+      } else {
+        // _searchText starts with the case-folded ticket number. Keep literal
+        // hashtags searchable and only drop the display prefix for this field.
+        filters.add(
+          '(instr(search,?)>0 OR instr(substr(search,1,length(number)),?)>0)',
+        );
+        args.addAll([query, number]);
+      }
+    }
     where('status=?', status);
     where('device_type=?', deviceType);
     where('customer_id=?', customerId);
