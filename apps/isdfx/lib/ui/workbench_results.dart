@@ -1,5 +1,7 @@
 part of 'app.dart';
 
+const _casesPerPage = 5;
+
 class _GeneratedResults extends StatelessWidget {
   const _GeneratedResults({
     super.key,
@@ -7,6 +9,7 @@ class _GeneratedResults extends StatelessWidget {
     required this.visible,
     required this.busy,
     required this.onShowMore,
+    required this.onBackToResults,
     required this.onCopy,
     required this.onExport,
   });
@@ -14,7 +17,8 @@ class _GeneratedResults extends StatelessWidget {
   final FixtureBatch batch;
   final int visible;
   final bool busy;
-  final VoidCallback onShowMore;
+  final ValueChanged<int> onShowMore;
+  final VoidCallback onBackToResults;
   final ValueChanged<String> onCopy;
   final ValueChanged<BuildContext> onExport;
 
@@ -24,6 +28,8 @@ class _GeneratedResults extends StatelessWidget {
     final scheme = theme.colorScheme;
     final profile = FixtureEngine.profile(batch.profileId);
     final count = batch.cases.length;
+    final shown = math.min(visible, count);
+    final next = math.min(_casesPerPage, count - shown);
     final scenario = batch.config['mode'] == 'positive'
         ? _text(context, '规则正例', 'Rule-positive')
         : _text(context, '定向反例', 'Targeted negative');
@@ -119,7 +125,7 @@ class _GeneratedResults extends StatelessWidget {
             ),
           ),
         ),
-        for (var index = 0; index < math.min(visible, count); index++) ...[
+        for (var index = 0; index < shown; index++) ...[
           const SizedBox(height: 10),
           _GeneratedCase(
             item: batch.cases[index],
@@ -127,12 +133,40 @@ class _GeneratedResults extends StatelessWidget {
             onCopy: () => onCopy(batch.cases[index].value),
           ),
         ],
-        if (visible < count) ...[
-          const SizedBox(height: 10),
-          OutlinedButton(
-            key: const ValueKey('cases.more'),
-            onPressed: onShowMore,
-            child: Text(_text(context, '显示更多（5条）', 'Show more (5 cases)')),
+        if (count > _casesPerPage) ...[
+          const SizedBox(height: 16),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _text(
+                context,
+                '已显示 $shown / $count 条',
+                'Showing $shown of $count cases',
+              ),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              if (next > 0)
+                OutlinedButton(
+                  key: const ValueKey('cases.more'),
+                  onPressed: () => onShowMore(shown + next),
+                  child: Text(_text(context, '再显示 $next 条', 'Show $next more')),
+                ),
+              TextButton.icon(
+                key: const ValueKey('cases.top'),
+                onPressed: onBackToResults,
+                icon: const Icon(CupertinoIcons.arrow_up, size: 17),
+                label: Text(_text(context, '返回结果顶部', 'Back to results')),
+              ),
+            ],
           ),
         ],
       ],

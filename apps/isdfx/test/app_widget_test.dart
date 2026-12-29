@@ -219,6 +219,68 @@ void main() {
     },
   );
 
+  testWidgets(
+    'result paging shows the exact remainder and preserves the batch',
+    (tester) async {
+      final services = FakeServices();
+      await launch(
+        tester,
+        settings: await settingsForTest(),
+        services: services,
+      );
+      await tester.enterText(find.byKey(const ValueKey('count.input')), '11');
+      await tapKey(tester, 'generate.button');
+      expect(find.text('已显示 5 / 11 条'), findsOneWidget);
+      expect(find.text('再显示 5 条'), findsOneWidget);
+      final first = caseValue(tester);
+      await tapKey(tester, 'copy.all');
+      final copied = services.copied!.split('\n');
+      expect(copied, hasLength(11));
+      expect(copied.first, first);
+      await tapKey(tester, 'cases.more');
+      expect(find.text('已显示 10 / 11 条'), findsOneWidget);
+      expect(find.text('再显示 1 条'), findsOneWidget);
+      expect(find.byKey(const ValueKey('case.value.10')), findsNothing);
+      await tapKey(tester, 'cases.more');
+      expect(find.text('已显示 11 / 11 条'), findsOneWidget);
+      expect(find.byKey(const ValueKey('cases.more')), findsNothing);
+      expect(find.text(copied.last), findsOneWidget);
+      await tapKey(tester, 'cases.top');
+      expect(
+        find.byKey(const ValueKey('copy.all')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('case.value.10')), findsOneWidget);
+      expect(caseValue(tester), first);
+      await tapKey(tester, 'generate.button');
+      expect(find.text('已显示 5 / 11 条'), findsOneWidget);
+      expect(find.byKey(const ValueKey('case.value.5')), findsNothing);
+    },
+  );
+
+  testWidgets('a short last page fits narrow screens with large English text', (
+    tester,
+  ) async {
+    final settings = await settingsForTest();
+    await settings.setLanguage('en');
+    await launch(
+      tester,
+      settings: settings,
+      services: FakeServices(),
+      size: const Size(320, 650),
+      textScale: 1.6,
+    );
+    await tapKey(tester, 'generate.button');
+    expect(find.byKey(const ValueKey('cases.top')), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('count.input')), '8');
+    await tapKey(tester, 'generate.button');
+    expect(find.text('Show 3 more'), findsOneWidget);
+    await tapKey(tester, 'cases.more');
+    expect(find.text('Showing 8 of 8 cases'), findsOneWidget);
+    expect(find.text('Back to results'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('negative checksum case exposes its expected failure', (
     tester,
   ) async {
