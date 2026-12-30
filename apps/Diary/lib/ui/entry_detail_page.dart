@@ -30,7 +30,7 @@ class EntryDetailPage extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
+      showDragHandle: false,
       builder: (_) => _EchoComposer(
         onSave: (draft) => controller.addEcho(
           entryId: entry.id,
@@ -404,8 +404,18 @@ class _EchoComposerState extends State<_EchoComposer> {
     super.dispose();
   }
 
+  void _cancel() {
+    if (!_saving && ModalRoute.isCurrentOf(context) == true) {
+      Navigator.of(context).pop();
+    }
+  }
+
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_saving ||
+        ModalRoute.isCurrentOf(context) != true ||
+        !_formKey.currentState!.validate()) {
+      return;
+    }
     setState(() => _saving = true);
     final succeeded = await widget.onSave(
       _EchoDraft(
@@ -416,8 +426,7 @@ class _EchoComposerState extends State<_EchoComposer> {
     );
     if (!mounted) return;
     if (succeeded) {
-      setState(() => _saving = false);
-      Navigator.of(context).pop();
+      if (ModalRoute.isCurrentOf(context) == true) Navigator.of(context).pop();
       return;
     }
     setState(() => _saving = false);
@@ -429,98 +438,128 @@ class _EchoComposerState extends State<_EchoComposer> {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    return PopScope(
-      canPop: !_saving,
-      child: AnimatedPadding(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        padding: EdgeInsets.fromLTRB(20, 0, 20, bottomSafeSpacing(context)),
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text(
-                  text.addEcho,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 18),
-                TextFormField(
-                  key: const ValueKey<String>('echo_body_field'),
-                  controller: _controller,
-                  autofocus: true,
-                  minLines: 4,
-                  maxLines: 9,
-                  maxLength: 4000,
-                  decoration: InputDecoration(
-                    labelText: text.echoPrompt,
-                    alignLabelWithHint: true,
+    // The route's own drag handle can pop the sheet without consulting PopScope.
+    // Keep the handle inside the guard and consume drags only during a write.
+    return GestureDetector(
+      excludeFromSemantics: true,
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragStart: _saving ? (_) {} : null,
+      child: EntrySaveGuard<void>(
+        saving: _saving,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              button: true,
+              label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+              onTap: _saving ? null : _cancel,
+              child: SizedBox(
+                height: kMinInteractiveDimension,
+                child: Center(
+                  child: Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? text.echoRequired
-                      : null,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  text.perspective,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: EchoShift.values
-                      .map((shift) {
-                        return ChoiceChip(
-                          label: Text(shiftLabel(text, shift)),
-                          selected: _shift == shift,
-                          onSelected: (_) => setState(() {
-                            _shift = shift;
-                            if (shift == EchoShift.resolved) _close = true;
-                          }),
-                        );
-                      })
-                      .toList(growable: false),
-                ),
-                const SizedBox(height: 14),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(_close ? text.closeThread : text.keepOpen),
-                  value: _close,
-                  onChanged: (value) => setState(() => _close = value),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: OutlinedButton(
-                        key: const ValueKey<String>('cancel_echo'),
-                        onPressed: _saving
-                            ? null
-                            : () => Navigator.of(context).pop(),
-                        child: Text(text.cancel),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton(
-                        key: const ValueKey<String>('save_echo'),
-                        onPressed: _saving ? null : _save,
-                        child: _saving
-                            ? const SizedBox.square(
-                                dimension: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Text(text.save),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
+            Flexible(child: _buildForm(context, text)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildForm(BuildContext context, AppText text) {
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.fromLTRB(20, 0, 20, bottomSafeSpacing(context)),
+      child: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                text.addEcho,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 18),
+              TextFormField(
+                key: const ValueKey<String>('echo_body_field'),
+                controller: _controller,
+                autofocus: true,
+                minLines: 4,
+                maxLines: 9,
+                maxLength: 4000,
+                decoration: InputDecoration(
+                  labelText: text.echoPrompt,
+                  alignLabelWithHint: true,
+                ),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? text.echoRequired
+                    : null,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                text.perspective,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: EchoShift.values
+                    .map((shift) {
+                      return ChoiceChip(
+                        label: Text(shiftLabel(text, shift)),
+                        selected: _shift == shift,
+                        onSelected: (_) => setState(() {
+                          _shift = shift;
+                          if (shift == EchoShift.resolved) _close = true;
+                        }),
+                      );
+                    })
+                    .toList(growable: false),
+              ),
+              const SizedBox(height: 14),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text(_close ? text.closeThread : text.keepOpen),
+                value: _close,
+                onChanged: (value) => setState(() => _close = value),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const ValueKey<String>('cancel_echo'),
+                      onPressed: _saving ? null : _cancel,
+                      child: Text(text.cancel),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      key: const ValueKey<String>('save_echo'),
+                      onPressed: _saving ? null : _save,
+                      child: _saving
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(text.save),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

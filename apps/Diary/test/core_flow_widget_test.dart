@@ -380,6 +380,78 @@ void main() {
     expect(find.text('A draft that should be discarded.'), findsNothing);
   });
 
+  testWidgets(
+    'pending entry save blocks dismissal and preserves a failed draft',
+    (tester) async {
+      final repository = FakeDiaryRepository(
+        initial: const DiarySnapshot(
+          localeCode: 'en',
+          hasCompletedOnboarding: true,
+          entries: <DiaryEntry>[],
+        ),
+      );
+      final controller = DiaryController(repository);
+      await controller.initialize();
+      await tester.pumpWidget(DiafxApp(controller: controller));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('new_entry')));
+      await tester.pumpAndSettle();
+
+      final body = find.byKey(const Key('body_field'));
+      final save = find.byKey(const Key('save_entry'));
+      final cancel = find.byKey(const Key('cancel_editor'));
+      const draft = 'Keep this page until the write succeeds.';
+      await tester.enterText(body, draft);
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
+      repository.saveGate = Completer<void>();
+      repository.failSave = true;
+      // These callbacks may still be enabled until the next frame.
+      await tester.tap(save);
+      await tester.tap(save);
+      await tester.tap(cancel);
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+
+      expect(tester.widget<TextButton>(save).onPressed, isNull);
+      expect(tester.widget<TextButton>(cancel).onPressed, isNull);
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('save_entry_bottom')))
+            .onPressed,
+        isNull,
+      );
+      final editable = find.descendant(
+        of: body,
+        matching: find.byType(EditableText),
+      );
+      expect(
+        tester.widget<EditableText>(editable).focusNode.canRequestFocus,
+        isFalse,
+      );
+      expect(repository.saveCount, 1);
+      expect(controller.activeEntries, isEmpty);
+
+      repository.saveGate!.complete();
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextFormField>(body).controller!.text, draft);
+      expect(
+        tester.widget<EditableText>(editable).focusNode.canRequestFocus,
+        isTrue,
+      );
+      expect(tester.widget<TextButton>(cancel).onPressed, isNotNull);
+      expect(controller.activeEntries, isEmpty);
+      repository.failSave = false;
+      await tester.enterText(body, 'Revised after retry');
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(save, findsNothing);
+      expect(repository.saveCount, 2);
+      expect(controller.activeEntries.single.body, 'Revised after retry');
+    },
+  );
+
   testWidgets('failed echo save keeps the sheet and typed draft for retry', (
     tester,
   ) async {
@@ -443,6 +515,15 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey<String>('add_echo')));
     await tester.tap(find.byKey(const ValueKey<String>('add_echo')));
     await tester.pumpAndSettle();
+    final idleHandle = tester.getRect(find.byType(BottomSheet)).topCenter;
+    await tester.dragFrom(
+      idleHandle + const Offset(0, 18),
+      const Offset(0, 500),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('echo_body_field')), findsNothing);
+    await tester.tap(find.byKey(const Key('add_echo')));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey<String>('echo_body_field')),
       'Persist this exactly once.',
@@ -450,9 +531,20 @@ void main() {
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
     repository.saveGate = Completer<void>();
-    await tester.tap(find.byKey(const ValueKey<String>('save_echo')));
+    await tester.tap(find.byKey(const Key('save_echo')));
+    await tester.tap(find.byKey(const Key('save_echo')));
+    await tester.tap(find.byKey(const Key('cancel_echo')));
     await tester.pump();
+    expect(repository.saveCount, 1);
 
+    final editable = find.descendant(
+      of: find.byKey(const Key('echo_body_field')),
+      matching: find.byType(EditableText),
+    );
+    expect(
+      tester.widget<EditableText>(editable).focusNode.canRequestFocus,
+      isFalse,
+    );
     await tester.binding.handlePopRoute();
     await tester.pump();
     expect(
@@ -465,8 +557,11 @@ void main() {
       find.byKey(const ValueKey<String>('echo_body_field')),
       findsOneWidget,
     );
-    await tester.drag(find.byType(BottomSheet), const Offset(0, 500));
+    final handle = tester.getRect(find.byType(BottomSheet)).topCenter;
+    await tester.dragFrom(handle + const Offset(0, 18), const Offset(0, 500));
     await tester.pump();
+    // An outgoing sheet still has its widgets during the reverse animation.
+    await tester.pump(const Duration(milliseconds: 600));
     expect(
       find.byKey(const ValueKey<String>('echo_body_field')),
       findsOneWidget,
@@ -476,6 +571,7 @@ void main() {
     repository.saveGate!.complete();
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('echo_body_field')), findsNothing);
+    expect(find.widgetWithText(AppBar, entry.title), findsOneWidget);
     expect(controller.entryById(entry.id)!.echoes, hasLength(1));
   });
 

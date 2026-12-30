@@ -66,8 +66,19 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     super.dispose();
   }
 
+  void _cancel() {
+    if (!widget.controller.isSaving &&
+        ModalRoute.isCurrentOf(context) == true) {
+      Navigator.of(context).pop(false);
+    }
+  }
+
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (widget.controller.isSaving ||
+        ModalRoute.isCurrentOf(context) != true ||
+        !_formKey.currentState!.validate()) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     final hasQuestion = _questionController.text.trim().isNotEmpty;
     final existing = widget.entry;
@@ -98,7 +109,7 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
             futureQuestion: _questionController.text,
             revisitAt: revisitAt,
           );
-    if (!mounted) return;
+    if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
     if (succeeded) {
       Navigator.of(context).pop(true);
     } else {
@@ -110,6 +121,19 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        final saving = widget.controller.isSaving;
+        return EntrySaveGuard<bool>(
+          saving: saving,
+          child: _buildEditor(context, saving),
+        );
+      },
+    );
+  }
+
+  Widget _buildEditor(BuildContext context, bool saving) {
     final text = AppText.of(context);
     final editing = widget.entry != null;
     final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -125,14 +149,12 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
         actions: <Widget>[
           TextButton(
             key: const ValueKey<String>('save_entry'),
-            onPressed: widget.controller.isSaving ? null : _save,
-            child: Text(widget.controller.isSaving ? text.saving : text.save),
+            onPressed: saving ? null : _save,
+            child: Text(saving ? text.saving : text.save),
           ),
           TextButton(
             key: const ValueKey<String>('cancel_editor'),
-            onPressed: widget.controller.isSaving
-                ? null
-                : () => Navigator.of(context).pop(false),
+            onPressed: saving ? null : _cancel,
             child: Text(text.cancel),
           ),
         ],
@@ -254,16 +276,14 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
                   padding: const EdgeInsets.only(top: 8, bottom: 12),
                   child: FilledButton.icon(
                     key: const ValueKey<String>('save_entry_bottom'),
-                    onPressed: widget.controller.isSaving ? null : _save,
-                    icon: widget.controller.isSaving
+                    onPressed: saving ? null : _save,
+                    icon: saving
                         ? const SizedBox.square(
                             dimension: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.bookmark_add_outlined),
-                    label: Text(
-                      widget.controller.isSaving ? text.saving : text.save,
-                    ),
+                    label: Text(saving ? text.saving : text.save),
                   ),
                 ),
               ),

@@ -45,6 +45,25 @@ double bottomSafeSpacing(BuildContext context, {double minimum = 20}) {
       math.max(mediaQuery.viewPadding.bottom, mediaQuery.viewInsets.bottom);
 }
 
+/// Keep a pending write's draft on screen and unchanged until it completes.
+class EntrySaveGuard<T> extends StatelessWidget {
+  const EntrySaveGuard({super.key, required this.saving, required this.child});
+
+  final bool saving;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope<T>(
+      canPop: !saving,
+      child: ExcludeFocus(
+        excluding: saving,
+        child: AbsorbPointer(absorbing: saving, child: child),
+      ),
+    );
+  }
+}
+
 class BottomSafeArea extends StatelessWidget {
   const BottomSafeArea({super.key, required this.child});
 
