@@ -153,6 +153,95 @@ void main() {
   );
 
   testWidgets(
+    'Filling a payment deducts deposits and only records it on save',
+    (tester) async {
+      store.save({
+        ...read(),
+        'finalPrice': 4000,
+        'payments': [
+          {'type': 'deposit', 'amount': 1005, 'paidAt': now()},
+        ],
+      });
+      await launch(tester);
+      await tap(tester, 'Costs');
+      await tap(tester, 'Log payment');
+      await tap(tester, 'Deposit');
+      expect(find.text('Fill balance · ¥29.95'), findsNothing);
+      await tap(tester, 'Payment');
+      await tap(tester, 'Save');
+      expect(find.text('Required'), findsOneWidget);
+      await tap(tester, 'Fill balance · ¥29.95');
+      expect(find.text('Required'), findsNothing);
+      expect(find.text('Balance after saving'), findsOneWidget);
+      expect(find.text('¥0.00'), findsOneWidget);
+      expect(paid(read()), 1005);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(read().rows('payments'), hasLength(1));
+      await tap(tester, 'Log payment');
+      await tap(tester, 'Fill balance · ¥29.95');
+      await tap(tester, 'Save');
+      expect(read().rows('payments').last.i('amount'), 2995);
+      expect(due(read()), 0);
+      await tap(tester, 'Log payment');
+      expect(find.textContaining('Fill balance'), findsNothing);
+    },
+  );
+
+  testWidgets('Payment preview honors the same total limit as saving', (
+    tester,
+  ) async {
+    store.save({
+      ...read(),
+      'finalPrice': 4000,
+      'payments': [
+        {'type': 'payment', 'amount': 9007199254740990, 'paidAt': now()},
+      ],
+    });
+    await launch(tester);
+    await tap(tester, 'Costs');
+    await tap(tester, 'Log payment');
+    await enter(tester, 'amount', '0.01');
+    expect(find.text('Overpaid after saving'), findsOneWidget);
+    await enter(tester, 'amount', '0.02');
+    expect(find.text('Overpaid after saving'), findsNothing);
+    await tap(tester, 'Save');
+    expect(find.textContaining('Total too large'), findsOneWidget);
+    expect(read().rows('payments'), hasLength(1));
+  });
+
+  testWidgets(
+    'Editing a payment replaces its old amount in the balance preview',
+    (tester) async {
+      store.save({
+        ...read(),
+        'finalPrice': 4000,
+        'payments': [
+          {'type': 'deposit', 'amount': 1005, 'paidAt': now()},
+          {'type': 'payment', 'amount': 2000, 'paidAt': now()},
+        ],
+      });
+      await launch(tester);
+      await tap(tester, 'Costs');
+      await tap(tester, 'Edit');
+      expect(find.text('¥9.95'), findsOneWidget);
+      await enter(tester, 'amount', '');
+      expect(find.text('29.95'), findsOneWidget);
+      await enter(tester, 'amount', '30,05');
+      expect(find.text('Overpaid after saving'), findsOneWidget);
+      expect(find.text('¥0.10'), findsOneWidget);
+      await enter(tester, 'amount', 'bad');
+      expect(find.text('Overpaid after saving'), findsNothing);
+      await tap(tester, 'Fill balance · ¥29.95');
+      await tap(tester, 'Save');
+      expect(read().rows('payments'), hasLength(2));
+      expect(read().rows('payments').first.i('amount'), 1005);
+      expect(read().rows('payments').last.i('amount'), 2995);
+      expect(due(read()), 0);
+    },
+  );
+
+  testWidgets(
     'Direct status changes and handover require explicit confirmation',
     (tester) async {
       await launch(tester);

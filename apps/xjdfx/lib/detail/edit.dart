@@ -26,6 +26,8 @@ class _TicketEditor extends StatefulWidget {
 }
 
 class _TicketEditorState extends State<_TicketEditor> {
+  static const _lineTotalLimit = 9007199254740991;
+
   final _form = GlobalKey<FormState>();
   final fields = <String, TextEditingController>{};
   late String category;
@@ -90,6 +92,9 @@ class _TicketEditorState extends State<_TicketEditor> {
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         key: ValueKey('ticket-$key'),
+        autovalidateMode: widget.field == _Edit.payment && key == 'amount'
+            ? AutovalidateMode.onUserInteractionIfError
+            : AutovalidateMode.disabled,
         controller: control,
         minLines: multiline ? 2 : 1,
         maxLines: multiline ? 6 : 1,
@@ -221,6 +226,65 @@ class _TicketEditorState extends State<_TicketEditor> {
     );
   }
 
+  List<Widget> _paymentFields() {
+    // Editing replaces this entry, so only the other payments reduce the balance.
+    final otherPayments = paid(t) - item.i('amount');
+    final balance = total(t) - otherPayments;
+    final paymentRoom = _lineTotalLimit - otherPayments;
+    final amount = decimal(balance);
+    final canFill =
+        category == 'payment' &&
+        balance > 0 &&
+        balance <= paymentRoom &&
+        cents(amount) != null;
+    final input = _input(
+      'amount',
+      l('金额', 'Amount'),
+      initial: editing ? decimal(item.i('amount')) : '',
+      amount: true,
+      required: true,
+      hint: canFill ? amount : '0.00',
+    );
+    final control = fields['amount']!;
+    return [
+      _types({'deposit': l('订金', 'Deposit'), 'payment': l('收款', 'Payment')}),
+      if (canFill)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: () {
+              control.value = TextEditingValue(
+                text: amount,
+                selection: TextSelection.collapsed(offset: amount.length),
+              );
+            },
+            child: Text('${l("填入待收金额", "Fill balance")} · ${money(balance)}'),
+          ),
+        ),
+      input,
+      ValueListenableBuilder<TextEditingValue>(
+        valueListenable: control,
+        builder: (context, entry, _) {
+          final entered = cents(entry.text);
+          if (entered == null || entered > paymentRoom) {
+            return const SizedBox.shrink();
+          }
+          final remaining = balance - entered;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _amount(
+              context,
+              remaining < 0
+                  ? l('保存后多收', 'Overpaid after saving')
+                  : l('保存后待收', 'Balance after saving'),
+              remaining.abs(),
+            ),
+          );
+        },
+      ),
+    ];
+  }
+
   List<Widget> _contents() => switch (widget.field) {
     _Edit.diagnosis => [
       Text(t.s('problem'), style: Theme.of(context).textTheme.titleMedium),
@@ -295,15 +359,7 @@ class _TicketEditorState extends State<_TicketEditor> {
       ),
     ],
     _Edit.payment => [
-      _types({'deposit': l('订金', 'Deposit'), 'payment': l('收款', 'Payment')}),
-      _input(
-        'amount',
-        l('金额', 'Amount'),
-        initial: editing ? decimal(item.i('amount')) : '',
-        amount: true,
-        required: true,
-        hint: due(t) > 0 ? decimal(due(t)) : '0.00',
-      ),
+      ..._paymentFields(),
       _input('method', l('收款方式', 'Method'), initial: item.s('method')),
       _input('note', l('备注', 'Note'), initial: item.s('note'), multiline: true),
       _selectDate(payment: true),
@@ -412,9 +468,8 @@ class _TicketEditorState extends State<_TicketEditor> {
       lines.add(line);
     }
     // Reject overflow before multiplication, including totals across rows.
-    const limit = 9007199254740991;
     for (final amount in payment ? ['amount'] : ['price', 'cost']) {
-      var remaining = limit;
+      var remaining = _lineTotalLimit;
       for (final row in lines) {
         final count = payment ? 1 : row.i('quantity');
         if (count <= 0 || row.i(amount) > remaining ~/ count) {
