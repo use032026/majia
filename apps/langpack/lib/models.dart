@@ -551,6 +551,10 @@ class ValidationIssue {
   final String? entryId;
   final String? locale;
   final String type;
+
+  bool get blocksDraftExport =>
+      const {'key', 'duplicate', 'language', 'empty', 'source'}.contains(type);
+
   Map<String, dynamic> toJson() => {
     'message': message,
     'entryId': entryId,

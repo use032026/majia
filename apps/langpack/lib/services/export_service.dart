@@ -75,15 +75,7 @@ class ExportService {
     }
     // A draft may have missing translations; invalid keys still cannot form a
     // lossless JSON object and must be fixed before either kind of export.
-    if (issues.any(
-      (issue) => [
-        'key',
-        'duplicate',
-        'language',
-        'empty',
-        'source',
-      ].contains(issue.type),
-    )) {
+    if (issues.any((issue) => issue.blocksDraftExport)) {
       throw const FormatException('请先修复 key、原文、文案选择和目标语言，再导出语言包。');
     }
     final entries = project.selectedEntries.toList()

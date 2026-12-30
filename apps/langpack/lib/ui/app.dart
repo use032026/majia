@@ -199,6 +199,7 @@ class _WorkspaceState extends State<_Workspace> {
   bool _draft = false;
   bool _saving = false;
   int _reviewIndex = 0;
+  final _reviewFields = GlobalKey();
   String? _lastError;
   String _lastMessage = '';
   bool? _backupConfigured;
@@ -261,6 +262,13 @@ class _WorkspaceState extends State<_Workspace> {
       '请至少选择一条文案。': 'Select at least one source string.',
       '请至少选择一种目标语言。': 'Select at least one target language.',
       '该语言译文尚未补全。': 'This translation is missing.',
+      '原文不能为空。': 'Source text cannot be empty.',
+      'key 需以小写英文字母开头，仅包含小写字母、数字和下划线，最多 80 字符。':
+          'Use up to 80 lowercase letters, digits or underscores. Start with a letter.',
+      '该语言仍在翻译中。': 'Translation is in progress.',
+      '该译文请求失败，请重试或人工确认现有内容。':
+          'Translation failed. Retry or review the current text.',
+      '历史演示译文需重译或人工确认。': 'Translate the sample again or review it manually.',
       '中文原文不能为空。': 'Source text cannot be empty.',
       '英文原文不能为空。': 'Source text cannot be empty.',
       '没有待翻译文案，已保留成功及人工校对的结果。':
@@ -292,6 +300,7 @@ class _WorkspaceState extends State<_Workspace> {
     };
     final translated = known[raw];
     if (translated != null) return translated;
+    if (raw.startsWith('存在重复 key：')) return 'Duplicate resource key.';
     if (raw.contains('占位符')) {
       return 'Placeholders do not match the source text. Fix them before confirming or exporting.';
     }
@@ -3744,7 +3753,7 @@ class _WorkspaceState extends State<_Workspace> {
                   ),
                   onChanged: (text) => c.updateEntryKey(entry, text),
                 ),
-                const SizedBox(height: 21),
+                SizedBox(key: _reviewFields, height: 21),
                 _TranslationEditor(
                   key: ValueKey('translation-${entry.id}-$_locale'),
                   text: value.text,
@@ -3833,7 +3842,7 @@ class _WorkspaceState extends State<_Workspace> {
         ),
         const SizedBox(height: 19),
         InkWell(
-          onTap: _showIssues,
+          onTap: () => _showIssues(issues),
           borderRadius: BorderRadius.circular(12),
           child: _Notice(
             issues.isEmpty
@@ -4061,8 +4070,13 @@ class _WorkspaceState extends State<_Workspace> {
     return result;
   }
 
-  void _showIssues() {
-    final issues = c.validate();
+  Future<void> _showIssues(List<ValidationIssue> issues) async {
+    final project = c.currentProject;
+    if (project == null) return;
+    final labels = {
+      for (final (i, entry) in _entries.indexed)
+        entry.id: '#${i + 1}${entry.key.isEmpty ? '' : ' · ${entry.key}'}',
+    };
     final title = _t('语言包完整性检查', 'Language pack integrity check');
     final content = SizedBox(
       width: 520,
@@ -4079,55 +4093,82 @@ class _WorkspaceState extends State<_Workspace> {
                 shrinkWrap: true,
                 itemCount: issues.length,
                 separatorBuilder: (_, index) => const Divider(),
-                itemBuilder: (_, index) => ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
-                    Icons.error_outline,
-                    color: Color(0xFFA8803D),
-                    size: 20,
-                  ),
-                  title: Text(
-                    _localizeError(issues[index].message),
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                  subtitle: issues[index].locale == null
-                      ? null
-                      : Text(_localeLabel(issues[index].locale!)),
-                ),
+                itemBuilder: (context, index) {
+                  final issue = issues[index];
+                  final label = labels[issue.entryId];
+                  final locale = issue.locale;
+                  final detail = [
+                    if (label != null) label,
+                    if (locale != null) _localeLabel(locale),
+                  ].join(' · ');
+                  final canReview =
+                      label != null &&
+                      project.locales.isNotEmpty &&
+                      (locale == null || project.locales.contains(locale));
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(
+                      Icons.error_outline,
+                      color: Color(0xFFA8803D),
+                      size: 20,
+                    ),
+                    title: Text(
+                      _localizeError(issue.message),
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                    subtitle: detail.isEmpty ? null : Text(detail),
+                    trailing: canReview
+                        ? const Icon(Icons.chevron_right)
+                        : null,
+                    onTap: canReview
+                        ? () => Navigator.pop(context, issue)
+                        : null,
+                  );
+                },
               ),
             ),
     );
-    if (_compact) {
-      _formModal<void>(
-        (context) => IosFormSheet(
-          title: title,
-          cancelLabel: _t('取消', 'Cancel'),
-          doneLabel: _t('知道了', 'OK'),
-          showCancel: false,
-          onDone: () => Navigator.pop(context),
-          child: content,
-        ),
-      );
-      return;
-    }
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: content,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(_t('知道了', 'OK')),
-          ),
-        ],
-      ),
+    final selected = await _formModal<ValidationIssue>(
+      (context) => _compact
+          ? IosFormSheet(
+              title: title,
+              cancelLabel: _t('取消', 'Cancel'),
+              doneLabel: _t('知道了', 'OK'),
+              showCancel: false,
+              onDone: () => Navigator.pop(context),
+              child: content,
+            )
+          : AlertDialog(
+              title: Text(title),
+              content: content,
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(_t('知道了', 'OK')),
+                ),
+              ],
+            ),
     );
+    if (!mounted || selected == null || c.currentProject != project) return;
+    final index = _entries.indexWhere((entry) => entry.id == selected.entryId);
+    if (index < 0 || project.locales.isEmpty) return;
+    _reviewIndex = index;
+    final locale = selected.locale;
+    if (locale != null && project.locales.contains(locale)) _locale = locale;
+    _go(_View.review);
+    // On phones the entire source list precedes the editor.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final fields = _reviewFields.currentContext;
+      if (fields != null) Scrollable.ensureVisible(fields, alignment: .35);
+    });
   }
 
   Widget _export() {
     final p = c.currentProject!;
     final issues = c.validate();
+    final blockers = _draft
+        ? issues.where((issue) => issue.blocksDraftExport).toList()
+        : issues;
     Map<String, String> files = {};
     String? previewError;
     try {
@@ -4141,10 +4182,7 @@ class _WorkspaceState extends State<_Workspace> {
     }
     final preview = files[_previewFile] ?? '';
     final canExport =
-        !c.running &&
-        !_saving &&
-        files.isNotEmpty &&
-        (_draft || issues.isEmpty);
+        !c.running && !_saving && files.isNotEmpty && blockers.isEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -4260,14 +4298,24 @@ class _WorkspaceState extends State<_Workspace> {
                 ),
                 const SizedBox(height: 15),
                 if (previewError != null)
-                  _Notice(
-                    _localizeError(previewError),
-                    icon: Icons.error_outline,
-                    warm: true,
+                  InkWell(
+                    onTap: blockers.isEmpty
+                        ? null
+                        : () => _showIssues(blockers),
+                    child: _Notice(
+                      blockers.isEmpty
+                          ? _localizeError(previewError)
+                          : _t(
+                              '请先修复 ${blockers.length} 项问题再导出。点按查看详情。',
+                              'Fix these issues before export (${blockers.length}). Tap for details.',
+                            ),
+                      icon: Icons.error_outline,
+                      warm: true,
+                    ),
                   )
                 else
                   InkWell(
-                    onTap: _showIssues,
+                    onTap: () => _showIssues(issues),
                     child: _Notice(
                       issues.isEmpty
                           ? _t(

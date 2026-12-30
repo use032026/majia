@@ -491,6 +491,152 @@ void main() {
     },
   );
 
+  for (final compact in [true, false]) {
+    testWidgets(
+      '${compact ? 'Mobile export' : 'Wide review'} issues open the correct string and locale',
+      (tester) async {
+        tester.view.physicalSize = compact
+            ? const Size(390, 844)
+            : const Size(1440, 1100);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final controller = await _controller();
+        addTearDown(controller.dispose);
+        final project = controller.createProject('Issue QA');
+        controller.addBlocks([
+          DocumentBlock('未选中'),
+          DocumentBlock('登录'),
+          DocumentBlock('退出'),
+        ]);
+        controller.selectEntry(project.entries.first, false);
+        final target = project.entries.last;
+        controller.updateEntryKey(target, 'sign_out');
+        controller.editTranslation(project.entries[1], 'en', 'Sign in');
+        controller.editTranslation(target, 'en', 'Sign out');
+        if (!compact) controller.setInterfaceLocale('en');
+        await tester.pumpWidget(LangPackApp(controller: controller));
+        await tester.pumpAndSettle();
+        await _tap(tester, find.text('Issue QA'));
+        await _tap(tester, find.text(compact ? '导出语言包' : 'Review'));
+        await _tap(
+          tester,
+          find.textContaining(compact ? '请先修复' : 'integrity issues found'),
+        );
+        await _tap(
+          tester,
+          find.text(
+            compact ? '#2 · sign_out · 日语' : '#2 · sign_out · Japanese',
+          ),
+        );
+
+        final editor = find.byKey(ValueKey('translation-${target.id}-ja'));
+        final field = find.descendant(
+          of: editor,
+          matching: find.byType(TextField),
+        );
+        expect(field.hitTestable(), findsOneWidget);
+        await tester.enterText(field, 'ログアウト');
+        await tester.pumpAndSettle();
+        expect(target.value('ja').text, 'ログアウト');
+        expect(target.value('en').text, 'Sign out');
+        expect(controller.validate().single.entryId, project.entries[1].id);
+        await controller.flush();
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  testWidgets(
+    'a duplicate key opens the second entry without changing languages',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final controller = await _controller();
+      addTearDown(controller.dispose);
+      final project = controller.createProject('Duplicate keys');
+      controller.addBlocks([DocumentBlock('登录'), DocumentBlock('退出')]);
+      for (final entry in project.entries) {
+        controller.updateEntryKey(entry, 'sign_in');
+        for (final locale in project.locales) {
+          controller.editTranslation(entry, locale, 'Translation');
+        }
+      }
+      controller.setInterfaceLocale('en');
+      await tester.pumpWidget(LangPackApp(controller: controller));
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Duplicate keys'));
+      await _tap(tester, find.text('Review'));
+      await _tap(tester, find.byKey(const ValueKey('review-locale-ja')));
+      await _tap(tester, find.textContaining('integrity issues found'));
+      expect(find.text('Duplicate resource key.'), findsOneWidget);
+      await _tap(tester, find.text('#2 · sign_in'));
+      final target = project.entries.last;
+      final key = find.byKey(ValueKey('key-${target.id}'));
+      expect(key.hitTestable(), findsOneWidget);
+      expect(
+        find.byKey(ValueKey('translation-${target.id}-ja')),
+        findsOneWidget,
+      );
+      await tester.enterText(key, 'sign_out');
+      await tester.pumpAndSettle();
+      expect(project.entries.first.key, 'sign_in');
+      expect(controller.validate(), isEmpty);
+      await controller.flush();
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'draft export lists only blockers until the duplicate key is fixed',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final controller = await _controller();
+      addTearDown(controller.dispose);
+      final project = controller.createProject('Draft QA');
+      controller.addBlocks([DocumentBlock('登录'), DocumentBlock('退出')]);
+      for (final entry in project.entries) {
+        controller.updateEntryKey(entry, 'sign_in');
+        controller.editTranslation(entry, 'en', 'Translation');
+      }
+      final target = project.entries.last;
+      await tester.pumpWidget(LangPackApp(controller: controller));
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Draft QA'));
+      await _tap(tester, find.text('导出语言包'));
+      expect(find.textContaining('请先修复 3 项问题'), findsOneWidget);
+      await _tap(tester, find.text('导出草稿'));
+      await _tap(tester, find.textContaining('请先修复 1 项问题'));
+      expect(find.text('该语言译文尚未补全。'), findsNothing);
+      expect(find.text('存在重复 key：sign_in'), findsOneWidget);
+      await _tap(tester, find.text('#2 · sign_in'));
+      final key = find.byKey(ValueKey('key-${target.id}'));
+      expect(key.hitTestable(), findsOneWidget);
+      await tester.enterText(key, 'sign_out');
+      await tester.pumpAndSettle();
+
+      await _tap(tester, find.text('下一步：导出语言包'));
+      expect(find.textContaining('请先修复 2 项问题'), findsOneWidget);
+      await _tap(tester, find.text('导出草稿'));
+      expect(find.text('validation-report.json'), findsWidgets);
+      await _tap(tester, find.textContaining('还有 2 项待处理问题'));
+      expect(find.text('该语言译文尚未补全。'), findsNWidgets(2));
+      await _tap(tester, find.text('#2 · sign_out · 日语'));
+      expect(
+        find.byKey(ValueKey('translation-${target.id}-ja')).hitTestable(),
+        findsOneWidget,
+      );
+      await controller.flush();
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets('wide export page localizes format and naming hints', (
     tester,
   ) async {
