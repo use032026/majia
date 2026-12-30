@@ -51,7 +51,7 @@ Fylto 对应 PTDFX，RhinoSmart 对应 TripCost，LangPack 对应 TRAFX。App St
 | Jufu | 1.0.5 | 5 | 96cff1bb 优化 Jufu 双端裁剪缩放焦点，支持原图比例下缩放和复位 |
 | Hearthio | 1.0.12 | 12 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | RhinoSmart | 1.0.8 | 7 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| Trip Delta | 1.0.15 | 15 | b8319719 优化 Trip Delta 支出预览和账本筛选，升级至 1.0.15 |
+| Trip Delta | 1.0.15 | 15 | e008c7d6 将 Trip Delta 的 iOS 桌面名称改为 Rhino Fx，版本升至 1.0.16 |
 | Steady21 | 1.0.9 | 9 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | KIFXPRO | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | PlotProof Lab | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
