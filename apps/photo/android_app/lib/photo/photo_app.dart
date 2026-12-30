@@ -582,6 +582,10 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
     if (box.maxWidth <= 0 || box.maxHeight <= 0) return;
     _updateCrop(
       _cropZoomAtGestureStart * event.scale,
+      focalPoint: Offset(
+        event.localFocalPoint.dx / box.maxWidth - .5,
+        event.localFocalPoint.dy / box.maxHeight - .5,
+      ),
       delta: Offset(
         event.focalPointDelta.dx / box.maxWidth,
         event.focalPointDelta.dy / box.maxHeight,
@@ -589,10 +593,20 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
     );
   }
 
-  void _updateCrop(double zoom, {Offset delta = Offset.zero}) {
+  void _updateCrop(
+    double zoom, {
+    Offset focalPoint = Offset.zero,
+    Offset delta = Offset.zero,
+  }) {
     setState(() {
+      final previousZoom = _cropZoom;
       _cropZoom = zoom.clamp(1.0, 2.4);
-      _cropOffset = _cropGeometry.clampOffset(_cropOffset + delta);
+      _cropOffset = _cropGeometry.offsetAfterZoom(
+        _cropOffset,
+        previousZoom: previousZoom,
+        focalPoint: focalPoint,
+        delta: delta,
+      );
     });
   }
 
@@ -744,19 +758,13 @@ class _PhotoEditorPageState extends State<PhotoEditorPage> {
               .toList(),
         ),
         const SizedBox(height: 4),
-        Opacity(
-          opacity: _crop == CropPreset.original ? .42 : 1,
-          child: IgnorePointer(
-            ignoring: _crop == CropPreset.original,
-            child: _slider(
-              context.l('Zoom'),
-              Icons.zoom_in_map_outlined,
-              _cropZoom,
-              1,
-              2.4,
-              _updateCrop,
-            ),
-          ),
+        _slider(
+          context.l('Zoom'),
+          Icons.zoom_in_map_outlined,
+          _cropZoom,
+          1,
+          2.4,
+          _updateCrop,
         ),
         Text(
           context.l('Drag to compose; pinch to zoom and sync the crop scale.'),
