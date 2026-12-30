@@ -48,7 +48,7 @@ Fylto 对应 PTDFX，RhinoSmart 对应 TripCost，LangPack 对应 TRAFX。App St
 | App | iOS 商店版本 | 首发后更新次数 | 最近项目提交 |
 | --- | --- | --- | --- |
 | Fylto | 1.1.0 | 10 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| Jufu | 1.0.5 | 5 | fb73a055 修复 Jufu 双端滤镜叠色强度，防止原图预览被保存 |
+| Jufu | 1.0.5 | 5 | 96cff1bb 优化 Jufu 双端裁剪缩放焦点，支持原图比例下缩放和复位 |
 | Hearthio | 1.0.12 | 12 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | RhinoSmart | 1.0.8 | 7 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | Trip Delta | 1.0.15 | 15 | b8319719 优化 Trip Delta 支出预览和账本筛选，升级至 1.0.15 |
@@ -56,16 +56,16 @@ Fylto 对应 PTDFX，RhinoSmart 对应 TripCost，LangPack 对应 TRAFX。App St
 | KIFXPRO | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | PlotProof Lab | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | ASTFX | 1.0.9 | 8 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| LangPack | 1.0.2 | 2 | 55b44caf 修复 LangPack 清空译文后无法补译的问题并兼容旧存档 |
+| LangPack | 1.0.2 | 2 | d6f2797b 支持 LangPack 从导出校验定位问题文案，区分草稿阻断项 |
 | JOVFX | 1.0.8 | 8 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| PJRFX | 1.0.2 | 2 | fc2ed32b 修正 PJRFX 首页快捷入口和新建目标后的记录页选择 |
-| DIAFX | 1.0.2 | 2 | 16fb5c13 区分 DIAFX 普通日记和已完成线索的筛选结果 |
+| PJRFX | 1.0.2 | 2 | f0f4e9f2 预览 PJRFX 存取后的余额，校验金额并防止重复保存 |
+| DIAFX | 1.0.2 | 2 | c9a90a24 保护 DIAFX 日记和回声保存中的草稿，失败后支持重试 |
 | ReaderEdit | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | Somniloquy | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | Refqo | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| ISDFX（ID Fixture） | 1.0.2 | 2 | 0f5b0387 优化 ISDFX 结果分页计数并支持返回结果顶部 |
-| DDJFX | 1.0.2 | 2 | 8d4cb02f 区分 DDJFX 快照变化和不可比字段，统一页面与报告显示 |
-| XJDFX | 1.0.2 | 2 | 6fb0bc8d 分离 XJDFX 记录页搜索与筛选并支持带井号的工单号 |
+| ISDFX（ID Fixture） | 1.0.2 | 2 | 0d99342a 支持 ISDFX 忽略越南语变音符号检索并保留分组搜索条件 |
+| DDJFX | 1.0.2 | 2 | 1f9cf9bf 优化 DDJFX 历史快照对比选择和小屏键盘下的操作栏 |
+| XJDFX | 1.0.2 | 2 | 6c674689 支持 XJDFX 一键填入待收金额并预览保存后的余额 |
 | VTRFX | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | CoCFX | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 <!-- app-evidence:end -->
