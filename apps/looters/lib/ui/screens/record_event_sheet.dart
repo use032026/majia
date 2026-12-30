@@ -20,7 +20,8 @@ class _RecordEventSheetState extends State<RecordEventSheet> {
   final _amount = TextEditingController();
   final _note = TextEditingController();
   SavingsEventType _type = SavingsEventType.deposit;
-  bool _busy = false;
+  SavingsGoal? _savingGoal;
+  bool get _busy => _savingGoal != null;
 
   @override
   void dispose() {
@@ -29,10 +30,22 @@ class _RecordEventSheetState extends State<RecordEventSheet> {
     super.dispose();
   }
 
+  int? _recordedAfter(String raw, int recorded) {
+    final amount = parseMoneyToCents(raw);
+    if (amount == null) return null;
+    return _type == SavingsEventType.withdrawal
+        ? recorded - amount
+        : recorded + amount;
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    return PopScope(
+    // The controller publishes the new balance before the exit animation ends.
+    final goal = _savingGoal ?? widget.controller.goal!;
+    final recorded = goal.savedCents;
+    final current = formatMoney(recorded, goal.currency);
+    final sheet = PopScope<bool>(
       canPop: !_busy,
       child: Padding(
         padding: EdgeInsets.only(
@@ -70,6 +83,11 @@ class _RecordEventSheetState extends State<RecordEventSheet> {
                   TextFormField(
                     key: const Key('event-amount'),
                     controller: _amount,
+                    enabled: !_busy,
+                    // Switching back from a skipped week restores the draft.
+                    autovalidateMode: _amount.text.isEmpty
+                        ? AutovalidateMode.onUserInteraction
+                        : AutovalidateMode.always,
                     autofocus: false,
                     // Keep pasted line breaks for amount validation.
                     minLines: 1,
@@ -78,15 +96,37 @@ class _RecordEventSheetState extends State<RecordEventSheet> {
                       decimal: true,
                     ),
                     textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(labelText: text.get('amount')),
+                    decoration: InputDecoration(
+                      labelText: text.get('amount'),
+                      errorMaxLines: 3,
+                    ),
                     validator: (value) {
-                      final cents = parseMoneyToCents(value ?? '');
-                      if (cents == null) return text.get('invalidAmount');
-                      if (_type == SavingsEventType.withdrawal &&
-                          cents > widget.controller.goal!.savedCents) {
-                        return text.get('withdrawalTooLarge');
+                      final next = _recordedAfter(value ?? '', recorded);
+                      if (next == null) return text.get('invalidAmount');
+                      if (next < 0) return text.get('withdrawalTooLarge');
+                      if (next > maxMoneyCents) {
+                        return text.depositLimit(
+                          formatMoney(maxMoneyCents - recorded, goal.currency),
+                        );
                       }
                       return null;
+                    },
+                  ),
+                  const SizedBox(height: 6),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _amount,
+                    builder: (context, value, _) {
+                      final next = _recordedAfter(value.text, recorded);
+                      return Text(
+                        text.eventAmounts(
+                          current,
+                          next != null && next >= 0 && next <= maxMoneyCents
+                              ? formatMoney(next, goal.currency)
+                              : null,
+                        ),
+                        key: const Key('event-amount-preview'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      );
                     },
                   ),
                 ],
@@ -94,6 +134,7 @@ class _RecordEventSheetState extends State<RecordEventSheet> {
                 TextFormField(
                   key: const Key('event-note'),
                   controller: _note,
+                  enabled: !_busy,
                   minLines: 2,
                   maxLines: 4,
                   maxLength: 120,
@@ -125,7 +166,7 @@ class _RecordEventSheetState extends State<RecordEventSheet> {
                 ),
                 const SizedBox(height: 8),
                 TextButton(
-                  onPressed: _busy ? null : () => Navigator.pop(context, false),
+                  onPressed: _busy ? null : _cancel,
                   child: Text(text.get('cancel')),
                 ),
               ],
@@ -134,13 +175,28 @@ class _RecordEventSheetState extends State<RecordEventSheet> {
         ),
       ),
     );
+    // BottomSheet's drag closes the route directly, bypassing PopScope.
+    // Claim that gesture only while writing so idle swipes still work.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onVerticalDragStart: _busy ? (_) {} : null,
+      child: sheet,
+    );
+  }
+
+  void _cancel() {
+    if (!_busy && ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.pop(context, false);
+    }
   }
 
   Future<void> _save() async {
+    if (_busy || ModalRoute.of(context)?.isCurrent != true) return;
     widget.controller.clearError();
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    setState(() => _busy = true);
+    setState(() => _savingGoal = widget.controller.goal!);
     final saved = await widget.controller.recordEvent(
       type: _type,
       amountCents: _type == SavingsEventType.skipped
@@ -148,9 +204,12 @@ class _RecordEventSheetState extends State<RecordEventSheet> {
           : parseMoneyToCents(_amount.text)!,
       note: _note.text,
     );
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (saved) Navigator.pop(context, true);
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (saved) {
+      Navigator.pop(context, true);
+    } else {
+      setState(() => _savingGoal = null);
+    }
   }
 }
 

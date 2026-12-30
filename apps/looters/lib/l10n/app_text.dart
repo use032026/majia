@@ -27,6 +27,15 @@ class AppText {
   String remainingWeeks(int value) =>
       isZh ? '约 $value 周' : 'About $value weeks';
 
+  String eventAmounts(String current, String? next) {
+    final recorded = isZh ? '当前已记录 $current' : 'Recorded now $current';
+    if (next == null) return recorded;
+    return isZh ? '$recorded · 保存后 $next' : '$recorded · After saving $next';
+  }
+
+  String depositLimit(String limit) =>
+      isZh ? '本次最多可记录存入 $limit' : 'You can record up to $limit more';
+
   static const Map<String, Map<String, String>> _values = {
     'zh': {
       'appName': appName,

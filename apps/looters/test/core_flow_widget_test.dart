@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -244,6 +246,209 @@ void main() {
     expect(amount.controller!.text, isEmpty);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'record preview tracks the event type without changing the goal',
+    (tester) async {
+      final repository = FakeGoalRepository()
+        ..goal = sampleGoal(
+          events: [
+            SavingsEvent(
+              id: 'first-deposit',
+              type: SavingsEventType.deposit,
+              amountCents: 2575,
+              occurredAt: now.subtract(const Duration(days: 1)),
+            ),
+          ],
+        );
+      final controller = AppController(repository: repository, now: () => now);
+      await controller.initialize();
+      await tester.pumpWidget(PjrfxApp(controller: controller));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('record-week')));
+      await tester.pumpAndSettle();
+
+      final amount = find.byKey(const Key('event-amount'));
+      final preview = find.byKey(const Key('event-amount-preview'));
+      final save = find.byKey(const Key('save-event'));
+      Future<void> choose(String label) async {
+        final choice = find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(label),
+        );
+        await tester.ensureVisible(choice);
+        await tester.tap(choice);
+        await tester.pumpAndSettle();
+      }
+
+      expect(tester.widget<Text>(preview).data, r'当前已记录 $125.75');
+      await tester.enterText(amount, '130.42');
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(preview).data, r'当前已记录 $125.75 · 保存后 $256.17');
+      await choose('临时取出');
+      expect(find.text('取出金额不能超过当前记录'), findsOneWidget);
+      expect(tester.widget<Text>(preview).data, r'当前已记录 $125.75');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(repository.saveCalls, 0);
+
+      await choose('已存');
+      expect(find.text('取出金额不能超过当前记录'), findsNothing);
+      expect(tester.widget<Text>(preview).data, r'当前已记录 $125.75 · 保存后 $256.17');
+      await choose('本周跳过');
+      expect(preview, findsNothing);
+      await choose('临时取出');
+      expect(find.text('取出金额不能超过当前记录'), findsOneWidget);
+      await tester.enterText(amount, '125.75');
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(preview).data, r'当前已记录 $125.75 · 保存后 $0.00');
+      expect(controller.goal!.savedCents, 12575);
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(controller.goal!.savedCents, 0);
+      expect(tester.widget<Text>(preview).data, r'当前已记录 $125.75 · 保存后 $0.00');
+      expect(find.text('取出金额不能超过当前记录'), findsNothing);
+      await tester.pumpAndSettle();
+      expect(repository.saveCalls, 1);
+      expect(repository.goal!.savedCents, 0);
+      expect(repository.goal!.events.last.type, SavingsEventType.withdrawal);
+    },
+  );
+
+  testWidgets('pending event save keeps the draft through a downward drag', (
+    tester,
+  ) async {
+    // Fit the whole form so the sheet's drag recognizer can dismiss it.
+    await tester.binding.setSurfaceSize(const Size(800, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final gate = Completer<void>();
+    final repository = FakeGoalRepository()
+      ..goal = sampleGoal()
+      ..saveGate = gate.future
+      ..failSave = true;
+    final controller = AppController(repository: repository, now: () => now);
+    await controller.initialize();
+    await tester.pumpWidget(PjrfxApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    final record = find.byKey(const Key('record-week'));
+    final amount = find.byKey(const Key('event-amount'));
+    final note = find.byKey(const Key('event-note'));
+    final save = find.byKey(const Key('save-event'));
+    Future<void> dragDown() async {
+      await tester.drag(find.text('发生了什么？'), const Offset(0, 650));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    await tester.tap(record);
+    await tester.pumpAndSettle();
+    await tester.enterText(amount, '25');
+    await tester.enterText(note, 'Week one');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(amount, findsOneWidget);
+    await dragDown();
+    expect(amount, findsOneWidget);
+    expect(tester.widget<TextFormField>(amount).enabled, isFalse);
+    expect(tester.widget<TextFormField>(note).enabled, isFalse);
+    expect(controller.goal!.events, isEmpty);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextFormField>(amount).controller!.text, '25');
+    expect(tester.widget<TextFormField>(note).controller!.text, 'Week one');
+    expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
+    expect(controller.goal!.events, isEmpty);
+
+    repository.failSave = false;
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(amount, findsNothing);
+    expect(repository.saveCalls, 2);
+    expect(repository.goal!.events.single.note, 'Week one');
+    expect(repository.goal!.savedCents, 12500);
+
+    await tester.tap(record);
+    await tester.pumpAndSettle();
+    await dragDown();
+    expect(amount, findsNothing);
+    expect(repository.saveCalls, 2);
+  });
+
+  testWidgets('event save accepts only one tap before the next frame', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final repository = FakeGoalRepository()
+      ..goal = sampleGoal()
+      ..saveGate = gate.future;
+    final controller = AppController(repository: repository, now: () => now);
+    await controller.initialize();
+    await tester.pumpWidget(PjrfxApp(controller: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('record-week')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('event-amount')), '25');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    final save = find.byKey(const Key('save-event'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.tap(save);
+    await tester.pump();
+    expect(repository.saveCalls, 1);
+    gate.complete();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text(r'当前已记录 $100.00 · 保存后 $125.00'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(repository.goal!.events, hasLength(1));
+    expect(find.byKey(const Key('record-week')), findsOneWidget);
+  });
+
+  testWidgets(
+    'record preview respects the supported total and the goal currency',
+    (tester) async {
+      final repository = FakeGoalRepository()
+        ..localeCode = 'en'
+        ..goal = sampleGoal();
+      final controller = AppController(repository: repository, now: () => now);
+      await controller.initialize();
+      await tester.pumpWidget(PjrfxApp(controller: controller));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('record-week')));
+      await tester.pumpAndSettle();
+      final amount = find.byKey(const Key('event-amount'));
+      final preview = find.byKey(const Key('event-amount-preview'));
+      await tester.enterText(amount, '9,999,999,900');
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(preview).data, r'Recorded now $100.00');
+      expect(
+        find.text(r'You can record up to $9,999,999,899.99 more'),
+        findsOneWidget,
+      );
+      await tester.enterText(amount, '1,000.01');
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(preview).data,
+        r'Recorded now $100.00 · After saving $1,100.01',
+      );
+      expect(repository.saveCalls, 0);
+    },
+  );
 
   testWidgets('bad pasted amounts cannot turn into valid deposits', (
     tester,

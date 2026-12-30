@@ -7,6 +7,7 @@ class FakeGoalRepository implements GoalRepository {
   String? localeCode;
   bool? darkMode;
   bool failSave = false;
+  Future<void>? saveGate;
   bool failClear = false;
   bool failLoad = false;
   bool corrupt = false;
@@ -42,6 +43,7 @@ class FakeGoalRepository implements GoalRepository {
   @override
   Future<void> saveLibrary(GoalLibrary value) async {
     saveCalls++;
+    if (saveGate != null) await saveGate;
     if (failSave) throw StateError('save failed');
     goal = value.activeGoal;
     completedGoals = value.completedGoals.toList();
