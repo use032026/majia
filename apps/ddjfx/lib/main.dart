@@ -584,6 +584,12 @@ class _HomeState extends State<_Home> {
         _snapshots.removeWhere((item) => item.id == snapshot.id);
         if (_snapshots.isEmpty) _historySearch.clear();
         _selection.remove(snapshot.id);
+        // A lone check has a disabled checkbox. Don't leave it checked.
+        final remaining = _snapshots
+            .where((item) => item.key == snapshot.key)
+            .take(2)
+            .toList();
+        if (remaining.length == 1) _selection.remove(remaining.single.id);
       });
     } catch (_) {
       if (mounted) _notice(context, words('storeFailed'));
@@ -933,11 +939,13 @@ class _HomeState extends State<_Home> {
   Widget _historyView(BuildContext context, Words words) {
     final query = _historySearch.text.trim().toLowerCase();
     final groups = <String, List<Snapshot>>{};
+    final selected = <Snapshot>[];
     for (final snapshot in _snapshots) {
       if (!_matchesHistory(snapshot.url, query)) continue;
       (groups[snapshot.key] ??= []).add(snapshot);
+      if (_selection.contains(snapshot.id)) selected.add(snapshot);
     }
-    return PageList(
+    final history = PageList(
       hasNavigation: true,
       children: [
         PageHeading(words('history'), subtitle: words('pickTwo')),
@@ -1025,25 +1033,58 @@ class _HomeState extends State<_Home> {
                       ],
                     ),
                   ),
-                if (group.length > 1)
-                  OutlinedButton(
-                    onPressed:
-                        group
-                                .where((item) => _selection.contains(item.id))
-                                .length ==
-                            2
-                        ? () => _showComparison(group)
-                        : null,
-                    child: Text(words('compare')),
-                  ),
               ],
             ),
           ),
       ],
     );
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        children: [
+          Expanded(child: history),
+          // Leave room for both the search field and the 60dp action row.
+          if (selected.isNotEmpty && constraints.maxHeight >= 120)
+            _historyActions(selected, words),
+        ],
+      ),
+    );
   }
 
+  Widget _historyActions(List<Snapshot> selected, Words words) => SafeArea(
+    top: false,
+    bottom: false,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 820),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${selected.length}/2 · ${selected.first.url}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            IconButton(
+              tooltip: words('clearSelection'),
+              onPressed: () => setState(_selection.clear),
+              icon: const Icon(Icons.clear_rounded),
+            ),
+            OutlinedButton(
+              onPressed: selected.length == 2 && !_mutating
+                  ? () => _showComparison(selected)
+                  : null,
+              child: Text(words('compare')),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
   void _pick(List<Snapshot> group, String id, bool checked) {
+    FocusScope.of(context).unfocus();
     setState(() {
       if (!checked) {
         _selection.remove(id);
@@ -1057,11 +1098,8 @@ class _HomeState extends State<_Home> {
     });
   }
 
-  void _showComparison(List<Snapshot> group) {
-    final selected = group
-        .where((item) => _selection.contains(item.id))
-        .toList();
-    if (selected.length != 2) return;
+  void _showComparison(List<Snapshot> selected) {
+    if (selected.length != 2 || selected.first.key != selected.last.key) return;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ComparePage(

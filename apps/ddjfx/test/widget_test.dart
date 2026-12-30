@@ -262,6 +262,131 @@ void main() {
   });
 
   testWidgets(
+    'history keeps comparison in reach and hides filtered selections',
+    (tester) async {
+      _device(tester, const [Locale('en')]);
+      final first = _observedSnapshot();
+      await _launch(
+        tester,
+        _MemoryRepository(
+          preferences: {'onboarded': '1'},
+          snapshots: [
+            for (var index = 0; index < 20; index++)
+              Snapshot.fromJson({
+                ...first.toJson(),
+                'id': 'check-$index',
+                'detectedAt': first.detectedAt
+                    .subtract(Duration(hours: index))
+                    .toIso8601String(),
+              }),
+          ],
+        ),
+      );
+      await _tap(tester, _navigation('History'));
+      final checks = find.byType(Checkbox);
+      final compare = find.widgetWithText(OutlinedButton, 'Compare');
+      await _tap(tester, checks.first);
+      expect(tester.widget<OutlinedButton>(compare).onPressed, isNull);
+      await _tap(tester, checks.at(1));
+      expect(checks.last.hitTestable(), findsNothing);
+      expect(compare.hitTestable(), findsOneWidget);
+      expect(tester.widget<OutlinedButton>(compare).onPressed, isNotNull);
+      // The list may have recycled the search box while revealing the checks.
+      final search = find.byKey(const Key('history-search'));
+      await tester.scrollUntilVisible(
+        search,
+        -150,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(search, 'other');
+      await tester.pumpAndSettle();
+      expect(compare, findsNothing);
+      await _tap(tester, find.byTooltip('Clear search'));
+      expect(compare.hitTestable(), findsOneWidget);
+      await _tap(tester, find.byTooltip('Clear selection'));
+      expect(compare, findsNothing);
+      expect(tester.widgetList<Checkbox>(checks).any((c) => c.value!), isFalse);
+    },
+  );
+
+  testWidgets(
+    'history keeps the search and selection with a landscape keyboard',
+    (tester) async {
+      _device(tester, const [Locale('en')]);
+      addTearDown(tester.view.resetViewInsets);
+      final first = _observedSnapshot();
+      await _launch(
+        tester,
+        _MemoryRepository(
+          preferences: {'onboarded': '1'},
+          snapshots: [_partialSnapshot(first), first],
+        ),
+      );
+      await _tap(tester, _navigation('History'));
+      final checks = find.byType(Checkbox);
+      await _tap(tester, checks.first);
+      await _tap(tester, checks.last);
+      final search = find.byKey(const Key('history-search'));
+      final compare = find.widgetWithText(OutlinedButton, 'Compare');
+      await tester.enterText(search, 'example');
+      await tester.pumpAndSettle();
+      final field = tester.state<EditableTextState>(
+        find.descendant(of: search, matching: find.byType(EditableText)),
+      );
+      expect(compare.hitTestable(), findsOneWidget);
+
+      tester.view.physicalSize = const Size(568, 320);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 216);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(compare, findsNothing);
+      expect(field.mounted, isTrue);
+      expect(field.widget.focusNode.hasFocus, isTrue);
+      expect(search.hitTestable(), findsOneWidget);
+
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(search).controller!.text, 'example');
+      expect(compare.hitTestable(), findsOneWidget);
+      expect(tester.widget<OutlinedButton>(compare).onPressed, isNotNull);
+      expect(
+        tester.widgetList<Checkbox>(checks).where((c) => c.value!),
+        hasLength(2),
+      );
+    },
+  );
+
+  testWidgets('deleting a check clears a now unselectable comparison', (
+    tester,
+  ) async {
+    _device(tester, const [Locale('zh')]);
+    final first = _observedSnapshot();
+    final repository = _MemoryRepository(
+      preferences: {'onboarded': '1'},
+      snapshots: [first, _partialSnapshot(first)],
+    );
+    await _launch(tester, repository);
+    await _tap(tester, _navigation('历史'));
+    final checks = find.byType(Checkbox);
+    await _tap(tester, checks.first);
+    await _tap(tester, checks.last);
+    expect(find.byTooltip('取消选择'), findsOneWidget);
+    await _tap(tester, find.byTooltip('删除').last);
+    await _tap(tester, find.widgetWithText(CupertinoDialogAction, '删除'));
+    expect((await repository.snapshots()).single.id, first.id);
+    final survivor = tester.widget<Checkbox>(checks);
+    expect(survivor.onChanged, isNull);
+    expect(survivor.value, isFalse);
+    expect(find.byTooltip('取消选择'), findsNothing);
+  });
+
+  testWidgets(
     'partial history separates unavailable fields from matching values',
     (tester) async {
       _device(tester, const [Locale('en')]);
@@ -501,7 +626,7 @@ class _MemoryRepository extends LocalRepository {
     Map<String, String>? preferences,
     List<Snapshot> snapshots = const [],
   }) : preferences = preferences ?? {},
-       _snapshots = snapshots;
+       _snapshots = List.of(snapshots);
 
   final Map<String, String> preferences;
   final List<String> preferenceWrites = [];
@@ -523,6 +648,11 @@ class _MemoryRepository extends LocalRepository {
 
   @override
   Future<List<Snapshot>> snapshots() async => List.of(_snapshots);
+
+  @override
+  Future<void> deleteSnapshot(String id) async {
+    _snapshots.removeWhere((item) => item.id == id);
+  }
 
   @override
   Future<List<ReminderRecord>> reminders() async => List.of(savedReminders);
