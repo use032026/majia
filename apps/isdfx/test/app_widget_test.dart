@@ -764,6 +764,59 @@ void main() {
   );
 
   testWidgets(
+    'Vietnam search accepts unaccented names and keeps the matching historical code in view',
+    (tester) async {
+      final services = FakeServices();
+      await launch(
+        tester,
+        settings: await settingsForTest(),
+        services: services,
+      );
+      await tapKey(tester, 'country.VN');
+      await tapKey(tester, 'address.select');
+      final search = find.byKey(const ValueKey('address.search'));
+      final area = find.byKey(const ValueKey('address.group.48'));
+      final confirm = find.byKey(const ValueKey('address.confirm'));
+      Future<void> filter(String text) async {
+        await tester.enterText(search, text);
+        await tester.pumpAndSettle();
+      }
+
+      await filter('  DA   NANG  ');
+      expect(area, findsOneWidget);
+      expect(find.text('Đà Nẵng'), findsOneWidget);
+      await filter('Đa\u0300 Na\u0306\u0303ng');
+      expect(area, findsOneWidget);
+      await filter('quang nam 049');
+      expect(area, findsOneWidget);
+      expect(find.textContaining('Quảng Nam (049)'), findsOneWidget);
+      expect(find.byKey(const ValueKey('address.code.049')), findsNothing);
+      await tapKey(tester, 'address.group.48');
+      expect(find.byKey(const ValueKey('address.code.049')), findsOneWidget);
+      expect(find.byKey(const ValueKey('address.code.048')), findsNothing);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tapKey(tester, 'address.back');
+      expect(
+        tester.widget<TextField>(search).controller!.text,
+        'quang nam 049',
+      );
+      expect(area, findsOneWidget);
+      await tapKey(tester, 'address.group.48');
+      await tapKey(tester, 'address.code.049');
+      await filter('dak lak');
+      expect(find.text('没有匹配的地区'), findsOneWidget);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tapKey(tester, 'address.search.clear');
+      expect(find.byKey(const ValueKey('address.code.048')), findsOneWidget);
+      await tapKey(tester, 'address.confirm');
+      await tapKey(tester, 'generate.button');
+      final package = await exportedPackage(tester, services);
+      expect((package['config'] as Map)['currentProvinceAdminCode'], '48');
+      expect((package['config'] as Map)['addressCode'], '049');
+    },
+  );
+
+  testWidgets(
     'Vietnam current province filters historical codes without fabricating a prefix',
     (tester) async {
       final services = FakeServices();

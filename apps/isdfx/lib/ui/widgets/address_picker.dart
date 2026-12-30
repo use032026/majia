@@ -8,6 +8,22 @@ import '../../domain/fixture_engine.dart';
 String _t(BuildContext context, String zh, String en) =>
     Localizations.localeOf(context).languageCode == 'zh' ? zh : en;
 
+// Match both precomposed Vietnamese text and combining marks from keyboards.
+// Only search keys are folded. Labels and exported data keep their spelling.
+final _vietnameseLetters = <String, String>{
+  for (final family in const [
+    'aàáảãạăằắẳẵặâầấẩẫậ',
+    'dđ',
+    'eèéẻẽẹêềếểễệ',
+    'iìíỉĩị',
+    'oòóỏõọôồốổỗộơờớởỡợ',
+    'uùúủũụưừứửữự',
+    'yỳýỷỹỵ',
+  ])
+    for (final letter in family.split('')) letter: family[0],
+};
+final _vietnameseMarks = RegExp(r'[\u0300-\u0303\u0306\u0309\u031B\u0323]');
+
 /// Owns a draft selection. The workbench is changed only by Confirm.
 Future<String?> showAddressPicker(
   BuildContext context, {
@@ -63,13 +79,23 @@ class _AddressPickerState extends State<_AddressPicker> {
     super.dispose();
   }
 
-  void _change(VoidCallback change) {
+  void _change(VoidCallback change, {bool keepSearch = false}) {
     FocusScope.of(context).unfocus();
     setState(() {
       change();
-      _search.clear();
+      if (!keepSearch) _search.clear();
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  String _searchKey(String text) {
+    final lower = text.toLowerCase();
+    if (!_vietnam) return lower;
+    return lower
+        .replaceAll(_vietnameseMarks, '')
+        .split('')
+        .map((letter) => _vietnameseLetters[letter] ?? letter)
+        .join();
   }
 
   bool _matches(AddressCode entry, List<String> terms) {
@@ -79,6 +105,7 @@ class _AddressPickerState extends State<_AddressPicker> {
           '${entry.code} ${entry.nameZh} ${entry.nameEn} '
           '${entry.groupNameZh} ${entry.groupNameEn} '
           '${entry.parentNameZh} ${entry.parentNameEn}';
+      if (_vietnam) return _searchKey('$names ${entry.groupCode}');
       if (widget.profile.id != 'cn-id') return names.toLowerCase();
       final parent = entry.parentCode == entry.groupCode
           ? ''
@@ -107,6 +134,7 @@ class _AddressPickerState extends State<_AddressPicker> {
       return (const [], visible.toList());
     }
     final grouped = <String, AddressCode>{};
+    final matchedAreas = <String, List<String>>{};
     final direct = <AddressCode>[];
     for (final entry in pool) {
       if (_group != null && entry.groupCode != _group) continue;
@@ -119,6 +147,11 @@ class _AddressPickerState extends State<_AddressPicker> {
           _group == null ? entry.groupCode : entry.parentCode,
           () => entry,
         );
+        if (_vietnam && terms.isNotEmpty) {
+          (matchedAreas[entry.groupCode] ??= []).add(
+            '${_name(entry)} (${entry.code})',
+          );
+        }
       }
     }
     final groups = [
@@ -131,7 +164,7 @@ class _AddressPickerState extends State<_AddressPicker> {
             title: Text(
               _group == null ? _groupName(item.value) : _parentName(item.value),
             ),
-            subtitle: Text(item.key),
+            subtitle: Text([item.key, ...?matchedAreas[item.key]].join(' · ')),
             trailing: const Icon(CupertinoIcons.chevron_right, size: 16),
             onTap: () => _change(() {
               if (_group == null) {
@@ -150,7 +183,7 @@ class _AddressPickerState extends State<_AddressPicker> {
                   _draft = '';
                 }
               }
-            }),
+            }, keepSearch: _vietnam),
           ),
         ),
     ];
@@ -327,11 +360,11 @@ class _AddressPickerState extends State<_AddressPicker> {
     final pinSearch = size.height >= 620;
     final showSelection = inset == 0 && height >= 340;
     final mainland = widget.profile.id == 'cn-id';
-    final query = _search.text.trim().toLowerCase();
+    final query = _searchKey(_search.text).trim();
     final searching = query.isNotEmpty;
     final terms = !searching
         ? const <String>[]
-        : mainland
+        : mainland || _vietnam
         ? query.split(RegExp(r'\s+'))
         : [query];
     final selected = _codes
@@ -351,8 +384,8 @@ class _AddressPickerState extends State<_AddressPicker> {
     final scopeHint = _vietnam
         ? _t(
             context,
-            '从34个当前省级单位浏览，选择号码使用的公开历史编码。',
-            'Browse the 34 current provinces to find the published historical code used in a number.',
+            '按当前省市查找历史编码。可省略越南语声调和变音符号，例如输入 Da Nang。',
+            'Browse current provinces for historical codes. You can search without accents, e.g. Da Nang.',
           )
         : mainland
         ? _t(
@@ -417,7 +450,7 @@ class _AddressPickerState extends State<_AddressPicker> {
                                   } else {
                                     _group = null;
                                   }
-                                }),
+                                }, keepSearch: _vietnam),
                                 icon: const Icon(CupertinoIcons.back, size: 20),
                               ),
                             if (compactHeading)
