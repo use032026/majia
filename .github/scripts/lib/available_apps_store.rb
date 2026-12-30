@@ -40,19 +40,13 @@ module MajiaCI
       return asc if asc && asc[:versions] && !asc[:versions].empty?
 
       # Check the public listing as well before trusting an empty ASC release list.
-      public_versions, storefront, found = read_public(bundle_id)
-      if public_versions
-        return { versions: public_versions, rejected: asc&.fetch(:rejected),
-                 detail: "App Store #{storefront.upcase} 版本历史已核对首发和当前版本" }
-      end
-      return asc if asc && !found
+      public_release = read_public(bundle_id)
+      return asc if asc && !public_release
 
-      public_note = if found
-                      "Apple 公开页面已找到该应用，版本历史未能核对首发和当前版本"
-                    else
-                      "Apple US/CN/HK 公开查询未核实上架记录"
-                    end
-      { versions: nil, rejected: asc&.fetch(:rejected), detail: [asc_note, public_note].compact.join("；") }
+      return public_release.merge(rejected: asc&.fetch(:rejected)) if public_release
+
+      detail = [asc_note, "Apple US/CN/HK 公开查询未核实上架记录"].compact.join("；")
+      { versions: nil, rejected: nil, detail: detail }
     end
 
     private
@@ -103,7 +97,7 @@ module MajiaCI
 
     def read_public(bundle_id)
       found = false
-      STOREFRONTS.each do |country, storefront_id|
+      candidates = STOREFRONTS.filter_map do |country, storefront_id|
         lookup_url = URI("https://itunes.apple.com/lookup")
         lookup_url.query = URI.encode_www_form("bundleId" => bundle_id, "country" => country)
         document = json(lookup_url, { "Accept" => "application/json" })
@@ -116,10 +110,34 @@ module MajiaCI
         found = true
         next unless matches.length == 1
 
-        versions = public_versions(matches.first, storefront_id, country, bundle_id)
-        return [versions, country, true] if versions
+        listing = matches.first
+        next unless numeric_id?(listing["trackId"].to_s) && version_key(listing["version"])
+
+        released_at = time(listing["currentVersionReleaseDate"])
+        next unless released_at && released_at <= Time.now
+
+        [listing, storefront_id, country]
       end
-      [nil, nil, found]
+      return unless found
+
+      newest = candidates.max_by { |listing, _, _| version_key(listing["version"]) }
+      unless newest
+        return { versions: nil, detail: "Apple 公开查询未核实当前已发布版本" }
+      end
+
+      latest = newest.first.fetch("version")
+      candidates.each do |listing, storefront_id, country|
+        next unless version_key(listing["version"]) == version_key(latest)
+
+        versions = public_versions(listing, storefront_id, country, bundle_id)
+        if versions
+          return { latest_version: listing["version"], versions: versions,
+                   detail: "App Store #{country.upcase} 版本历史已核对首发和当前版本" }
+        end
+      end
+
+      { latest_version: latest, versions: nil,
+        detail: "App Store #{newest.last.upcase} 已核实当前版本 #{latest}，完整版本历史待核实" }
     end
 
     def public_versions(listing, storefront_id, country, bundle_id)

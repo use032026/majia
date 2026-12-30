@@ -96,8 +96,8 @@ module MajiaCI
       changes = 0
       verified = 0
       updated_rows = rows.map do |row|
-        use, integration = check_row(row)
-        verified += 1 if use || integration
+        use, integration, latest_version = check_row(row)
+        verified += 1 if use || integration || latest_version
         use ||= row[:use]
         integration ||= row[:integration]
         changes += 1 if !names.include?(row[:name]) || use != row[:use] || integration != row[:integration]
@@ -120,11 +120,15 @@ module MajiaCI
     end
 
     def self.use_status(result)
-      return "待核实" if result[:rejected] || result[:versions] == []
       return unless result[:versions]
+      return "待核实" if result[:rejected] || result[:versions].empty?
 
-      count = result[:versions].uniq { |version| version.split('.').values_at(0, 1, 2).map(&:to_i) }.length
+      count = result[:versions].uniq { |version| version_key(version) }.length
       count > 6 ? "可使用" : "不可使用" # First release is not an update.
+    end
+
+    def self.version_key(version)
+      version.split(".").values_at(0, 1, 2).map(&:to_i)
     end
 
     private
@@ -173,27 +177,38 @@ module MajiaCI
                else
                  { detail: "生产 App Store Bundle ID 待核实" }
                end
+      previous = @previous_details.find { |line| line.start_with?("| #{name} |") }
+      previous_release = previous ? previous.split(" | ")[1, 2] : []
+      result = release_evidence(result, previous_release.first)
       use = self.class.use_status(result)
       integration, evidence = integration_status(app_path)
-      record_detail(name, app_path, result[:versions]) if @show_details
+      record_detail(name, app_path, result, previous_release) if @show_details
       release_detail = result[:detail]
       if result[:versions]&.any?
         release_detail = "#{result[:versions].length} 个已发布版本，#{release_detail}"
       end
       @output.puts "#{name}：#{use || "沿用#{row[:use]}"}（#{release_detail}），" \
                    "#{integration || "沿用#{row[:integration]}"}（#{evidence}）"
-      [use, integration]
+      [use, integration, result[:latest_version]]
     end
 
-    def record_detail(name, app_path, versions)
-      previous = @previous_details.find { |line| line.start_with?("| #{name} |") }
-      latest, count = if versions&.any?
-                        [versions.last, versions.length - 1]
-                      elsif versions.nil? && previous
-                        previous.split(" | ")[1, 2]
-                      else
-                        ["待核实", "—"]
-                      end
+    def release_evidence(result, previous_version)
+      latest = result[:latest_version] || result[:versions]&.last
+      if latest && previous_version&.match?(/\A\d+(?:\.\d+){0,2}\z/) &&
+         (self.class.version_key(latest) <=> self.class.version_key(previous_version)).negative?
+        return { versions: nil, detail: "#{result[:detail]}，查询版本早于已核实的 #{previous_version}，沿用登记" }
+      end
+
+      result.merge(latest_version: latest)
+    end
+
+    def record_detail(name, app_path, result, previous_release)
+      versions = result[:versions]
+      latest = result[:latest_version]
+      previous_version, previous_count = previous_release if versions.nil?
+      count = versions.length - 1 if versions&.any?
+      latest ||= previous_version || "待核实"
+      count ||= previous_count || "—"
       # Git's default abbreviation length depends on the local object count.
       commit = git("log", "-1", "--abbrev=8", "--format=%h %s", revision, "--", "#{app_path}/lib", "#{app_path}/ios/Runner",
                    "#{app_path}/android/app/src/main", "#{app_path}/pubspec.yaml").strip

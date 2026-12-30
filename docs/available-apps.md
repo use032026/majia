@@ -42,7 +42,7 @@ Deynu 特殊处理，两栏留空。
 
 ## 商店版本与项目提交
 
-Fylto 对应 PTDFX，RhinoSmart 对应 TripCost，LangPack 对应 TRAFX。商店版本和更新次数取最近一次成功核实的发布记录。项目提交取各应用的业务代码、平台入口或版本配置的最新提交。
+Fylto 对应 PTDFX，RhinoSmart 对应 TripCost，LangPack 对应 TRAFX。App Store 确认新版本已发布后即记录商店版本。首发后更新次数和可使用状态以最近一次核实的完整版本历史为准，可能晚于商店版本更新。项目提交取各应用的业务代码、平台入口或版本配置的最新提交。
 
 <!-- app-evidence:start -->
 | App | iOS 商店版本 | 首发后更新次数 | 最近项目提交 |
