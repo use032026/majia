@@ -7,7 +7,7 @@ on:
       marketing_version:
         description: Three-component marketing version to build
         required: true
-        default: "1.0.2"
+        default: "1.0.3"
         type: string
       build_number:
         description: Exact build number to use
