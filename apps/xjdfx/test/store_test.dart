@@ -131,6 +131,70 @@ void main() {
     expect(s.ticket(t.s('id')), t);
   });
 
+  test('due today counts and searches share local open-ticket boundaries', () {
+    final day = DateTime(2028, 12, 31);
+    final noon = DateTime(2028, 12, 31, 12);
+    final next = DateTime(2029);
+    const tick = Duration(microseconds: 1);
+    RowData add(DateTime d) =>
+        s.save({..._intake, 'expectedAt': d.toIso8601String()});
+
+    s.save(_intake);
+    add(day.subtract(tick));
+    final first = add(day.toUtc());
+    // A legacy timestamp for 00:01 local, written in UTC-12.
+    final shifted = day.toUtc().add(const Duration(hours: -12, minutes: 1));
+    final second = s.save({
+      ..._intake,
+      'expectedAt': shifted.toIso8601String().replaceFirst('Z', '-12:00'),
+    });
+    final last = s.save({...add(next.subtract(tick)), 'status': 5});
+    final tomorrow = add(next);
+    for (final status in [6, 7]) {
+      s.save({...add(noon), 'status': status});
+    }
+    s.save({...add(noon), 'archived': true});
+    s.remove('ticket', add(noon).s('id'));
+    reopen();
+    final counts = s.counts(at: noon);
+    expect(counts[Store.dueTodayCount], 3);
+    expect(counts[Store.overdueCount], 3);
+    expect(s.find(dueOn: noon, sort: 'due'), [first, second, last]);
+    expect(
+      s.find(dueOn: noon, status: 5, search: last.s('number')).single,
+      last,
+    );
+    expect(s.find(dueOn: noon, status: 5, search: first.s('number')), isEmpty);
+    expect(s.find(dueOn: noon, archived: true), isEmpty);
+    expect(s.find(dueOn: noon, trash: true), isEmpty);
+    expect(s.counts(at: next)[Store.dueTodayCount], 1);
+    expect(s.find(dueOn: next).single, tomorrow);
+  });
+
+  test('due order and overdue counts distinguish a repeated local hour', () {
+    // In New York these are 01:45 EDT and 01:15 EST on the same day.
+    final first = s.save({
+      ..._intake,
+      'expectedAt': '2026-11-01T01:45:00-04:00',
+    });
+    final second = s.save({
+      ..._intake,
+      'expectedAt': '2026-11-01T01:15:00-05:00',
+    });
+    final between = DateTime.utc(2026, 11, 1, 6);
+    expect(s.counts(at: between)[Store.overdueCount], 1);
+    expect(s.find(sort: 'due'), [first, second]);
+  });
+
+  test('compact and space-separated backup dates use the card time', () {
+    final later = s.save({..._intake, 'expectedAt': '20261231T150000'});
+    final earlier = s.save({..._intake, 'expectedAt': '2026-12-31 13:00:00'});
+    final now = DateTime(2026, 12, 31, 12);
+    expect(s.counts(at: now)[Store.dueTodayCount], 2);
+    expect(s.counts(at: now)[Store.overdueCount], 0);
+    expect(s.find(dueOn: now, sort: 'due'), [earlier, later]);
+  });
+
   test(
     'status jumps, archive visibility, overdue order and scoped searches',
     () {

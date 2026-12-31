@@ -12,6 +12,8 @@ import 'settings.dart';
 import 'welcome.dart';
 part 'directory.dart';
 
+enum _Scope { all, today, overdue, archived }
+
 class Home extends StatefulWidget {
   const Home({super.key, required this.store});
   final Store store;
@@ -22,29 +24,48 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> {
   int index = 0, revision = 0;
   int? filter;
+  _Scope initialScope = _Scope.all;
   bool search = false;
   Timer? clock;
+  late final AppLifecycleListener lifecycle;
   Store get store => widget.store;
   @override
   void initState() {
     super.initState();
-    clock = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (index == 0) setState(() {});
-    });
+    lifecycle = AppLifecycleListener(onResume: _refreshClock);
+    _scheduleClock();
+  }
+
+  void _scheduleClock() {
+    final now = DateTime.now();
+    final untilNextMinute = Duration(
+      seconds: 60 - now.second,
+      milliseconds: -now.millisecond,
+    );
+    clock?.cancel();
+    clock = Timer(untilNextMinute, _refreshClock);
+  }
+
+  void _refreshClock() {
+    if (index != 2) setState(() {});
+    _scheduleClock();
   }
 
   @override
   void dispose() {
+    lifecycle.dispose();
     clock?.cancel();
     super.dispose();
   }
 
-  void records([int? status, bool focus = false]) => setState(() {
-    index = 1;
-    filter = status;
-    search = focus;
-    revision++;
-  });
+  void records({int? status, bool focus = false, _Scope scope = _Scope.all}) =>
+      setState(() {
+        index = 1;
+        filter = status;
+        initialScope = scope;
+        search = focus;
+        revision++;
+      });
   String l(String z, String e) => tr(context, z, e);
   Future<void> create({bool resume = false}) async {
     final row = await editTicket(context, store, resume: resume);
@@ -66,6 +87,7 @@ class _HomeState extends State<Home> {
               key: ValueKey(revision),
               store: store,
               initial: filter,
+              initialScope: initialScope,
               focus: search,
             ),
             _ => SettingsPage(store: store),
@@ -125,7 +147,8 @@ class _HomeState extends State<Home> {
   Widget desk() {
     final colors = Theme.of(context).colorScheme;
     final shop = store.settings.s('shop');
-    final counts = store.counts();
+    final today = DateTime.now();
+    final counts = store.counts(at: today);
     final recent = store.find(archived: false, limit: 8);
     final draft = store.draft;
     final late = store.find(late: true, sort: 'due', limit: 3);
@@ -144,7 +167,7 @@ class _HomeState extends State<Home> {
                     DateFormat(
                       l('M月d日  EEEE', 'EEEE, MMM d'),
                       l('zh', 'en'),
-                    ).format(DateTime.now()),
+                    ).format(today),
                     style: TextStyle(
                       color: colors.onSurfaceVariant,
                       fontSize: 14,
@@ -169,7 +192,7 @@ class _HomeState extends State<Home> {
                 foregroundColor: colors.onSurface,
                 minimumSize: const Size.square(48),
               ),
-              onPressed: () => records(null, true),
+              onPressed: () => records(focus: true),
               icon: const Icon(Icons.search_rounded, size: 26),
             ),
           ],
@@ -234,25 +257,39 @@ class _HomeState extends State<Home> {
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
               child: Column(
                 children: [
-                  Row(
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      l('待处理工单', 'Open tickets'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                  Wrap(
+                    spacing: 6,
                     children: [
-                      Expanded(
-                        child: Text(
-                          l('待处理工单', 'Open tickets'),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
+                      TextButton.icon(
+                        onPressed: () => records(scope: _Scope.today),
+                        icon: const Icon(Icons.today_rounded, size: 18),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                        ),
+                        label: Text(
+                          '${l("今日到期", "Due today")} ${counts[Store.dueTodayCount]}',
                         ),
                       ),
                       TextButton.icon(
-                        onPressed: () => records(-1),
+                        onPressed: () => records(scope: _Scope.overdue),
                         icon: const Icon(Icons.schedule_rounded, size: 18),
                         style: TextButton.styleFrom(
                           foregroundColor: const Color(0xffffde9f),
                         ),
-                        label: Text('${l("逾期", "Overdue")} ${counts[-1]}'),
+                        label: Text(
+                          '${l("逾期", "Overdue")} ${counts[Store.overdueCount]}',
+                        ),
                       ),
                     ],
                   ),
@@ -273,7 +310,7 @@ class _HomeState extends State<Home> {
                               width: b.maxWidth / cols,
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
-                                onTap: () => records(i),
+                                onTap: () => records(status: i),
                                 child: Semantics(
                                   button: true,
                                   child: Column(
@@ -326,9 +363,21 @@ class _HomeState extends State<Home> {
   }
 }
 
-Widget _ticket(BuildContext c, Store store, RowData t) {
+Widget _ticket(BuildContext c, Store store, RowData t, {bool showDue = false}) {
   final colors = Theme.of(c).colorScheme;
   final late = overdue(t);
+  final archived = t.flag('archived');
+  final stamp = [
+    if (archived) tr(c, '已归档', 'Archived'),
+    if (late)
+      '${tr(c, "已逾期", "Overdue")} · ${dateLabel(t.s("expectedAt"), time: true)}'
+    else if (showDue)
+      t.s('expectedAt').isEmpty
+          ? tr(c, '未设预计时间', 'No due date')
+          : '${tr(c, "预计完成", "Due")} · ${dateLabel(t.s("expectedAt"), time: true)}'
+    else if (!archived)
+      dateLabel(t.s('updatedAt'), time: true),
+  ].join(' · ');
   final owner = [
     t.s('customer'),
     displayPhone(store, t),
@@ -389,11 +438,7 @@ Widget _ticket(BuildContext c, Store store, RowData t) {
                 runSpacing: 4,
                 children: [
                   Text(
-                    t.flag('archived')
-                        ? tr(c, '已归档', 'Archived')
-                        : late
-                        ? '${tr(c, "已逾期", "Overdue")} · ${dateLabel(t.s("expectedAt"), time: true)}'
-                        : dateLabel(t.s('updatedAt'), time: true),
+                    stamp,
                     style: TextStyle(
                       fontSize: 13,
                       color: late ? colors.error : colors.onSurfaceVariant,
@@ -418,10 +463,12 @@ class _Records extends StatefulWidget {
     super.key,
     required this.store,
     this.initial,
+    required this.initialScope,
     this.focus = false,
   });
   final Store store;
   final int? initial;
+  final _Scope initialScope;
   final bool focus;
   @override
   State<_Records> createState() => _RecordsState();
@@ -432,9 +479,8 @@ class _RecordsState extends State<_Records> {
   TextEditingController get input => _inputs[tab];
   Store get store => widget.store;
   int tab = 0, limit = 50;
-  late int? status = widget.initial == -1 ? null : widget.initial;
-  late bool lateOnly = widget.initial == -1;
-  bool archived = false;
+  late int? status = widget.initial;
+  late _Scope scope = widget.initialScope;
   String? type;
   DateTime? start, end;
   String sort = 'updated';
@@ -449,8 +495,7 @@ class _RecordsState extends State<_Records> {
 
   bool get filtering =>
       status != null ||
-      lateOnly ||
-      archived ||
+      scope != _Scope.all ||
       type != null ||
       start != null ||
       end != null ||
@@ -467,8 +512,7 @@ class _RecordsState extends State<_Records> {
       if (clearQuery) input.clear();
       limit = 50;
       status = null;
-      lateOnly = false;
-      archived = false;
+      scope = _Scope.all;
       type = null;
       start = null;
       end = null;
@@ -507,6 +551,22 @@ class _RecordsState extends State<_Records> {
               tooltip: l('重置筛选', 'Reset filters'),
               onPressed: resetFilters,
               icon: const Icon(Icons.filter_alt_off_outlined),
+            ),
+          for (final (value, label) in [
+            (_Scope.today, l('今日到期', 'Due today')),
+            (_Scope.overdue, l('仅逾期', 'Overdue')),
+            (_Scope.archived, l('已归档', 'Archived')),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: FilterChip(
+                label: Text(label),
+                selected: scope == value,
+                onSelected: (selected) => setState(() {
+                  scope = selected ? value : _Scope.all;
+                  limit = 50;
+                }),
+              ),
             ),
           chip(
             status == null ? l('状态', 'Status') : statusName(context, status!),
@@ -562,23 +622,6 @@ class _RecordsState extends State<_Records> {
             final v = await choose(context, l('排序', 'Sort'), sorts);
             if (v != null && mounted) setState(() => sort = v);
           }, sort != 'updated'),
-          FilterChip(
-            label: Text(l('仅逾期', 'Overdue')),
-            selected: lateOnly,
-            onSelected: (v) => setState(() {
-              lateOnly = v;
-              archived = false;
-            }),
-          ),
-          const SizedBox(width: 6),
-          FilterChip(
-            label: Text(l('已归档', 'Archived')),
-            selected: archived,
-            onSelected: (v) => setState(() {
-              archived = v;
-              lateOnly = false;
-            }),
-          ),
         ],
       ),
     );
@@ -596,8 +639,9 @@ class _RecordsState extends State<_Records> {
             deviceType: type,
             start: start,
             end: end,
-            late: lateOnly,
-            archived: archived ? true : null,
+            dueOn: scope == _Scope.today ? DateTime.now() : null,
+            late: scope == _Scope.overdue,
+            archived: scope == _Scope.archived ? true : null,
             sort: sort,
             limit: limit + 1,
           )
@@ -707,7 +751,12 @@ class _RecordsState extends State<_Records> {
                 );
               final row = rows[i];
               return tab == 0
-                  ? _ticket(c, store, row)
+                  ? _ticket(
+                      c,
+                      store,
+                      row,
+                      showDue: scope == _Scope.today || sort == 'due',
+                    )
                   : Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: panel(c, [

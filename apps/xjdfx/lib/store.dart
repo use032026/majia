@@ -30,6 +30,11 @@ class Store extends ChangeNotifier {
     try {
       db.execute('PRAGMA secure_delete=ON');
       db.execute('PRAGMA busy_timeout=3000');
+      db.createFunction(
+        functionName: 'due_us',
+        function: (args) =>
+            DateTime.tryParse(args.single as String)?.microsecondsSinceEpoch,
+      );
       store._transaction(store._migrate);
       store._transaction(store._expire);
       // This private folder can be left behind by an interrupted import.
@@ -344,12 +349,29 @@ class Store extends ChangeNotifier {
     );
   }
 
+  static const overdueCount = -1, dueTodayCount = -2;
+  // Parse the same dates as the ticket card, including legacy backups.
+  // Comparing instants keeps the two occurrences of a repeated hour distinct.
+  static const _late = "status<6 AND expected<>'' AND due_us(expected)<?";
+  static const _dueOn =
+      "status<6 AND expected<>'' AND due_us(expected) BETWEEN ? AND ?";
+
+  // SQLite BETWEEN includes both bounds. A local day need not be 24 hours.
+  static List<int> _dayBounds(DateTime day) {
+    final d = day.toLocal();
+    return [
+      DateTime(d.year, d.month, d.day).microsecondsSinceEpoch,
+      DateTime(d.year, d.month, d.day + 1).microsecondsSinceEpoch - 1,
+    ];
+  }
+
   List<RowData> find({
     String search = '',
     int? status,
     String? deviceType,
     DateTime? start,
     DateTime? end,
+    DateTime? dueOn,
     bool late = false,
     bool trash = false,
     bool? archived,
@@ -400,11 +422,16 @@ class Store extends ChangeNotifier {
         DateTime(end.year, end.month, end.day + 1).toIso8601String(),
       );
     if (late)
-      where("archived=0 AND status<6 AND expected<>'' AND expected<?", now());
+      where('archived=0 AND $_late', DateTime.now().microsecondsSinceEpoch);
+    if (dueOn != null) {
+      if (trash || archived == true) return [];
+      filters.add('archived=0 AND $_dueOn');
+      args.addAll(_dayBounds(dueOn));
+    }
     final order = switch (sort) {
       'oldest' => 'created ASC,rowid ASC',
       'newest' => 'created DESC,rowid DESC',
-      'due' => "expected='',expected ASC,updated DESC,rowid DESC",
+      'due' => "expected='',CASE WHEN expected<>'' THEN due_us(expected) END ASC,updated DESC,rowid DESC",
       _ => 'updated DESC,rowid DESC',
     };
     return _db
@@ -416,18 +443,25 @@ class Store extends ChangeNotifier {
         .toList();
   }
 
-  Map<int, int> counts() {
-    final counts = <int, int>{for (var n = -1; n < 8; n++) n: 0};
+  Map<int, int> counts({DateTime? at}) {
+    final current = at?.toLocal() ?? DateTime.now();
+    final counts = <int, int>{
+      overdueCount: 0,
+      dueTodayCount: 0,
+      for (var n = 0; n < 8; n++) n: 0,
+    };
     for (final row in _db.select(
       """
         SELECT status,count(*) AS n,
-          sum(CASE WHEN status<6 AND expected<>'' AND expected<? THEN 1 ELSE 0 END) AS late
+          sum(CASE WHEN $_late THEN 1 ELSE 0 END) AS late,
+          sum(CASE WHEN $_dueOn THEN 1 ELSE 0 END) AS today
         FROM tickets WHERE deleted='' AND archived=0 GROUP BY status
       """,
-      [now()],
+      [current.microsecondsSinceEpoch, ..._dayBounds(current)],
     )) {
       counts[row['status'] as int] = row['n'] as int;
-      counts[-1] = counts[-1]! + (row['late'] as int);
+      counts[overdueCount] = counts[overdueCount]! + (row['late'] as int);
+      counts[dueTodayCount] = counts[dueTodayCount]! + (row['today'] as int);
     }
     return counts;
   }

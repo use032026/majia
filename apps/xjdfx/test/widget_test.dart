@@ -157,6 +157,100 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('Due today preserves search and status when switching scopes', (
+    tester,
+  ) async {
+    // Keep all five cards mounted when the paged list is unfiltered.
+    tester.view.physicalSize = const Size(800, 1500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    store.configure({'onboarded': true, 'language': 'en'});
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    void repair(String problem, DateTime due, {bool archived = false}) {
+      final row = store.save({
+        'type': 'phone',
+        'problem': problem,
+        'expectedAt': due.toIso8601String(),
+      });
+      store.save({...row, 'status': 4, 'archived': archived});
+    }
+
+    repair('Screen today', today);
+    repair('Screen next', tomorrow);
+    repair('Screen archived', today, archived: true);
+    repair('Screen late', today.subtract(const Duration(hours: 1)));
+    store.save({
+      'type': 'phone',
+      'problem': 'Screen received',
+      'expectedAt': today.toIso8601String(),
+    });
+    await launch(tester);
+    await press(tester, 'Due today 2');
+    expect(find.text('Screen next'), findsNothing);
+    expect(find.text('Screen late'), findsNothing);
+    expect(find.text('Screen archived'), findsNothing);
+    expect(find.text('Screen today'), findsOneWidget);
+    expect(find.textContaining('Overdue · '), findsWidgets);
+
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'screen');
+    await tester.pumpAndSettle();
+    await press(tester, 'Status');
+    await press(tester, 'Repairing');
+    expect(find.text('Screen received'), findsNothing);
+    await press(tester, 'Overdue');
+    expect(find.text('Screen late'), findsOneWidget);
+    expect(find.text('Screen received'), findsNothing);
+    await press(tester, 'Archived');
+    expect(find.text('Screen archived'), findsOneWidget);
+    expect(find.text('Screen late'), findsNothing);
+    await press(tester, 'Due today');
+    expect(find.text('Screen today'), findsOneWidget);
+    expect(find.text('Screen received'), findsNothing);
+    expect(find.text('Screen archived'), findsNothing);
+    await press(tester, 'Due today');
+    expect(find.text('Screen next'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.filter_alt_off_outlined));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, 'screen');
+    expect(find.text('Screen received'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets(
+    'Due today and due sorting show the expected date on narrow screens',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      store.configure({'onboarded': true, 'language': 'zh', 'font': 'large'});
+      final now = DateTime.now();
+      final last = DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+      ).subtract(const Duration(microseconds: 1)).toIso8601String();
+      store.save({'type': 'phone', 'problem': '屏幕闪烁', 'expectedAt': last});
+      store.save({'type': 'phone', 'problem': '触控失灵'});
+      await launch(tester);
+      await press(tester, '今日到期 1');
+      final due = '预计完成 · ${dateLabel(last, time: true)}';
+      expect(find.text(due), findsOneWidget);
+      expect(find.text('触控失灵'), findsNothing);
+      await tester.tap(find.byIcon(Icons.filter_alt_off_outlined));
+      await tester.pumpAndSettle();
+      await press(tester, '最近更新');
+      await press(tester, '预计完成');
+      expect(find.text(due), findsOneWidget);
+      await tester.ensureVisible(find.text('未设预计时间'));
+      await tester.pumpAndSettle();
+      expect(find.text('未设预计时间').hitTestable(), findsOneWidget);
+      await finish(tester);
+    },
+  );
+
   testWidgets('Each records tab keeps its own search and empty-state action', (
     tester,
   ) async {
