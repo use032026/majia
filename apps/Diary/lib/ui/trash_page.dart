@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../domain/diary_entry.dart';
 import '../l10n/app_text.dart';
 import '../state/diary_controller.dart';
+import 'entry_detail_page.dart';
 import 'entry_widgets.dart';
 
 class TrashPage extends StatelessWidget {
@@ -10,13 +11,50 @@ class TrashPage extends StatelessWidget {
 
   final DiaryController controller;
 
-  Future<bool> _confirm(BuildContext context, String title) async {
+  Future<void> _preview(BuildContext context, DiaryEntry entry) async {
+    final restore = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => EntryDetailPage.trashPreview(
+          controller: controller,
+          entryId: entry.id,
+        ),
+      ),
+    );
+    if (restore == true && context.mounted) await _restore(context, entry);
+  }
+
+  Future<bool> _confirm(
+    BuildContext context,
+    String title, {
+    DiaryEntry? entry,
+  }) async {
     final text = AppText.of(context);
     return await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
             title: Text(title),
-            content: Text(text.irreversible),
+            scrollable: true,
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (entry != null) ...<Widget>[
+                  Text(
+                    entry.title.isEmpty ? text.pageUntitled : entry.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(dialogContext).textTheme.titleMedium,
+                  ),
+                  Text(
+                    entry.body,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                Text(text.irreversible),
+              ],
+            ),
             actions: <Widget>[
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -38,7 +76,8 @@ class TrashPage extends StatelessWidget {
 
   Future<void> _deleteForever(BuildContext context, DiaryEntry entry) async {
     final text = AppText.of(context);
-    if (!await _confirm(context, text.deleteForever) || !context.mounted) {
+    if (!await _confirm(context, text.deleteForever, entry: entry) ||
+        !context.mounted) {
       return;
     }
     final succeeded = await controller.deleteForever(entry.id);
@@ -108,7 +147,7 @@ class TrashPage extends StatelessWidget {
             ),
             itemCount: entries.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
+            itemBuilder: (_, index) {
               final entry = entries[index];
               return Card(
                 child: Padding(
@@ -121,8 +160,24 @@ class TrashPage extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 5),
-                      Text(formatDiaryDate(context, entry.createdAt)),
-                      const SizedBox(height: 12),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              formatDiaryDate(context, entry.createdAt),
+                            ),
+                          ),
+                          TextButton.icon(
+                            key: ValueKey<String>('preview-${entry.id}'),
+                            onPressed: controller.isSaving
+                                ? null
+                                : () => _preview(context, entry),
+                            icon: const Icon(Icons.visibility_outlined),
+                            label: Text(text.preview),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,

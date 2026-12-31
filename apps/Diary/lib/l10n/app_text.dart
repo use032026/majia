@@ -131,6 +131,7 @@ class AppText {
   String get completed => isZh ? '完成' : 'Closed';
   String get noResults => isZh ? '没有找到匹配的线索。' : 'No matching threads found.';
   String get recentlyDeleted => isZh ? '最近删除' : 'Recently Deleted';
+  String get preview => isZh ? '预览' : 'Preview';
   String get trashEmpty => isZh ? '最近删除为空。' : 'Recently Deleted is empty.';
   String get restore => isZh ? '恢复' : 'Restore';
   String get deleteForever => isZh ? '永久删除' : 'Delete forever';

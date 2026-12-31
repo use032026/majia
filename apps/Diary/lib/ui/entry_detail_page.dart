@@ -12,10 +12,17 @@ class EntryDetailPage extends StatelessWidget {
     super.key,
     required this.controller,
     required this.entryId,
-  });
+  }) : _trashPreview = false;
+
+  const EntryDetailPage.trashPreview({
+    super.key,
+    required this.controller,
+    required this.entryId,
+  }) : _trashPreview = true;
 
   final DiaryController controller;
   final String entryId;
+  final bool _trashPreview;
 
   Future<void> _openEditor(BuildContext context, DiaryEntry entry) async {
     await Navigator.of(context).push<bool>(
@@ -121,46 +128,56 @@ class EntryDetailPage extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final entry = controller.entryById(entryId);
-        if (entry == null || entry.isDeleted) {
+        if (entry == null || entry.isDeleted != _trashPreview) {
           return const Scaffold(body: SizedBox.shrink());
         }
         final text = AppText.of(context);
         final scheme = Theme.of(context).colorScheme;
+        final title = entry.title.isEmpty ? text.pageUntitled : entry.title;
         return Scaffold(
           appBar: AppBar(
-            title: Text(entry.title.isEmpty ? text.pageUntitled : entry.title),
+            title: Text(_trashPreview ? text.preview : title),
             actions: <Widget>[
-              IconButton(
-                tooltip: text.edit,
-                onPressed: controller.isSaving
-                    ? null
-                    : () => _openEditor(context, entry),
-                icon: const Icon(Icons.edit_outlined),
-              ),
-              PopupMenuButton<String>(
-                onSelected: (value) {
-                  if (value == 'copy') _copy(context, entry);
-                  if (value == 'delete') _delete(context, entry);
-                },
-                itemBuilder: (_) => <PopupMenuEntry<String>>[
-                  PopupMenuItem<String>(
-                    value: 'copy',
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.copy_all_outlined),
-                      title: Text(text.copyRecord),
+              if (_trashPreview)
+                TextButton(
+                  onPressed: controller.isSaving
+                      ? null
+                      : () => Navigator.of(context).pop(true),
+                  child: Text(text.restore),
+                )
+              else ...<Widget>[
+                IconButton(
+                  tooltip: text.edit,
+                  onPressed: controller.isSaving
+                      ? null
+                      : () => _openEditor(context, entry),
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+                PopupMenuButton<String>(
+                  onSelected: (value) {
+                    if (value == 'copy') _copy(context, entry);
+                    if (value == 'delete') _delete(context, entry);
+                  },
+                  itemBuilder: (_) => <PopupMenuEntry<String>>[
+                    PopupMenuItem<String>(
+                      value: 'copy',
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.copy_all_outlined),
+                        title: Text(text.copyRecord),
+                      ),
                     ),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'delete',
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.delete_outline),
-                      title: Text(text.delete),
+                    PopupMenuItem<String>(
+                      value: 'delete',
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.delete_outline),
+                        title: Text(text.delete),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ],
           ),
           body: ListView(
@@ -173,6 +190,13 @@ class EntryDetailPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    if (_trashPreview) ...<Widget>[
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,

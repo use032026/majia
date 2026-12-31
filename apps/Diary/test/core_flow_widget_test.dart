@@ -730,36 +730,146 @@ void main() {
     },
   );
 
-  testWidgets('restore failure is visible and keeps the item in trash', (
+  testWidgets('trash preview is read-only and restores only the chosen page', (
     tester,
   ) async {
-    final deleted = sampleEntry(deletedAt: DateTime(2026, 10, 1));
-    final repository = FakeDiaryRepository(
-      initial: DiarySnapshot(
-        localeCode: 'en',
-        hasCompletedOnboarding: true,
-        entries: <DiaryEntry>[deleted],
-      ),
+    final selected = sampleEntry(
+      id: 'selected',
+      deletedAt: DateTime(2026, 10, 2),
+      echoes: [
+        DiaryEcho(
+          id: 'answer',
+          createdAt: DateTime(2026, 10),
+          shift: EchoShift.clearer,
+          body: 'It feels much easier today.',
+        ),
+      ],
     );
-    final controller = DiaryController(repository);
-    await controller.initialize();
-    await tester.pumpWidget(DiafxApp(controller: controller));
-    await tester.pumpAndSettle();
+    final other = sampleEntry(
+      id: 'other',
+      deletedAt: DateTime(2026, 10, 1),
+      body: 'A different page with the same title.',
+    );
+    final controller = await pumpDiary(
+      tester,
+      initial: DiarySnapshot(localeCode: 'en', entries: [other, selected]),
+    );
     await tester.tap(find.byIcon(Icons.auto_stories_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Recently Deleted · 1'));
+    await tester.tap(find.text('Recently Deleted · 2'));
     await tester.pumpAndSettle();
-    repository.failSave = true;
+    expect(find.text(selected.title), findsNWidgets(2));
+    expect(find.text(selected.body), findsNothing);
 
+    final preview = find.byKey(const Key('preview-selected'));
+    await tester.tap(preview);
+    await tester.pumpAndSettle();
+    expect(find.text(selected.body), findsOneWidget);
+    expect(find.text(other.body), findsNothing);
+    expect(find.text(selected.futureQuestion), findsOneWidget);
+    expect(find.text(selected.echoes.single.body), findsOneWidget);
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    expect(find.byType(PopupMenuButton<String>), findsNothing);
+    expect(find.byKey(const Key('add_echo')), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(controller.trashEntries, hasLength(2));
+    expect(controller.activeEntries, isEmpty);
+
+    await tester.tap(preview);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Restore'));
     await tester.pumpAndSettle();
-
+    expect(find.byType(TrashPage), findsOneWidget);
+    expect(controller.trashEntries.single.id, other.id);
+    expect(controller.activeEntries.single.id, selected.id);
     expect(
-      find.text('Not saved; existing data was unchanged.'),
-      findsOneWidget,
+      controller.activeEntries.single.echoes.single.body,
+      selected.echoes.single.body,
     );
-    expect(controller.trashEntries, hasLength(1));
   });
+
+  testWidgets(
+    'untitled trash preview and deletion confirmation identify the page on a small screen',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final deleted = sampleEntry(
+        title: '',
+        body: '去江边散步的时候遇到了老朋友。',
+        deletedAt: DateTime(2026, 10, 1),
+      );
+      final controller = await pumpDiary(
+        tester,
+        initial: DiarySnapshot(localeCode: 'zh', entries: [deleted]),
+      );
+      await tester.tap(find.byIcon(Icons.auto_stories_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('最近删除 · 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('预览'));
+      await tester.pumpAndSettle();
+      expect(find.text('无标题的一页'), findsOneWidget);
+      expect(find.text(deleted.body), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('永久删除'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AlertDialog, deleted.body), findsOneWidget);
+      await tester.tap(find.text('取消'));
+      await tester.pumpAndSettle();
+      expect(controller.trashEntries.single.id, deleted.id);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final preview in [false, true]) {
+    testWidgets(
+      'restore failure from ${preview ? 'preview' : 'trash'} keeps the page and allows retry',
+      (tester) async {
+        final deleted = sampleEntry(deletedAt: DateTime(2026, 10, 1));
+        final repository = FakeDiaryRepository(
+          initial: DiarySnapshot(
+            localeCode: 'en',
+            hasCompletedOnboarding: true,
+            entries: <DiaryEntry>[deleted],
+          ),
+        );
+        final controller = DiaryController(repository);
+        await controller.initialize();
+        await tester.pumpWidget(DiafxApp(controller: controller));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.auto_stories_outlined));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Recently Deleted · 1'));
+        await tester.pumpAndSettle();
+        if (preview) {
+          await tester.tap(find.text('Preview'));
+          await tester.pumpAndSettle();
+          expect(repository.saveCount, 0);
+        }
+        repository.failSave = true;
+
+        await tester.tap(find.text('Restore'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Not saved; existing data was unchanged.'),
+          findsOneWidget,
+        );
+        expect(controller.trashEntries.single.id, deleted.id);
+        expect(repository.stored.entries.single.isDeleted, isTrue);
+        repository.failSave = false;
+        await tester.tap(find.text('Restore'));
+        await tester.pumpAndSettle();
+        expect(controller.trashEntries, isEmpty);
+        expect(controller.activeEntries.single.id, deleted.id);
+        expect(repository.saveCount, 2);
+      },
+    );
+  }
 
   testWidgets('clipboard platform failure is reported without success', (
     tester,
