@@ -46,7 +46,7 @@ begin
   )
   key = MajiaCI::ASCReviewStatus.normalize_private_key(required_environment("ASC_API_KEY_P8"))
   client = MajiaCI::ASCClient.new(key: key, key_id: key_id, issuer_id: issuer_id)
-  if options[:bundle_id] == "com.lunelle.lite" && %w[1.0.4 1.0.5 1.0.6].include?(options[:marketing_version])
+  if options[:bundle_id] == "com.lunelle.lite" && %w[1.0.4 1.0.5 1.0.6 1.0.7].include?(options[:marketing_version])
     # These releases share the app with unrelated review drafts. Never reuse them.
     require_relative "lib/asc_jufu_isolated_submission"
     if options[:resubmit_review_id] || options[:expected_build_number]
@@ -54,6 +54,8 @@ begin
     end
     begin
       summary = case options[:marketing_version]
+                when "1.0.7"
+                  MajiaCI::ASCJufuIsolatedSubmission.run_107(client: client, execute: true)
                 when "1.0.6"
                   MajiaCI::ASCJufuIsolatedSubmission.run_106(client: client, execute: true)
                 when "1.0.5"

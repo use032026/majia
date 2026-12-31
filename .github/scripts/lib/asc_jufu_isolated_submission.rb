@@ -35,6 +35,8 @@ module MajiaCI
                            build_id: "ba66ca4c-e981-46c9-aaa1-8acf601f432e", excluded: JUFU_104.excluded).freeze
     JUFU_106 = Release.new(version: "1.0.6", version_id: "728ce8b3-8858-4467-ae3d-f19176803754", build_number: "1",
                            build_id: "40cb7a49-a339-48a6-9038-f697bbf9b885", excluded: JUFU_105.excluded).freeze
+    JUFU_107 = Release.new(version: "1.0.7", version_id: "32ceca8a-60f4-4abd-9087-27b583dd0846", build_number: "1",
+                           build_id: "6d4d5a24-12cc-49b8-9157-e2a3d2bbb870", excluded: JUFU_106.excluded).freeze
     RESOURCE_ID = /\A[A-Za-z0-9_-]{1,128}\z/
     STATES = %w[READY_FOR_REVIEW WAITING_FOR_REVIEW IN_REVIEW UNRESOLVED_ISSUES CANCELING COMPLETING COMPLETE].freeze
     ACCEPTED_STATES = %w[WAITING_FOR_REVIEW IN_REVIEW COMPLETING COMPLETE].freeze
@@ -116,6 +118,10 @@ module MajiaCI
 
     def run_106(client:, execute: false, checked_at: Time.now.utc, clock: -> { Time.now.utc })
       run_release(JUFU_106, client: client, execute: execute, checked_at: checked_at, clock: clock)
+    end
+
+    def run_107(client:, execute: false, checked_at: Time.now.utc, clock: -> { Time.now.utc })
+      run_release(JUFU_107, client: client, execute: execute, checked_at: checked_at, clock: clock)
     end
 
     def run_release(release, client:, execute:, checked_at:, clock:)
