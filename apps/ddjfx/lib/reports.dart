@@ -19,6 +19,55 @@ const _reportAccent = PdfColor.fromInt(0xffd92432);
 class ReportService {
   const ReportService();
 
+  String buildSummary(
+    List<Snapshot> snapshots, {
+    List<SnapshotChange> changes = const [],
+    required bool chinese,
+  }) {
+    _validate(snapshots);
+    final words = Words(chinese);
+    final comparison = snapshots.length == 2;
+    final unknown = words('unknown');
+    final lines = [
+      'DDJFX · ${words(comparison ? 'compare' : 'snapshot')}',
+      if (_summaryOrigin(snapshots.first.url) case final origin?) origin,
+      for (final (index, snapshot) in snapshots.indexed) ...[
+        [
+          if (comparison) words(index == 0 ? 'previous' : 'current'),
+          _date(snapshot.detectedAt),
+          words(snapshot.status, fallback: unknown),
+        ].join(' · '),
+        '${words('statusCode')} ${snapshot.statusCode ?? unknown} · '
+            '${words('durationMs')} ${_milliseconds(snapshot.durationMs, words)}',
+        if (snapshot.error case final error?) _errorLabel(error, words),
+      ],
+      if (comparison)
+        words.comparisonSummary(
+          ComparisonSummary(_reportChanges(snapshots, changes)),
+        ),
+    ];
+    return lines.join('\n');
+  }
+
+  static final _numericLabel = RegExp(
+    r'^(?:\d+|0x[0-9a-f]+)$',
+    caseSensitive: false,
+  );
+  static final _embeddedAddress = RegExp(r'\d{1,3}(?:[.-]\d{1,3}){3}');
+
+  // Omit IP literals, numeric aliases and addresses embedded in DNS names.
+  String? _summaryOrigin(String url) {
+    final site = resolveHttpUri(url);
+    if (site == null) return null;
+    final host = site.host.replaceFirst(RegExp(r'\.$'), '');
+    if (InternetAddress.tryParse(host) != null ||
+        host.split('.').every(_numericLabel.hasMatch) ||
+        _embeddedAddress.hasMatch(host)) {
+      return null;
+    }
+    return site.origin;
+  }
+
   Future<Uint8List> buildJson(
     List<Snapshot> snapshots, [
     List<SnapshotChange> changes = const [],
@@ -292,7 +341,7 @@ class ReportService {
     'tls' => 'tlsError',
     'http' => 'httpError',
     _ => error,
-  });
+  }, fallback: words('unknown'));
 
   pw.Widget _heading(String text, {bool small = false}) => pw.Container(
     margin: pw.EdgeInsets.only(top: small ? 9 : 15, bottom: 4),

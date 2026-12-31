@@ -12,9 +12,10 @@ class Words {
 
   final bool chinese;
 
-  String call(String key) {
+  String call(String key, {String? fallback}) {
     final pair = _copy[key];
-    return pair == null ? key : (chinese ? pair.$1 : pair.$2);
+    if (pair == null) return fallback ?? key;
+    return chinese ? pair.$1 : pair.$2;
   }
 
   String date(DateTime value) => DateFormat(
@@ -106,9 +107,12 @@ class Words {
     ),
     'export': ('导出报告', 'Export report'),
     'exportLead': (
-      '分享前，请核对报告中的主机、路径和 IP。',
-      'Check the hosts, paths and IP addresses before sharing.',
+      '摘要省略路径、IP 和响应头。分享文件前，请核对主机、路径和 IP。',
+      'The summary omits paths, IP addresses and headers. Check hosts, paths and IP addresses before sharing files.',
     ),
+    'copySummary': ('复制摘要', 'Copy summary'),
+    'summaryCopied': ('已复制摘要。', 'Summary copied.'),
+    'copyFailed': ('复制失败，请重试。', 'Could not copy the summary. Try again.'),
     'json': ('共享 JSON', 'Share JSON'),
     'pdf': ('共享 PDF', 'Share PDF'),
     'exportFailed': ('无法分享报告，请重试。', 'Could not share the report. Try again.'),

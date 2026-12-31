@@ -8,6 +8,59 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const reports = ReportService();
 
+  test('summary uses the site origin and never includes raw observations', () {
+    final snapshot = Snapshot.fromJson({
+      ..._snapshot('first', durationMs: 140).toJson(),
+      'url': 'https://example.com:8443/private/key?token=private#private',
+      'finalUrl': 'https://private.example.com/?value=private',
+    });
+    final text = reports.buildSummary([snapshot], chinese: false);
+    expect(text.split('\n'), contains('https://example.com:8443'));
+    expect(text, contains('UTC'));
+    expect(text, contains('HTTP status 200 · Response headers time 140 ms'));
+    for (final value in [
+      'private',
+      'token',
+      '192.0.2.16',
+      '2001:db8::16',
+      '示例签发机构',
+      'cache-control',
+      'max-age',
+      'www.example.com',
+      'default-src',
+    ]) {
+      expect(text, isNot(contains(value)));
+    }
+  });
+
+  test('summary omits literal addresses and unrecognized raw errors', () {
+    for (final input in [
+      'https://192.0.2.16:8443/',
+      'https://192.0.2.16./',
+      'https://[2001:db8::16]/',
+      'https://192.0.2.16.example.com/private',
+      'https://host-192-0-2-16.example.com/',
+      'https://192.16/',
+      'https://3221226000/',
+      'https://0xc0000210/',
+      'https://name:private@example.com/',
+    ]) {
+      final snapshot = Snapshot.fromJson({
+        ..._snapshot('first', durationMs: 140).toJson(),
+        'url': input,
+        'status': 'failed',
+        'statusCode': null,
+        'durationMs': null,
+        'error': 'private',
+      });
+      final text = reports.buildSummary([snapshot], chinese: true);
+      expect(text, contains('失败'));
+      expect(text, contains('HTTP 状态码 未采集 · 响应头耗时 未采集'));
+      expect(text, isNot(contains('https://')));
+      expect(text, isNot(contains('private')));
+    }
+  });
+
   test(
     'JSON comparison includes full observations and derived changes',
     () async {

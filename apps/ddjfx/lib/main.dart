@@ -312,6 +312,8 @@ class _IntroductionState extends State<_Introduction> {
   }
 }
 
+enum _ReportAction { summary, json, pdf }
+
 class _Home extends StatefulWidget {
   const _Home({
     required this.repository,
@@ -523,18 +525,22 @@ class _HomeState extends State<_Home> {
     List<SnapshotChange> changes,
   ) async {
     final words = Words.of(anchor);
-    final format = await showCupertinoModalPopup<bool>(
+    final action = await showCupertinoModalPopup<_ReportAction>(
       context: anchor,
       builder: (dialog) => CupertinoActionSheet(
         title: Text(words('export')),
         message: Text(words('exportLead')),
         actions: [
           CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(dialog, false),
+            onPressed: () => Navigator.pop(dialog, _ReportAction.summary),
+            child: Text(words('copySummary')),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(dialog, _ReportAction.json),
             child: Text(words('json')),
           ),
           CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(dialog, true),
+            onPressed: () => Navigator.pop(dialog, _ReportAction.pdf),
             child: Text(words('pdf')),
           ),
         ],
@@ -544,7 +550,21 @@ class _HomeState extends State<_Home> {
         ),
       ),
     );
-    if (format == null || !anchor.mounted) return;
+    if (action == null || !anchor.mounted) return;
+    if (action == _ReportAction.summary) {
+      try {
+        final summary = widget.reportService.buildSummary(
+          snapshots,
+          chinese: words.chinese,
+          changes: changes,
+        );
+        await Clipboard.setData(ClipboardData(text: summary));
+        if (anchor.mounted) _notice(anchor, words('summaryCopied'));
+      } catch (_) {
+        if (anchor.mounted) _notice(anchor, words('copyFailed'));
+      }
+      return;
+    }
     final renderBox = anchor.findRenderObject();
     final origin = renderBox is RenderBox && renderBox.hasSize
         ? Rect.fromCenter(
@@ -556,7 +576,7 @@ class _HomeState extends State<_Home> {
     try {
       await widget.reportService.share(
         snapshots,
-        pdf: format,
+        pdf: action == _ReportAction.pdf,
         chinese: words.chinese,
         changes: changes,
         origin: origin,

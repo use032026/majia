@@ -6,6 +6,7 @@ import 'package:ddjfx/reports.dart';
 import 'package:ddjfx/repository.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
@@ -448,6 +449,63 @@ void main() {
     expect(find.text('Absent'), findsOneWidget);
   });
 
+  testWidgets('a failed copy can be retried without opening the share sheet', (
+    tester,
+  ) async {
+    _device(tester, const [Locale('en')]);
+    tester.view.physicalSize = const Size(320, 568);
+    final snapshot = _observedSnapshot();
+    final reports = _RecordingReportService();
+    await _launch(
+      tester,
+      _MemoryRepository(preferences: {'onboarded': '1'}, snapshots: [snapshot]),
+      reports: reports,
+    );
+    final writes = <String>[];
+    _captureCopies(tester, (text) {
+      writes.add(text);
+      if (writes.length == 1) throw PlatformException(code: 'denied');
+    });
+    await _tap(tester, find.widgetWithText(ListTile, snapshot.url));
+    final export = find.widgetWithText(OutlinedButton, 'Export report');
+    await _tap(tester, export);
+    expect(writes, isEmpty);
+    await _tap(tester, _sheetText('Copy summary'));
+    expect(find.text('Could not copy the summary. Try again.'), findsOneWidget);
+    expect(find.text('Summary copied.'), findsNothing);
+    await _tap(tester, export);
+    await _tap(tester, _sheetText('Copy summary'));
+    expect(find.text('Summary copied.'), findsOneWidget);
+    expect(writes, hasLength(2));
+    expect(writes.first, writes.last);
+    expect(writes.last, contains('HTTP status 200'));
+    expect(reports.calls, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Chinese comparison copies the on-screen change summary', (
+    tester,
+  ) async {
+    _device(tester, const [Locale('zh')]);
+    final before = _observedSnapshot();
+    final after = _partialSnapshot(before);
+    await _compareHistory(tester, before, after, chinese: true);
+    final writes = <String>[];
+    _captureCopies(tester, writes.add);
+    await _tap(tester, find.widgetWithText(FilledButton, '导出报告'));
+    await _tap(tester, _sheetText('复制摘要'));
+    expect(find.text('已复制摘要。'), findsOneWidget);
+    final text = writes.single;
+    expect(text, contains('较早快照'));
+    expect(text, contains('较晚快照'));
+    expect(text, contains('HTTP 状态码 200'));
+    expect(text, contains('HTTP 状态码 未采集'));
+    expect(text, contains('请求超时'));
+    expect(text, contains('两次可比较的字段一致。另有 7 项不可比。'));
+    expect(text, isNot(contains('192.0.2.33')));
+    expect(text, isNot(contains('max-age')));
+  });
+
   testWidgets(
     'dismissed export and reminder sheets reopen without side effects',
     (tester) async {
@@ -481,6 +539,11 @@ void main() {
       expect(reports.calls.single.pdf, isFalse);
       expect(reports.calls.single.origin, isNotNull);
 
+      await _tap(tester, export);
+      await _tap(tester, _sheetText('Share PDF'));
+      expect(reports.calls, hasLength(2));
+      expect(reports.calls.last.pdf, isTrue);
+
       final reminder = find.widgetWithText(
         OutlinedButton,
         'Set expiry reminder',
@@ -512,6 +575,19 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     },
+  );
+}
+
+void _captureCopies(WidgetTester tester, void Function(String) write) {
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    if (call.method == 'Clipboard.setData') {
+      write(call.arguments['text'] as String);
+    }
+    return null;
+  });
+  addTearDown(
+    () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
   );
 }
 
