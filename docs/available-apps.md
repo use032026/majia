@@ -1,12 +1,12 @@
 # majia App 可使用和可上架状态
 
-核对日期为 2026 年 12 月 30 日（北京时间）。
+核对日期为 2026 年 12 月 31 日（北京时间）。
 
 | App | 可使用状态 | 可上架状态 |
 | --- | --- | --- |
 | Fylto | 可使用 | 可上架 |
 | Deynu | — | — |
-| Jufu | 不可使用 | 不可上架 |
+| Jufu | 可使用 | 不可上架 |
 | Hearthio | 可使用 | 可上架 |
 | RhinoSmart | 可使用 | 不可上架 |
 | Trip Delta | 可使用 | 可上架 |
@@ -48,24 +48,24 @@ Fylto 对应 PTDFX，RhinoSmart 对应 TripCost，LangPack 对应 TRAFX。App St
 | App | iOS 商店版本 | 首发后更新次数 | 最近项目提交 |
 | --- | --- | --- | --- |
 | Fylto | 1.1.0 | 10 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| Jufu | 1.0.5 | 5 | 96cff1bb 优化 Jufu 双端裁剪缩放焦点，支持原图比例下缩放和复位 |
+| Jufu | 1.0.6 | 6 | 96cff1bb 优化 Jufu 双端裁剪缩放焦点，支持原图比例下缩放和复位 |
 | Hearthio | 1.0.12 | 12 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | RhinoSmart | 1.0.8 | 7 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| Trip Delta | 1.0.15 | 15 | e008c7d6 将 Trip Delta 的 iOS 桌面名称改为 Rhino Fx，版本升至 1.0.16 |
+| Trip Delta | 1.0.16 | 16 | e008c7d6 将 Trip Delta 的 iOS 桌面名称改为 Rhino Fx，版本升至 1.0.16 |
 | Steady21 | 1.0.9 | 9 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | KIFXPRO | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | PlotProof Lab | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | ASTFX | 1.0.9 | 8 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| LangPack | 1.0.2 | 2 | d6f2797b 支持 LangPack 从导出校验定位问题文案，区分草稿阻断项 |
+| LangPack | 1.0.3 | 3 | d6f2797b 支持 LangPack 从导出校验定位问题文案，区分草稿阻断项 |
 | JOVFX | 1.0.8 | 8 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| PJRFX | 1.0.2 | 2 | f0f4e9f2 预览 PJRFX 存取后的余额，校验金额并防止重复保存 |
-| DIAFX | 1.0.2 | 2 | c9a90a24 保护 DIAFX 日记和回声保存中的草稿，失败后支持重试 |
+| PJRFX | 1.0.3 | 3 | f0f4e9f2 预览 PJRFX 存取后的余额，校验金额并防止重复保存 |
+| DIAFX | 1.0.3 | 3 | c9a90a24 保护 DIAFX 日记和回声保存中的草稿，失败后支持重试 |
 | ReaderEdit | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | Somniloquy | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | Refqo | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| ISDFX（ID Fixture） | 1.0.2 | 2 | 0d99342a 支持 ISDFX 忽略越南语变音符号检索并保留分组搜索条件 |
-| DDJFX | 1.0.2 | 2 | 1f9cf9bf 优化 DDJFX 历史快照对比选择和小屏键盘下的操作栏 |
-| XJDFX | 1.0.2 | 2 | 6c674689 支持 XJDFX 一键填入待收金额并预览保存后的余额 |
+| ISDFX（ID Fixture） | 1.0.3 | 3 | 0d99342a 支持 ISDFX 忽略越南语变音符号检索并保留分组搜索条件 |
+| DDJFX | 1.0.3 | 3 | 1f9cf9bf 优化 DDJFX 历史快照对比选择和小屏键盘下的操作栏 |
+| XJDFX | 1.0.3 | 3 | 6c674689 支持 XJDFX 一键填入待收金额并预览保存后的余额 |
 | VTRFX | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | CoCFX | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 <!-- app-evidence:end -->
