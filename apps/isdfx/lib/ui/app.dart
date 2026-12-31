@@ -270,7 +270,6 @@ class _WorkbenchState extends State<_Workbench> {
   bool _busy = false;
   String? _error;
   FixtureBatch? _batch;
-  int _visible = _casesPerPage;
 
   RuleProfile get _profile => FixtureEngine.profile(_profileId);
 
@@ -287,7 +286,6 @@ class _WorkbenchState extends State<_Workbench> {
     setState(() {
       _batch = null;
       _error = null;
-      _visible = _casesPerPage;
     });
   }
 
@@ -312,7 +310,6 @@ class _WorkbenchState extends State<_Workbench> {
     _mode = 'positive';
     _batch = null;
     _error = null;
-    _visible = _casesPerPage;
   }
 
   void _countryChanged(String value) {
@@ -421,7 +418,6 @@ class _WorkbenchState extends State<_Workbench> {
       setState(() {
         _batch = result;
         _error = null;
-        _visible = _casesPerPage;
       });
       _showResults();
     } catch (error) {
@@ -582,7 +578,6 @@ class _WorkbenchState extends State<_Workbench> {
         }
         _batch = restored;
         _error = null;
-        _visible = _casesPerPage;
       });
       _showResults();
       _snack(
@@ -1341,10 +1336,7 @@ class _WorkbenchState extends State<_Workbench> {
                             _GeneratedResults(
                               key: _resultKey,
                               batch: batch,
-                              visible: _visible,
                               busy: _busy,
-                              onShowMore: (next) =>
-                                  setState(() => _visible = next),
                               onBackToResults: _showResults,
                               onCopy: _copy,
                               onExport: _export,

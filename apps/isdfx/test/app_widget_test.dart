@@ -281,6 +281,99 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'batch search finds unloaded numbers without changing copy or export scope',
+    (tester) async {
+      final services = FakeServices();
+      await launch(
+        tester,
+        settings: await settingsForTest(),
+        services: services,
+      );
+      await tester.enterText(find.byKey(const ValueKey('count.input')), '11');
+      await tapKey(tester, 'generate.button');
+      await tapKey(tester, 'copy.all');
+      final all = services.copied!;
+      final last = all.split('\n').last;
+      await tapKey(tester, 'cases.more');
+      expect(find.text('已显示 10 / 11 条'), findsOneWidget);
+      expect(find.text(last), findsNothing);
+
+      final search = find.byKey(const ValueKey('cases.search'));
+      await tester.enterText(search, '  $last  ');
+      await tester.pumpAndSettle();
+      expect(find.text('匹配 1 / 11 条'), findsOneWidget);
+      expect(find.text('用例 11'), findsOneWidget);
+      expect(find.byKey(const ValueKey('case.value.0')), findsNothing);
+      await tapKey(tester, 'case.copy.10');
+      expect(services.copied, last);
+      await tapKey(tester, 'copy.all');
+      expect(services.copied, all);
+      final package = await exportedPackage(tester, services);
+      expect(
+        (package['cases'] as List).map((e) => e['value']),
+        all.split('\n'),
+      );
+      expect(find.text('用例 11'), findsOneWidget);
+
+      await tester.enterText(search, '110101');
+      await tester.pumpAndSettle();
+      expect(find.text('匹配 11 / 11 条'), findsOneWidget);
+      expect(find.byKey(const ValueKey('case.value.5')), findsNothing);
+      await tapKey(tester, 'cases.more');
+      await tapKey(tester, 'cases.more');
+      expect(find.text('用例 11'), findsOneWidget);
+      await tapKey(tester, 'cases.search.clear');
+      expect(find.text('已显示 10 / 11 条'), findsOneWidget);
+      expect(find.text('用例 11'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'batch search handles empty results and failed import on small screens',
+    (tester) async {
+      final settings = await settingsForTest();
+      await settings.setLanguage('en');
+      final services = FakeServices();
+      await launch(
+        tester,
+        settings: settings,
+        services: services,
+        size: const Size(320, 700),
+        textScale: 1.8,
+      );
+      await tapKey(tester, 'region.HK');
+      await tester.enterText(find.byKey(const ValueKey('count.input')), '7');
+      await tapKey(tester, 'generate.button');
+      final search = find.byKey(const ValueKey('cases.search'));
+      await tester.ensureVisible(search);
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 270);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.enterText(search, 'a');
+      await tester.pumpAndSettle();
+      expect(find.text('Matched 7 of 7 cases'), findsOneWidget);
+      await tester.enterText(search, 'missing');
+      await tester.pumpAndSettle();
+      expect(find.text('No matching numbers'), findsOneWidget);
+      expect(find.byKey(const ValueKey('cases.more')), findsNothing);
+      expect(find.byKey(const ValueKey('case.value.0')), findsNothing);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      services.nextPackage = const OpenedPackage(text: '{}', name: 'bad.json');
+      await tapKey(tester, 'package.open');
+      expect(find.text('Could not open package'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.text('No matching numbers'), findsOneWidget);
+      await tapKey(tester, 'generate.button');
+      expect(tester.widget<TextField>(search).controller!.text, isEmpty);
+      expect(find.text('Showing 5 of 7 cases'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('negative checksum case exposes its expected failure', (
     tester,
   ) async {

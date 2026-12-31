@@ -6,18 +6,14 @@ class _GeneratedResults extends StatelessWidget {
   const _GeneratedResults({
     super.key,
     required this.batch,
-    required this.visible,
     required this.busy,
-    required this.onShowMore,
     required this.onBackToResults,
     required this.onCopy,
     required this.onExport,
   });
 
   final FixtureBatch batch;
-  final int visible;
   final bool busy;
-  final ValueChanged<int> onShowMore;
   final VoidCallback onBackToResults;
   final ValueChanged<String> onCopy;
   final ValueChanged<BuildContext> onExport;
@@ -28,8 +24,6 @@ class _GeneratedResults extends StatelessWidget {
     final scheme = theme.colorScheme;
     final profile = FixtureEngine.profile(batch.profileId);
     final count = batch.cases.length;
-    final shown = math.min(visible, count);
-    final next = math.min(_casesPerPage, count - shown);
     final scenario = batch.config['mode'] == 'positive'
         ? _text(context, '规则正例', 'Rule-positive')
         : _text(context, '定向反例', 'Targeted negative');
@@ -116,7 +110,11 @@ class _GeneratedResults extends StatelessWidget {
                           foregroundColor: scheme.onPrimaryContainer,
                         ),
                         icon: const Icon(CupertinoIcons.share, size: 17),
-                        label: Text(_text(context, '导出用例包', 'Export package')),
+                        label: Text(
+                          count > _casesPerPage
+                              ? _text(context, '导出整批用例', 'Export full batch')
+                              : _text(context, '导出用例包', 'Export package'),
+                        ),
                       ),
                     ),
                   ],
@@ -125,12 +123,122 @@ class _GeneratedResults extends StatelessWidget {
             ),
           ),
         ),
-        for (var index = 0; index < shown; index++) ...[
+        _CaseList(
+          key: ObjectKey(batch),
+          cases: batch.cases,
+          busy: busy,
+          onBackToResults: onBackToResults,
+          onCopy: onCopy,
+        ),
+      ],
+    );
+  }
+}
+
+class _CaseList extends StatefulWidget {
+  const _CaseList({
+    required super.key,
+    required this.cases,
+    required this.busy,
+    required this.onBackToResults,
+    required this.onCopy,
+  });
+
+  final List<FixtureCase> cases;
+  final bool busy;
+  final VoidCallback onBackToResults;
+  final ValueChanged<String> onCopy;
+
+  @override
+  State<_CaseList> createState() => _CaseListState();
+}
+
+class _CaseListState extends State<_CaseList> {
+  final _search = TextEditingController();
+  // Searching should not discard the pages already opened in the full batch.
+  int _visible = _casesPerPage;
+  int _visibleMatches = _casesPerPage;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _refreshSearch() => setState(() => _visibleMatches = _casesPerPage);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final query = _search.text.trim().toLowerCase();
+    final matches = widget.cases.indexed
+        .where(
+          (entry) =>
+              query.isEmpty || entry.$2.value.toLowerCase().contains(query),
+        )
+        .toList(growable: false);
+    final total = widget.cases.length;
+    final count = matches.length;
+    final shown = math.min(query.isEmpty ? _visible : _visibleMatches, count);
+    final next = math.min(_casesPerPage, count - shown);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (total > _casesPerPage) ...[
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('cases.search'),
+            controller: _search,
+            enabled: !widget.busy,
+            autocorrect: false,
+            enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              labelText: _text(context, '搜索本批号码', 'Search numbers'),
+              prefixIcon: const Icon(CupertinoIcons.search, size: 19),
+              suffixIcon: _search.text.isEmpty
+                  ? null
+                  : IconButton(
+                      key: const ValueKey('cases.search.clear'),
+                      tooltip: _text(context, '清除搜索', 'Clear search'),
+                      onPressed: () {
+                        _search.clear();
+                        _refreshSearch();
+                      },
+                      icon: const Icon(CupertinoIcons.clear_circled, size: 18),
+                    ),
+            ),
+            onChanged: (_) => _refreshSearch(),
+          ),
+          if (query.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  count == 0
+                      ? _text(context, '没有匹配的号码', 'No matching numbers')
+                      : _text(
+                          context,
+                          '匹配 $count / $total 条',
+                          'Matched $count of $total cases',
+                        ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+        ],
+        for (final (index, item) in matches.take(shown)) ...[
           const SizedBox(height: 10),
           _GeneratedCase(
-            item: batch.cases[index],
+            key: ValueKey(index),
+            item: item,
             index: index,
-            onCopy: () => onCopy(batch.cases[index].value),
+            onCopy: widget.busy ? null : () => widget.onCopy(item.value),
           ),
         ],
         if (count > _casesPerPage) ...[
@@ -157,12 +265,18 @@ class _GeneratedResults extends StatelessWidget {
               if (next > 0)
                 OutlinedButton(
                   key: const ValueKey('cases.more'),
-                  onPressed: () => onShowMore(shown + next),
+                  onPressed: () => setState(() {
+                    if (query.isEmpty) {
+                      _visible = shown + next;
+                    } else {
+                      _visibleMatches = shown + next;
+                    }
+                  }),
                   child: Text(_text(context, '再显示 $next 条', 'Show $next more')),
                 ),
               TextButton.icon(
                 key: const ValueKey('cases.top'),
-                onPressed: onBackToResults,
+                onPressed: widget.onBackToResults,
                 icon: const Icon(CupertinoIcons.arrow_up, size: 17),
                 label: Text(_text(context, '返回结果顶部', 'Back to results')),
               ),
@@ -176,6 +290,7 @@ class _GeneratedResults extends StatelessWidget {
 
 class _GeneratedCase extends StatelessWidget {
   const _GeneratedCase({
+    required super.key,
     required this.item,
     required this.index,
     required this.onCopy,
@@ -183,7 +298,7 @@ class _GeneratedCase extends StatelessWidget {
 
   final FixtureCase item;
   final int index;
-  final VoidCallback onCopy;
+  final VoidCallback? onCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -209,6 +324,7 @@ class _GeneratedCase extends StatelessWidget {
                   ),
                 ),
                 IconButton(
+                  key: ValueKey('case.copy.$index'),
                   onPressed: onCopy,
                   tooltip: _text(context, '复制号码', 'Copy number'),
                   icon: const Icon(CupertinoIcons.doc_on_doc, size: 18),
