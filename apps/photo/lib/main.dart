@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/rendering.dart';
@@ -9,11 +10,21 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_settings.dart';
+import 'h5_startup.dart';
 import 'launch_experience.dart';
 import 'photo_crop.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  const openH5 = bool.fromEnvironment('JUFU_H5_STARTUP');
+  if (kDebugMode &&
+      openH5 &&
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.iOS) {
+    runApp(const JufuH5App());
+    return;
+  }
+
   final preferences = await SharedPreferences.getInstance();
   runApp(
     JufuApp(
