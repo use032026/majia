@@ -3833,6 +3833,7 @@ class _WorkspaceState extends State<_Workspace> {
                   ),
                 const SizedBox(height: 20),
                 const Divider(),
+                if (entries.length > 1) _nextUnreviewed(entries),
                 _reviewEntryNavigation(entries.length),
               ],
             ),
@@ -3928,6 +3929,45 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _nextUnreviewed(List<Entry> entries) {
+    var pending = 0;
+    int? next;
+    // Scan in reading order, wrapping once. Count the current translation
+    // last so it never becomes its own navigation target.
+    for (var step = 1; step <= entries.length; step++) {
+      final index = (_reviewIndex + step) % entries.length;
+      final value = entries[index].translations[_locale];
+      if (value == null ||
+          value.reviewed ||
+          value.status == TranslationStatus.translating ||
+          value.text.trim().isEmpty) {
+        continue;
+      }
+      pending++;
+      if (index != _reviewIndex) next ??= index;
+    }
+    if (pending == 0) return const SizedBox.shrink();
+    final target = next;
+    return Center(
+      child: TextButton.icon(
+        key: const ValueKey('review-next-unreviewed'),
+        onPressed: target == null
+            ? null
+            : () {
+                setState(() => _reviewIndex = target);
+                _revealReviewFields();
+              },
+        icon: const Icon(Icons.fact_check_outlined, size: 18),
+        label: Text(
+          target == null
+              ? _t('仅当前译文待确认', 'Only this translation needs review')
+              : _t('下一条待确认（剩 $pending 条）', 'Next unreviewed ($pending left)'),
+          textAlign: TextAlign.center,
+        ),
+      ),
     );
   }
 
@@ -4156,6 +4196,10 @@ class _WorkspaceState extends State<_Workspace> {
     final locale = selected.locale;
     if (locale != null && project.locales.contains(locale)) _locale = locale;
     _go(_View.review);
+    _revealReviewFields();
+  }
+
+  void _revealReviewFields() {
     // On phones the entire source list precedes the editor.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final fields = _reviewFields.currentContext;

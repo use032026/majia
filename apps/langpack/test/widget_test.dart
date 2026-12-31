@@ -548,6 +548,81 @@ void main() {
     );
   }
 
+  for (final compact in [true, false]) {
+    testWidgets(
+      '${compact ? 'Compact' : 'Wide'} review jumps to the next unconfirmed translation in the active language',
+      (tester) async {
+        tester.view.physicalSize = compact
+            ? const Size(320, 568)
+            : const Size(1440, 1100);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final controller = await _controller();
+        addTearDown(controller.dispose);
+        final project = controller.createProject('Review queue');
+        controller.addBlocks([
+          for (final source in ['登录', '注册', '密码', '取消', '编辑', '退出'])
+            DocumentBlock(source),
+        ]);
+        final entries = project.entries;
+        controller.editTranslation(entries[0], 'en', 'Sign in');
+        controller.editTranslation(entries[1], 'en', 'Sign up');
+        controller.reviewTranslation(entries[1], 'en', true);
+        controller.editTranslation(entries[2], 'ja', 'パスワード');
+        controller.editTranslation(entries[3], 'en', 'Cancel');
+        controller.selectEntry(entries[3], false);
+        controller.editTranslation(entries[4], 'en', 'Edit');
+        entries[4].value('en').status = TranslationStatus.translating;
+        controller.editTranslation(entries[5], 'en', 'Sign out');
+        if (!compact) controller.setInterfaceLocale('en');
+        await tester.pumpWidget(LangPackApp(controller: controller));
+        await tester.pumpAndSettle();
+        await _tap(tester, find.text('Review queue'));
+        await _tap(tester, find.text(compact ? '校对' : 'Review'));
+        final jump = find.byKey(const ValueKey('review-next-unreviewed'));
+        Finder editor(int i, String locale) => find.descendant(
+          of: find.byKey(ValueKey('translation-${entries[i].id}-$locale')),
+          matching: find.byType(TextField),
+        );
+        expect(
+          find.text(compact ? '下一条待确认（剩 2 条）' : 'Next unreviewed (2 left)'),
+          findsOneWidget,
+        );
+        await _tap(tester, jump);
+        expect(editor(5, 'en').hitTestable(), findsOneWidget);
+        expect(entries[0].value('en').reviewed, isFalse);
+        expect(entries[2].translations.containsKey('en'), isFalse);
+        await _tap(
+          tester,
+          compact
+              ? find.byKey(const ValueKey('review-confirmation-toggle'))
+              : find.text('Reviewed and confirmed'),
+        );
+        expect(entries[5].value('en').reviewed, isTrue);
+        expect(
+          find.text(compact ? '下一条待确认（剩 1 条）' : 'Next unreviewed (1 left)'),
+          findsOneWidget,
+        );
+        await _tap(tester, jump);
+        expect(editor(0, 'en').hitTestable(), findsOneWidget);
+        expect(tester.widget<TextButton>(jump).onPressed, isNull);
+        await tester.enterText(editor(0, 'en'), '');
+        await tester.pumpAndSettle();
+        expect(jump, findsNothing);
+        await _tap(tester, find.byKey(const ValueKey('review-locale-ja')));
+        await _tap(tester, jump);
+        expect(editor(2, 'ja').hitTestable(), findsOneWidget);
+        expect(entries[2].value('ja').text, 'パスワード');
+        expect(entries[3].selected, isFalse);
+        expect(entries[4].value('en').status, TranslationStatus.translating);
+        await controller.flush();
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
   testWidgets(
     'a duplicate key opens the second entry without changing languages',
     (tester) async {
