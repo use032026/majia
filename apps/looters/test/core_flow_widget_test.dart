@@ -136,6 +136,16 @@ void main() {
     await tap(find.text('查看全部'));
     expect(current, findsOneWidget);
 
+    await tap(find.text('计划 1'));
+    await tap(pace);
+    await tap(find.text('查看全部'));
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '全部 2'))
+          .selected,
+      isTrue,
+    );
+
     await controller.setLocaleCode('en');
     await tester.pumpAndSettle();
     await tap(find.text('Completed (0)'));
@@ -144,6 +154,114 @@ void main() {
     await tap(find.text('View review'));
     expect(current, findsOneWidget);
     expect(repository.saveCalls, 0);
+  });
+
+  testWidgets('timeline filters preserve full balances and review summary', (
+    tester,
+  ) async {
+    final goal = sampleGoal(
+      events: [
+        SavingsEvent(
+          id: 'first',
+          type: SavingsEventType.deposit,
+          amountCents: 5000,
+          occurredAt: now.subtract(const Duration(days: 3)),
+        ),
+        SavingsEvent(
+          id: 'out',
+          type: SavingsEventType.withdrawal,
+          amountCents: 2000,
+          occurredAt: now.subtract(const Duration(days: 2)),
+        ),
+        SavingsEvent(
+          id: 'pause',
+          type: SavingsEventType.skipped,
+          amountCents: 0,
+          occurredAt: now.subtract(const Duration(days: 1)),
+        ),
+        SavingsEvent(
+          id: 'last',
+          type: SavingsEventType.deposit,
+          amountCents: 1000,
+          occurredAt: now,
+        ),
+      ],
+    );
+    final repository = FakeGoalRepository()..goal = goal;
+    String? copied;
+    final controller = AppController(
+      repository: repository,
+      now: () => now,
+      clipboardWriter: (value) async => copied = value,
+    );
+    await controller.initialize();
+    await tester.pumpWidget(PjrfxApp(controller: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.history_outlined));
+    await tester.pumpAndSettle();
+
+    Future<void> filter(String label) async {
+      final chip = find.widgetWithText(ChoiceChip, label);
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(chip).selected, isTrue);
+    }
+
+    await filter('存入 2');
+    expect(find.byKey(const Key('timeline-event-last')), findsOneWidget);
+    expect(find.text(r'记录后进度 · $140.00 / $1,000.00'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-event-out')), findsNothing);
+    await filter('取出 1');
+    expect(find.byKey(const Key('timeline-event-out')), findsOneWidget);
+    expect(find.text(r'记录后进度 · $130.00 / $1,000.00'), findsOneWidget);
+    await filter('跳过 1');
+    expect(find.byKey(const Key('timeline-event-pause')), findsOneWidget);
+    expect(find.text(r'记录后进度 · $130.00 / $1,000.00'), findsOneWidget);
+    await filter('计划 1');
+    expect(find.byKey(const Key('timeline-plan-plan-1')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-event-last')), findsNothing);
+    expect(find.text('4 条事件 · 1 个计划版本'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('copy-summary-goal-1')));
+    await tester.pumpAndSettle();
+    expect(copied, controller.buildSummary(goal));
+    await filter('全部 5');
+    expect(find.byKey(const Key('timeline-event-last')), findsOneWidget);
+    expect(repository.saveCalls, 0);
+  });
+
+  testWidgets('completed timeline filters wrap on a narrow English screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final repository = FakeGoalRepository()
+      ..localeCode = 'en'
+      ..goal = sampleGoal(id: 'current')
+      ..completedGoals = [finishedGoal];
+    final controller = AppController(repository: repository, now: () => now);
+    await controller.initialize();
+    await tester.pumpWidget(PjrfxApp(controller: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.history_outlined));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChoiceChip), findsNothing);
+    await tester.tap(find.text('Completed (1)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('completed-goal-goal-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('All 2'), findsOneWidget);
+    expect(find.text('Deposits 1'), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsNWidgets(3));
+    await tester.ensureVisible(find.text('Plans 1'));
+    await tester.tap(find.text('Plans 1'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('timeline-plan-plan-1')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-event-last-deposit')), findsNothing);
+    expect(repository.saveCalls, 0);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(

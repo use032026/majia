@@ -387,41 +387,8 @@ class _GoalTimelineView extends StatelessWidget {
               ),
             ),
           )
-        else ...<Widget>[
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
-            sliver: SliverToBoxAdapter(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 860),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      text.get('progressHistory'),
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-            sliver: SliverList.builder(
-              itemCount: items.length,
-              itemBuilder: (context, index) => Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 860),
-                  child: _TimelineTile(
-                    item: items[index],
-                    goal: goal,
-                    isLast: index == items.length - 1,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+        else
+          _TimelineHistory(key: ValueKey(goal.id), goal: goal, items: items),
       ],
     );
   }
@@ -437,6 +404,97 @@ class _GoalTimelineView extends StatelessWidget {
         ),
       );
     }
+  }
+}
+
+enum _TimelineFilter { all, deposits, withdrawals, skips, plans }
+
+class _TimelineHistory extends StatefulWidget {
+  _TimelineHistory({
+    required super.key,
+    required this.goal,
+    required List<_TimelineItem> items,
+  }) : groups = {_TimelineFilter.all: items} {
+    // Group only after computing balances and sorting the complete history.
+    for (final item in items) {
+      (groups[item.filter] ??= []).add(item);
+    }
+  }
+
+  final SavingsGoal goal;
+  final Map<_TimelineFilter, List<_TimelineItem>> groups;
+
+  @override
+  State<_TimelineHistory> createState() => _TimelineHistoryState();
+}
+
+class _TimelineHistoryState extends State<_TimelineHistory> {
+  _TimelineFilter _filter = _TimelineFilter.all;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final groups = widget.groups;
+    final filter = groups.containsKey(_filter) ? _filter : _TimelineFilter.all;
+    final items = groups[filter]!;
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
+          sliver: SliverToBoxAdapter(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 860),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      text.get('progressHistory'),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    if (groups.length > 2) ...[
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final type in _TimelineFilter.values)
+                            if (groups.containsKey(type))
+                              ChoiceChip(
+                                label: Text(
+                                  '${text.get(type.name)} ${groups[type]!.length}',
+                                ),
+                                showCheckmark: false,
+                                selected: filter == type,
+                                onSelected: (_) =>
+                                    setState(() => _filter = type),
+                              ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
+          sliver: SliverList.builder(
+            itemCount: items.length,
+            itemBuilder: (context, index) => Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 860),
+                child: _TimelineTile(
+                  item: items[index],
+                  goal: widget.goal,
+                  isLast: index == items.length - 1,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -456,6 +514,13 @@ class _TimelineItem {
   final PlanVersion? plan;
   final int? balanceAfterCents;
   final DateTime date;
+
+  _TimelineFilter get filter => switch (event?.type) {
+    SavingsEventType.deposit => _TimelineFilter.deposits,
+    SavingsEventType.withdrawal => _TimelineFilter.withdrawals,
+    SavingsEventType.skipped => _TimelineFilter.skips,
+    null => _TimelineFilter.plans,
+  };
 }
 
 class _TimelineTile extends StatelessWidget {

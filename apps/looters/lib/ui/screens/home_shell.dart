@@ -22,10 +22,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _index = 0;
   // Keep the segment choice across tab switches, but not across goals.
   String? _historySelectedForGoalId;
+  Key _timelineKey = UniqueKey();
 
   void _openCurrentTimeline() {
     setState(() {
       _historySelectedForGoalId = null;
+      // The pace shortcuts should show all records even after filtering.
+      _timelineKey = UniqueKey();
       _index = 1;
     });
   }
@@ -77,6 +80,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               openTimeline: _openCurrentTimeline,
             ),
       TimelineScreen(
+        key: _timelineKey,
         controller: widget.controller,
         showCompleted: _historySelectedForGoalId == widget.controller.goal?.id,
         onShowCompletedChanged: (showCompleted) => setState(() {
