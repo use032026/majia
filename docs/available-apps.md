@@ -1,6 +1,6 @@
 # majia App 可使用和可上架状态
 
-核对日期为 2026 年 12 月 31 日（北京时间）。
+核对日期为 2027 年 1 月 1 日（北京时间）。
 
 | App | 可使用状态 | 可上架状态 |
 | --- | --- | --- |
@@ -56,16 +56,16 @@ Fylto 对应 PTDFX，RhinoSmart 对应 TripCost，LangPack 对应 TRAFX。App St
 | KIFXPRO | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | PlotProof Lab | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | ASTFX | 1.0.9 | 8 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| LangPack | 1.0.3 | 3 | 5ca7e266 支持 LangPack 按目标语言跳转到下一条待确认译文 |
+| LangPack | 1.0.4 | 4 | 5ca7e266 支持 LangPack 按目标语言跳转到下一条待确认译文 |
 | JOVFX | 1.0.8 | 8 | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| PJRFX | 1.0.3 | 3 | 47a1ff68 为 PJRFX 当前和已完成目标增加按类型筛选的记录时间线 |
-| DIAFX | 1.0.3 | 3 | 5406e872 支持 DIAFX 只读预览并恢复已删除日记，永久删除前核对内容 |
+| PJRFX | 1.0.4 | 4 | 47a1ff68 为 PJRFX 当前和已完成目标增加按类型筛选的记录时间线 |
+| DIAFX | 1.0.4 | 4 | 5406e872 支持 DIAFX 只读预览并恢复已删除日记，永久删除前核对内容 |
 | ReaderEdit | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | Somniloquy | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | Refqo | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
-| ISDFX（ID Fixture） | 1.0.3 | 3 | e4ecf63b 支持 ISDFX 跨页搜索整批号码并保留原有分页与导出范围 |
-| DDJFX | 1.0.3 | 3 | 53b6d3ef 支持 DDJFX 复制脱敏检测与对比摘要，隐藏路径、IP 和响应头 |
-| XJDFX | 1.0.3 | 3 | de41e25c 为 XJDFX 增加今日到期工单筛选，按实际时间计算逾期和排序 |
+| ISDFX（ID Fixture） | 1.0.4 | 4 | e4ecf63b 支持 ISDFX 跨页搜索整批号码并保留原有分页与导出范围 |
+| DDJFX | 1.0.4 | 4 | 53b6d3ef 支持 DDJFX 复制脱敏检测与对比摘要，隐藏路径、IP 和响应头 |
+| XJDFX | 1.0.4 | 4 | de41e25c 为 XJDFX 增加今日到期工单筛选，按实际时间计算逾期和排序 |
 | VTRFX | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 | CoCFX | 待核实 | — | 232c363b build: 将本地和云端打包统一升级到 Flutter 3.47.7 |
 <!-- app-evidence:end -->
